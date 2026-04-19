@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
 /* =========================================================
    Design Tokens — single-brand, neutral-heavy
@@ -691,6 +692,150 @@ select.input{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg 
 .link{color:var(--brand-700);font-weight:500;cursor:pointer}
 .link:hover{text-decoration:underline}
 
+/* =========================================================
+   Dashboard — Dept × Function usage matrix
+   ========================================================= */
+.dash-kpi{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px;
+}
+@media(max-width:960px){ .dash-kpi{grid-template-columns:repeat(2,1fr)} }
+.dash-kpi-card{
+  background:#fff;border:1px solid var(--gray-200);border-radius:var(--r);
+  padding:18px 20px;display:flex;align-items:flex-start;gap:14px;
+  transition:all var(--dur-2) var(--ease);
+}
+.dash-kpi-card:hover{border-color:var(--gray-300);box-shadow:var(--sh-sm)}
+.dash-kpi-ic{
+  width:40px;height:40px;border-radius:10px;display:grid;place-items:center;flex:0 0 auto;
+}
+.dash-kpi-ic svg{width:20px;height:20px}
+.dash-kpi-lbl{font-size:12.5px;color:var(--gray-500);margin-bottom:4px;font-weight:500}
+.dash-kpi-val{font-size:22px;font-weight:800;color:var(--gray-900);line-height:1.1;letter-spacing:-.3px;font-variant-numeric:tabular-nums}
+.dash-kpi-sub{font-size:11.5px;color:var(--gray-500);margin-top:4px}
+.dash-kpi-sub .up{color:var(--success);font-weight:600}
+.dash-kpi-sub .down{color:var(--danger);font-weight:600}
+
+.matrix-toolbar{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  margin-bottom:16px;flex-wrap:wrap;
+}
+.matrix-toolbar-left{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.matrix-toolbar-left h2{font-size:16px;font-weight:700;color:var(--gray-900)}
+.matrix-select{
+  padding:8px 12px;border:1px solid var(--gray-200);border-radius:10px;
+  font-size:13px;background:#fff;color:var(--gray-800);font-weight:500;
+  transition:border-color var(--dur-1);
+}
+.matrix-select:hover{border-color:var(--gray-300)}
+.matrix-select:focus{outline:none;border-color:var(--brand-500);box-shadow:var(--sh-focus)}
+
+.btn-export{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:9px 16px;border-radius:10px;font-size:13px;font-weight:600;
+  background:var(--brand-700);color:#fff;
+  transition:all var(--dur-2) var(--ease);
+}
+.btn-export:hover{background:var(--brand-800);box-shadow:0 4px 12px rgba(46,63,179,.3);transform:translateY(-1px)}
+.btn-export svg{width:16px;height:16px}
+
+.matrix-wrap{
+  background:#fff;border:1px solid var(--gray-200);border-radius:var(--r);
+  overflow:hidden;
+}
+.matrix-scroll{overflow-x:auto}
+.matrix-tbl{
+  width:100%;border-collapse:collapse;font-size:13px;min-width:860px;
+}
+.matrix-tbl th,.matrix-tbl td{
+  padding:12px 14px;text-align:center;border-bottom:1px solid var(--gray-150);
+}
+.matrix-tbl thead th{
+  background:var(--gray-50);color:var(--gray-600);font-weight:600;font-size:12px;
+  letter-spacing:.3px;white-space:nowrap;
+  border-bottom:1px solid var(--gray-200);
+}
+.matrix-tbl thead th:first-child{text-align:left;padding-left:20px}
+.matrix-tbl tbody td:first-child{
+  text-align:left;padding-left:20px;font-weight:600;color:var(--gray-900);
+  background:#fff;position:sticky;left:0;z-index:1;
+}
+.matrix-tbl tbody tr:hover td{background:var(--gray-50)}
+.matrix-tbl tbody tr:hover td:first-child{background:var(--gray-100)}
+.matrix-tbl tbody td{font-variant-numeric:tabular-nums;color:var(--gray-800)}
+.matrix-tbl tbody td:last-child,
+.matrix-tbl thead th:last-child{font-weight:700;color:var(--brand-800);background:var(--brand-50)}
+.matrix-tbl tbody tr:hover td:last-child{background:var(--brand-100)}
+.cell-heat{
+  display:inline-block;min-width:48px;padding:5px 10px;border-radius:8px;
+  font-weight:600;font-variant-numeric:tabular-nums;font-size:12.5px;
+}
+.heat-0{background:var(--gray-100);color:var(--gray-400)}
+.heat-1{background:#f0f4ff;color:#3c4ec9}
+.heat-2{background:#d9e2ff;color:#2e3fb3}
+.heat-3{background:#b6c3f5;color:#1a236e}
+.heat-4{background:#6f82e3;color:#fff}
+.heat-5{background:#2e3fb3;color:#fff;box-shadow:0 0 0 2px rgba(245,158,11,.3)}
+
+.matrix-tbl tfoot td{
+  background:var(--gray-900);color:#fff;font-weight:700;
+  font-variant-numeric:tabular-nums;border-top:2px solid var(--brand-600);
+}
+.matrix-tbl tfoot td:first-child{color:var(--brand-200);background:var(--gray-900)}
+
+.matrix-legend{
+  display:flex;align-items:center;gap:14px;padding:12px 20px;
+  font-size:11.5px;color:var(--gray-500);flex-wrap:wrap;
+  background:var(--gray-50);border-top:1px solid var(--gray-150);
+}
+.matrix-legend b{color:var(--gray-700);font-weight:600}
+.legend-row{display:flex;align-items:center;gap:5px}
+.legend-swatch{width:20px;height:14px;border-radius:4px}
+
+/* Dashboard two-column split */
+.dash-split{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:20px}
+@media(max-width:960px){ .dash-split{grid-template-columns:1fr} }
+
+.rank-list{display:flex;flex-direction:column;gap:10px}
+.rank-item{
+  display:grid;grid-template-columns:24px 1fr auto;gap:12px;align-items:center;font-size:13px;
+}
+.rank-num{
+  width:24px;height:24px;border-radius:7px;background:var(--gray-100);
+  display:grid;place-items:center;font-size:11px;font-weight:800;color:var(--gray-500);
+}
+.rank-item:nth-child(1) .rank-num{background:var(--brand-700);color:#fff}
+.rank-item:nth-child(2) .rank-num{background:var(--brand-500);color:#fff}
+.rank-item:nth-child(3) .rank-num{background:var(--brand-200);color:var(--brand-800)}
+.rank-bar-wrap{
+  height:30px;background:var(--gray-100);border-radius:8px;
+  position:relative;overflow:hidden;display:flex;align-items:center;
+}
+.rank-bar{
+  height:100%;background:linear-gradient(90deg,var(--brand-500),var(--brand-700));
+  border-radius:8px;transition:width 1s var(--ease);
+}
+.rank-label{
+  position:absolute;left:12px;font-size:12.5px;font-weight:600;
+  color:var(--gray-900);z-index:1;
+}
+.rank-val{
+  font-weight:700;color:var(--gray-900);font-variant-numeric:tabular-nums;
+  min-width:56px;text-align:right;
+}
+
+.func-share-list{display:flex;flex-direction:column;gap:14px}
+.func-share-item{display:flex;align-items:center;gap:14px;font-size:13px}
+.func-share-ic{
+  width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:0 0 auto;
+}
+.func-share-ic svg{width:18px;height:18px}
+.func-share-main{flex:1;min-width:0}
+.func-share-top{display:flex;justify-content:space-between;margin-bottom:6px;gap:8px}
+.func-share-name{font-weight:600;color:var(--gray-900)}
+.func-share-val{color:var(--gray-500);font-variant-numeric:tabular-nums;font-size:12px}
+.func-share-track{height:6px;background:var(--gray-100);border-radius:999px;overflow:hidden}
+.func-share-bar{height:100%;border-radius:999px;transition:width 1s var(--ease)}
+
 /* Empty states */
 .empty-state{padding:60px 20px;text-align:center}
 .empty-state .es-ic{width:64px;height:64px;border-radius:16px;background:var(--gray-100);color:var(--gray-400);display:grid;place-items:center;margin:0 auto 16px}
@@ -947,7 +1092,7 @@ const PAGES = {
   history:{ title:'使用紀錄', crumb:['使用紀錄'] },
   files:{ title:'我的檔案', crumb:['我的檔案'] },
   insight:{ title:'數據洞察', crumb:['數據洞察'] },
-  dashboard:{ title:'儀表板', crumb:['儀表板'] },
+  dashboard:{ title:'各部門 各功能使用狀況', crumb:['各部門 各功能使用狀況'] },
 };
 
 const NAV_MAIN = [
@@ -959,7 +1104,7 @@ const NAV_MAIN = [
 ];
 const NAV_SECONDARY = [
   { id:'insight',    label:'數據洞察',       icon:ICON.chart },
-  { id:'dashboard',  label:'儀表板',         icon:ICON.grid },
+  { id:'dashboard',  label:'各部門功能使用狀況', icon:ICON.grid },
   { id:'settings',   label:'設定',           icon:ICON.settings },
 ];
 
@@ -1845,18 +1990,292 @@ function renderInsight(c){
     </div>`;
 }
 
+/* =========================================================
+   Dashboard: Dept × Function usage
+   ========================================================= */
+const DASH_FUNCTIONS = [
+  {id:'huabao',     name:'華寶 AI 助理',     tint:'red',    icon:ICON.chat},
+  {id:'translate',  name:'文件翻譯',         tint:'blue',   icon:ICON.globe},
+  {id:'transcribe', name:'語音會議逐字稿',   tint:'green',  icon:ICON.mic},
+  {id:'summarize',  name:'會議記錄整理',     tint:'violet', icon:ICON.doc},
+  {id:'polish',     name:'公文潤飾助手',     tint:'amber',  icon:ICON.edit},
+];
+
+const DASH_USAGE = {
+  month:[
+    {dept:'個人金融事業群', vals:[ 862, 524, 318, 386, 214]},
+    {dept:'法人金融事業群', vals:[ 642, 498, 276, 312, 186]},
+    {dept:'數位金融部',     vals:[ 584, 428, 248, 296, 172]},
+    {dept:'人力資源部',     vals:[ 412, 186, 142, 228, 308]},
+    {dept:'法遵部',         vals:[ 526, 312, 168, 246, 284]},
+    {dept:'風險管理部',     vals:[ 348, 264, 146, 208, 168]},
+    {dept:'資訊部',         vals:[ 286, 342, 192, 146,  98]},
+    {dept:'財務部',         vals:[ 218, 176, 108, 164, 132]},
+    {dept:'稽核室',         vals:[ 162,  98,  86, 134, 228]},
+    {dept:'企劃部',         vals:[ 246, 182, 128, 198, 216]},
+  ],
+  quarter:[
+    {dept:'個人金融事業群', vals:[2386,1462, 892,1074, 598]},
+    {dept:'法人金融事業群', vals:[1784,1386, 772, 868, 518]},
+    {dept:'數位金融部',     vals:[1628,1192, 692, 826, 478]},
+    {dept:'人力資源部',     vals:[1148, 518, 396, 634, 856]},
+    {dept:'法遵部',         vals:[1464, 868, 468, 686, 792]},
+    {dept:'風險管理部',     vals:[ 968, 734, 408, 578, 468]},
+    {dept:'資訊部',         vals:[ 796, 952, 534, 406, 272]},
+    {dept:'財務部',         vals:[ 608, 492, 302, 458, 368]},
+    {dept:'稽核室',         vals:[ 452, 274, 238, 374, 634]},
+    {dept:'企劃部',         vals:[ 686, 508, 358, 552, 602]},
+  ],
+  ytd:[
+    {dept:'個人金融事業群', vals:[3248,1986,1214,1462, 812]},
+    {dept:'法人金融事業群', vals:[2428,1886,1050,1182, 706]},
+    {dept:'數位金融部',     vals:[2214,1622, 942,1124, 650]},
+    {dept:'人力資源部',     vals:[1562, 706, 540, 864,1164]},
+    {dept:'法遵部',         vals:[1992,1182, 638, 934,1078]},
+    {dept:'風險管理部',     vals:[1318, 998, 556, 786, 638]},
+    {dept:'資訊部',         vals:[1082,1294, 728, 552, 370]},
+    {dept:'財務部',         vals:[ 828, 670, 412, 624, 502]},
+    {dept:'稽核室',         vals:[ 616, 374, 324, 510, 864]},
+    {dept:'企劃部',         vals:[ 934, 692, 488, 752, 820]},
+  ],
+};
+
+const DASH_PERIOD_LBL = {month:'本月 2026/04', quarter:'2026 Q2', ytd:'年累計 YTD'};
+let dashPeriod = 'month';
+
+function dashHeatClass(v){
+  if(v===0) return 'heat-0';
+  if(v<=150) return 'heat-1';
+  if(v<=300) return 'heat-2';
+  if(v<=500) return 'heat-3';
+  if(v<=800) return 'heat-4';
+  return 'heat-5';
+}
+
+function dashComputeSummary(){
+  const rows = DASH_USAGE[dashPeriod];
+  const colTotals = DASH_FUNCTIONS.map((_,i)=>rows.reduce((s,r)=>s+r.vals[i],0));
+  const rowTotals = rows.map(r=>r.vals.reduce((a,b)=>a+b,0));
+  const grand = colTotals.reduce((a,b)=>a+b,0);
+  const topFuncIdx = colTotals.indexOf(Math.max(...colTotals));
+  const topDeptIdx = rowTotals.indexOf(Math.max(...rowTotals));
+  return {rows, colTotals, rowTotals, grand, topFuncIdx, topDeptIdx};
+}
+
 function renderDashboard(c){
+  const {grand, topFuncIdx, topDeptIdx, rows, colTotals, rowTotals} = dashComputeSummary();
   c.innerHTML = `
     <div class="container">
       <div class="section-head" style="margin-bottom:22px">
-        <div class="left"><h1 class="h1">儀表板</h1><p class="subtle" style="margin-top:6px">系統總覽 · 管理員專用</p></div>
+        <div class="left">
+          <h1 class="h1">各部門 各功能使用狀況</h1>
+          <p class="subtle" style="margin-top:6px">統計 AI 工具於各單位的使用量與分佈 · 可匯出 Excel 做深度分析</p>
+        </div>
       </div>
-      <div class="empty-state">
-        <div class="es-ic">${ICON.grid}</div>
-        <div class="es-t">管理員儀表板</div>
-        <div class="es-d">此頁為示意佔位 · 將顯示系統統計、使用者活躍度、API 用量等資訊</div>
+
+      <div class="dash-kpi">
+        <div class="dash-kpi-card">
+          <div class="dash-kpi-ic tint-brand">${ICON.grid}</div>
+          <div>
+            <div class="dash-kpi-lbl">啟用部門數</div>
+            <div class="dash-kpi-val">${rows.length}<span style="font-size:13px;color:var(--gray-500);font-weight:500">&nbsp;/ 12</span></div>
+            <div class="dash-kpi-sub"><span class="up">↑ 本月 +2</span> · 新增風控、稽核</div>
+          </div>
+        </div>
+        <div class="dash-kpi-card">
+          <div class="dash-kpi-ic tint-green">${ICON.sparkles}</div>
+          <div>
+            <div class="dash-kpi-lbl">總使用次數</div>
+            <div class="dash-kpi-val">${grand.toLocaleString()}</div>
+            <div class="dash-kpi-sub"><span class="up">↑ 18.4%</span> MoM</div>
+          </div>
+        </div>
+        <div class="dash-kpi-card">
+          <div class="dash-kpi-ic tint-violet">${ICON.chart}</div>
+          <div>
+            <div class="dash-kpi-lbl">最常用功能</div>
+            <div class="dash-kpi-val" style="font-size:18px">${DASH_FUNCTIONS[topFuncIdx].name}</div>
+            <div class="dash-kpi-sub">${colTotals[topFuncIdx].toLocaleString()} 次 · ${(colTotals[topFuncIdx]/grand*100).toFixed(1)}%</div>
+          </div>
+        </div>
+        <div class="dash-kpi-card">
+          <div class="dash-kpi-ic tint-amber">${ICON.home}</div>
+          <div>
+            <div class="dash-kpi-lbl">使用最多部門</div>
+            <div class="dash-kpi-val" style="font-size:18px">${rows[topDeptIdx].dept}</div>
+            <div class="dash-kpi-sub">${rowTotals[topDeptIdx].toLocaleString()} 次 · ${(rowTotals[topDeptIdx]/grand*100).toFixed(1)}%</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="matrix-wrap">
+        <div style="padding:18px 20px 0">
+          <div class="matrix-toolbar">
+            <div class="matrix-toolbar-left">
+              <h2>📊 各部門 × 各功能 使用次數矩陣</h2>
+              <select class="matrix-select" id="dashPeriod" onchange="onDashPeriodChange(this.value)">
+                <option value="month" ${dashPeriod==='month'?'selected':''}>本月 2026/04</option>
+                <option value="quarter" ${dashPeriod==='quarter'?'selected':''}>本季 2026 Q2</option>
+                <option value="ytd" ${dashPeriod==='ytd'?'selected':''}>年累計 YTD</option>
+              </select>
+            </div>
+            <button class="btn-export" onclick="exportDashExcel()">
+              ${ICON.download}
+              <span>匯出 Excel 檔</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="matrix-scroll">
+          <table class="matrix-tbl" id="dashMatrix"></table>
+        </div>
+
+        <div class="matrix-legend">
+          <b>使用熱度：</b>
+          <span class="legend-row"><span class="legend-swatch heat-0"></span>0</span>
+          <span class="legend-row"><span class="legend-swatch heat-1"></span>1–150</span>
+          <span class="legend-row"><span class="legend-swatch heat-2"></span>151–300</span>
+          <span class="legend-row"><span class="legend-swatch heat-3"></span>301–500</span>
+          <span class="legend-row"><span class="legend-swatch heat-4"></span>501–800</span>
+          <span class="legend-row"><span class="legend-swatch heat-5"></span>800+</span>
+          <span style="margin-left:auto">資料來源：系統稽核軌跡 · 最後更新 ${formatNow()}</span>
+        </div>
+      </div>
+
+      <div class="dash-split">
+        <div class="card">
+          <div class="section-head" style="margin-bottom:18px">
+            <div class="left"><h2 style="font-size:16px;font-weight:700">🏢 各部門使用量排行</h2><p style="font-size:12.5px;color:var(--gray-500);margin-top:4px">依總使用次數排序</p></div>
+          </div>
+          <div class="rank-list" id="dashRankList"></div>
+        </div>
+        <div class="card">
+          <div class="section-head" style="margin-bottom:18px">
+            <div class="left"><h2 style="font-size:16px;font-weight:700">🧩 各功能使用佔比</h2><p style="font-size:12.5px;color:var(--gray-500);margin-top:4px">五大 AI 工具使用分佈</p></div>
+          </div>
+          <div class="func-share-list" id="dashFuncShare"></div>
+        </div>
       </div>
     </div>`;
+  renderDashMatrix();
+  renderDashRank();
+  renderDashFuncShare();
+}
+
+function onDashPeriodChange(v){
+  dashPeriod = v;
+  renderDashMatrix();
+  renderDashRank();
+  renderDashFuncShare();
+}
+
+function renderDashMatrix(){
+  const tbl = document.getElementById('dashMatrix');
+  if(!tbl) return;
+  const {rows, colTotals, rowTotals, grand} = dashComputeSummary();
+  let html = '<thead><tr><th>部門 \\ 功能</th>';
+  DASH_FUNCTIONS.forEach(f=>html+=`<th>${f.name}</th>`);
+  html += '<th>合計</th></tr></thead><tbody>';
+  rows.forEach((r,ri)=>{
+    html += `<tr><td>${r.dept}</td>`;
+    r.vals.forEach(v=>{
+      html += `<td><span class="cell-heat ${dashHeatClass(v)}">${v.toLocaleString()}</span></td>`;
+    });
+    html += `<td>${rowTotals[ri].toLocaleString()}</td></tr>`;
+  });
+  html += '</tbody><tfoot><tr><td>合計</td>';
+  colTotals.forEach(v=>html+=`<td>${v.toLocaleString()}</td>`);
+  html += `<td>${grand.toLocaleString()}</td></tr></tfoot>`;
+  tbl.innerHTML = html;
+}
+
+function renderDashRank(){
+  const list = document.getElementById('dashRankList');
+  if(!list) return;
+  const {rows, rowTotals} = dashComputeSummary();
+  const sorted = rows.map((r,i)=>({dept:r.dept, total:rowTotals[i]})).sort((a,b)=>b.total-a.total);
+  const max = sorted[0].total;
+  list.innerHTML = sorted.map((t,i)=>`
+    <div class="rank-item">
+      <div class="rank-num">${i+1}</div>
+      <div class="rank-bar-wrap">
+        <span class="rank-label">${t.dept}</span>
+        <div class="rank-bar" style="width:${(t.total/max*100).toFixed(1)}%"></div>
+      </div>
+      <div class="rank-val">${t.total.toLocaleString()}</div>
+    </div>
+  `).join('');
+}
+
+function renderDashFuncShare(){
+  const list = document.getElementById('dashFuncShare');
+  if(!list) return;
+  const {colTotals, grand} = dashComputeSummary();
+  list.innerHTML = DASH_FUNCTIONS.map((f,i)=>{
+    const pct = colTotals[i]/grand*100;
+    return `
+      <div class="func-share-item">
+        <div class="func-share-ic tint-${f.tint}">${f.icon}</div>
+        <div class="func-share-main">
+          <div class="func-share-top">
+            <span class="func-share-name">${f.name}</span>
+            <span class="func-share-val">${colTotals[i].toLocaleString()} 次 · ${pct.toFixed(1)}%</span>
+          </div>
+          <div class="func-share-track"><div class="func-share-bar" style="width:${pct.toFixed(1)}%;background:var(--tint-${f.tint})"></div></div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+/* ============ Excel Export ============ */
+function exportDashExcel(){
+  if(typeof XLSX === 'undefined'){ toast('Excel 模組尚未載入，請稍候重試','error'); return; }
+  const {rows, colTotals, rowTotals, grand} = dashComputeSummary();
+  const label = DASH_PERIOD_LBL[dashPeriod];
+  const funcNames = DASH_FUNCTIONS.map(f=>f.name);
+
+  const header = ['部門', ...funcNames, '合計'];
+  const body = rows.map((r,i)=>[r.dept, ...r.vals, rowTotals[i]]);
+  const footer = ['合計', ...colTotals, grand];
+  const title = [[`各部門 各功能使用狀況 (${label})`]];
+  const meta  = [[`匯出時間：${new Date().toLocaleString('zh-TW')}`]];
+  const aoa = [...title, ...meta, [], header, ...body, footer];
+
+  const ws = XLSX.utils.aoa_to_sheet(aoa);
+  ws['!merges'] = [
+    {s:{r:0,c:0},e:{r:0,c:funcNames.length+1}},
+    {s:{r:1,c:0},e:{r:1,c:funcNames.length+1}},
+  ];
+  ws['!cols'] = [{wch:20}, ...funcNames.map(()=>({wch:16})), {wch:10}];
+
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, '使用狀況矩陣');
+
+  const deptRank = rows.map((r,i)=>({dept:r.dept,total:rowTotals[i]}))
+                       .sort((a,b)=>b.total-a.total)
+                       .map((t,i)=>[i+1, t.dept, t.total, (t.total/grand*100).toFixed(2)+'%']);
+  const funcRank = funcNames.map((f,i)=>({f,total:colTotals[i]}))
+                            .sort((a,b)=>b.total-a.total)
+                            .map((t,i)=>[i+1, t.f, t.total, (t.total/grand*100).toFixed(2)+'%']);
+  const sumAOA = [
+    [`排行摘要 (${label})`],[],
+    ['【各部門使用量排行】'],
+    ['排名','部門','使用總次數','佔比'],
+    ...deptRank,
+    [],
+    ['【各功能使用量排行】'],
+    ['排名','功能','使用總次數','佔比'],
+    ...funcRank,
+  ];
+  const ws2 = XLSX.utils.aoa_to_sheet(sumAOA);
+  ws2['!cols'] = [{wch:6},{wch:22},{wch:14},{wch:10}];
+  ws2['!merges'] = [{s:{r:0,c:0},e:{r:0,c:3}}];
+  XLSX.utils.book_append_sheet(wb, ws2, '排行摘要');
+
+  const d = new Date(), p=n=>String(n).padStart(2,'0');
+  const fn = `各部門功能使用狀況_${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}.xlsx`;
+  XLSX.writeFile(wb, fn);
+  toast('已匯出 Excel：'+fn,'success');
 }
 
 /* =========================================================
