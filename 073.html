@@ -1,0 +1,2065 @@
+<!DOCTYPE html>
+<html lang="zh-TW" data-theme="light">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>減碳通管家 — 華南銀行 ESG 管理平台</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+/* ══ THEME VARIABLES (Light / Dark) ══ */
+:root{
+  --green:#16a34a;--green-l:#dcfce7;--green-d:#14532d;
+  --teal:#0d9488;--blue:#2563eb;--amber:#d97706;--red:#dc2626;--purple:#7c3aed;
+  --sidebar-w:240px;--header-h:60px;--radius:12px;
+  /* Light mode */
+  --bg:#f1f5f9;--white:#ffffff;--surface2:#f8fafc;
+  --border:#e2e8f0;--text:#1e293b;--muted:#64748b;
+  --shadow-sm:0 1px 3px rgba(0,0,0,.08);
+  --shadow:0 4px 16px rgba(0,0,0,.1);
+  --input-bg:#f8fafc;--hover-bg:#f1f5f9;
+  --table-hover:#f8fafc;
+}
+[data-theme="dark"]{
+  --bg:#0f172a;--white:#1e293b;--surface2:#263248;
+  --border:#334155;--text:#e2e8f0;--muted:#94a3b8;
+  --shadow-sm:0 1px 3px rgba(0,0,0,.3);
+  --shadow:0 4px 16px rgba(0,0,0,.4);
+  --input-bg:#263248;--hover-bg:#263248;
+  --table-hover:#1a2844;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI','Microsoft JhengHei',sans-serif;background:var(--bg);color:var(--text);font-size:14px;transition:background .25s,color .25s}
+
+/* ══ DARK MODE overrides ══ */
+[data-theme="dark"] .card,[data-theme="dark"] .kpi-card,[data-theme="dark"] .modal-box,
+[data-theme="dark"] .toast{background:var(--white);border-color:var(--border)}
+[data-theme="dark"] .data-table th{background:var(--surface2);color:var(--muted)}
+[data-theme="dark"] .data-table tr:hover td{background:var(--table-hover)}
+[data-theme="dark"] .alert-red{background:#3b0a0a;border-color:#7f1d1d;color:#fca5a5}
+[data-theme="dark"] .alert-amber{background:#3b2200;border-color:#78350f;color:#fcd34d}
+[data-theme="dark"] .alert-green{background:#052e16;border-color:#14532d;color:#86efac}
+[data-theme="dark"] .header-search{background:var(--surface2);border-color:var(--border)}
+[data-theme="dark"] .btn-outline{background:var(--surface2);border-color:var(--border)}
+[data-theme="dark"] .branch-search,[data-theme="dark"] .f-group input,[data-theme="dark"] .chat-in{background:var(--surface2);border-color:var(--border);color:var(--text)}
+[data-theme="dark"] .chip-btn{background:#1a3a2a;color:#86efac}
+[data-theme="dark"] .msg-bub{background:var(--surface2);border-color:var(--border)}
+[data-theme="dark"] .status-badge.sb-gray{background:#334155;color:#94a3b8}
+[data-theme="dark"] .tag-green{background:#052e16;color:#86efac}
+[data-theme="dark"] .tag-red{background:#3b0a0a;color:#fca5a5}
+[data-theme="dark"] .tag-amber{background:#3b2200;color:#fcd34d}
+
+/* ══ ROLE BADGE ══ */
+.role-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:99px;font-size:.68rem;font-weight:700;margin-left:6px}
+.role-l1{background:#dbeafe;color:#1e40af}
+.role-l2{background:#dcfce7;color:#14532d}
+.role-l3{background:#fef3c7;color:#92400e}
+/* locked content for L1 */
+.l2-only,.l3-only{transition:filter .2s,opacity .2s}
+.role-l1 .l2-only,.role-l1 .l3-only{filter:blur(4px);opacity:.4;pointer-events:none;user-select:none;position:relative}
+.lock-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:5;font-size:.85rem;color:var(--muted);background:rgba(255,255,255,.01)}
+[data-theme="dark"] .lock-overlay{background:rgba(0,0,0,.01)}
+/* ── ROLE LOGIN CARDS ── */
+.role-login-card{
+  cursor:pointer;border-radius:14px;padding:14px 10px;text-align:center;
+  color:#fff;transition:transform .15s,box-shadow .15s,border-color .15s;
+  user-select:none;
+}
+.role-login-card:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.role-login-card.selected{transform:translateY(-2px);box-shadow:0 0 0 3px rgba(255,255,255,.35),0 8px 24px rgba(0,0,0,.3)}
+
+/* ══ DARK TOGGLE BUTTON ══ */
+.dark-toggle{background:none;border:1px solid var(--border);border-radius:20px;padding:5px 10px;cursor:pointer;font-size:.82rem;color:var(--text);display:flex;align-items:center;gap:5px;transition:.2s;white-space:nowrap}
+.dark-toggle:hover{background:var(--hover-bg)}
+[data-theme="dark"] .dark-toggle{border-color:#4ade80;color:#4ade80}
+
+/* ══ KPI COUNTER ANIMATION ══ */
+.kpi-counting{transition:all .05s linear}
+@keyframes kpiPop{0%{transform:scale(1)}50%{transform:scale(1.08)}100%{transform:scale(1)}}
+.kpi-popped{animation:kpiPop .4s ease}
+
+/* ══ TAIWAN TILE MAP ══ */
+.tw-tile-wrap{display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap}
+.tw-tile-grid{
+  display:grid;
+  grid-template-columns:repeat(5,62px);
+  grid-template-rows:repeat(11,52px);
+  gap:5px;
+  flex-shrink:0;
+}
+.tw-tile{
+  border-radius:8px;padding:5px 7px;cursor:pointer;
+  display:flex;flex-direction:column;justify-content:center;
+  transition:transform .15s,box-shadow .15s,filter .15s;
+  position:relative;
+}
+.tw-tile:hover{transform:translateY(-3px) scale(1.06);box-shadow:0 6px 20px rgba(0,0,0,.18);filter:brightness(1.1);z-index:2}
+.tw-tile .t-name{font-size:.8rem;font-weight:800;color:#fff;line-height:1.2}
+.tw-tile .t-trend{font-size:.68rem;color:rgba(255,255,255,.9);margin-top:2px}
+.tw-tile .t-co2{font-size:.62rem;color:rgba(255,255,255,.7);margin-top:1px}
+/* status colours */
+.tw-tile.t-great{background:linear-gradient(135deg,#0d9488,#0f766e)}
+.tw-tile.t-good {background:linear-gradient(135deg,#16a34a,#15803d)}
+.tw-tile.t-warn {background:linear-gradient(135deg,#d97706,#b45309)}
+.tw-tile.t-danger{background:linear-gradient(135deg,#dc2626,#b91c1c)}
+/* empty spacer */
+.tw-tile-spacer{visibility:hidden}
+/* tooltip */
+.tile-tooltip{
+  position:fixed;background:var(--white);border:1px solid var(--border);
+  border-radius:10px;padding:12px 16px;font-size:.8rem;
+  box-shadow:0 8px 24px rgba(0,0,0,.15);pointer-events:none;
+  z-index:999;min-width:170px;display:none;
+  transition:opacity .1s;
+}
+[data-theme="dark"] .tile-tooltip{background:#1e293b;border-color:#334155}
+.tile-tooltip .tt-name{font-weight:800;font-size:.9rem;margin-bottom:6px;color:var(--text)}
+.tile-tooltip .tt-row{display:flex;justify-content:space-between;gap:16px;padding:2px 0;color:var(--muted)}
+.tile-tooltip .tt-row span:last-child{font-weight:700;color:var(--text)}
+/* legend */
+.tile-legend{display:flex;flex-direction:column;gap:7px}
+.tile-legend-item{display:flex;align-items:center;gap:8px;font-size:.78rem;color:var(--muted)}
+.tile-legend-dot{width:14px;height:14px;border-radius:4px;flex-shrink:0}
+/* stats list */
+.map-stats{margin-top:10px;display:flex;flex-direction:column;gap:5px}
+.map-stat-row{background:var(--surface2,#f8fafc);border-radius:8px;padding:8px 12px;cursor:pointer;transition:.15s;border:1px solid transparent}
+.map-stat-row:hover{border-color:var(--green);background:var(--green-l)}
+[data-theme="dark"] .map-stat-row{background:var(--surface2)}
+[data-theme="dark"] .map-stat-row:hover{background:#1a3a2a;border-color:#4ade80}
+.map-stat-row .msr-city{font-size:.82rem;font-weight:700}
+.map-stat-row .msr-val{font-size:.78rem;color:var(--muted)}
+
+/* ── LOGIN ── */
+#login-screen{position:fixed;inset:0;z-index:999;background:linear-gradient(135deg,#0f2417 0%,#134e3e 50%,#0f766e 100%);display:flex;align-items:center;justify-content:center}
+.login-box{background:rgba(255,255,255,.07);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.15);border-radius:20px;padding:44px 48px;width:400px;color:#fff}
+.login-logo{text-align:center;margin-bottom:28px}
+.login-logo .logo-icon{font-size:3rem;display:block;margin-bottom:8px}
+.login-logo h1{font-size:1.5rem;font-weight:800}
+.login-logo p{font-size:.82rem;opacity:.7;margin-top:4px}
+.login-field{margin-bottom:16px}
+.login-field label{display:block;font-size:.8rem;opacity:.8;margin-bottom:6px}
+.login-field input{width:100%;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:11px 14px;color:#fff;font-size:.9rem;outline:none;transition:.2s;font-family:inherit}
+.login-field input::placeholder{opacity:.5}
+.login-field input:focus{border-color:rgba(74,222,128,.6);background:rgba(255,255,255,.15)}
+.login-btn{width:100%;background:linear-gradient(135deg,var(--green),var(--teal));border:none;color:#fff;padding:13px;border-radius:10px;font-size:.95rem;font-weight:700;cursor:pointer;margin-top:8px;font-family:inherit;transition:.2s}
+.login-btn:hover{opacity:.9;transform:translateY(-1px)}
+.login-hint{text-align:center;margin-top:14px;font-size:.78rem;opacity:.55}
+.login-demo-accounts{margin-top:20px;background:rgba(255,255,255,.08);border-radius:10px;padding:14px}
+.login-demo-accounts p{font-size:.75rem;opacity:.7;margin-bottom:8px}
+
+/* ── APP SHELL ── */
+#app{display:none;height:100vh;overflow:hidden}
+
+/* ── SIDEBAR ── */
+.sidebar{
+  position:fixed;left:0;top:0;bottom:0;width:var(--sidebar-w);
+  background:linear-gradient(180deg,#0f2417 0%,#14532d 100%);
+  display:flex;flex-direction:column;z-index:100;
+  box-shadow:2px 0 20px rgba(0,0,0,.2);
+}
+.sidebar-logo{padding:20px 20px 16px;border-bottom:1px solid rgba(255,255,255,.08)}
+.sidebar-logo .s-icon{font-size:1.6rem}
+.sidebar-logo .s-title{font-size:1rem;font-weight:800;color:#fff;margin-top:4px}
+.sidebar-logo .s-sub{font-size:.7rem;color:rgba(255,255,255,.5);margin-top:1px}
+.sidebar-nav{flex:1;overflow-y:auto;padding:10px 0}
+.nav-section-label{padding:10px 20px 4px;font-size:.68rem;color:rgba(255,255,255,.4);letter-spacing:.08em;text-transform:uppercase}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 20px;color:rgba(255,255,255,.7);cursor:pointer;transition:.15s;border-left:3px solid transparent;font-size:.88rem}
+.nav-item:hover{background:rgba(255,255,255,.07);color:#fff}
+.nav-item.active{background:rgba(255,255,255,.12);color:#fff;border-left-color:#4ade80}
+.nav-item .nav-icon{font-size:1.05rem;flex-shrink:0;width:22px;text-align:center}
+.nav-item .nav-badge{margin-left:auto;background:var(--red);color:#fff;border-radius:99px;padding:1px 7px;font-size:.7rem;font-weight:700}
+.sidebar-user{padding:14px 16px;border-top:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:10px}
+.user-avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--green),var(--teal));display:flex;align-items:center;justify-content:center;font-size:.9rem;flex-shrink:0}
+.user-info .u-name{font-size:.82rem;color:#fff;font-weight:600}
+.user-info .u-role{font-size:.7rem;color:rgba(255,255,255,.5)}
+.logout-btn{margin-left:auto;background:none;border:none;color:rgba(255,255,255,.4);cursor:pointer;font-size:.85rem;padding:4px}
+.logout-btn:hover{color:#fff}
+
+/* ── MAIN AREA ── */
+.main{margin-left:var(--sidebar-w);display:flex;flex-direction:column;height:100vh}
+
+/* ── HEADER ── */
+.header{
+  height:var(--header-h);background:var(--white);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;padding:0 24px;gap:16px;
+  position:sticky;top:0;z-index:50;box-shadow:var(--shadow-sm);
+}
+.header-breadcrumb{flex:1;font-size:.85rem;color:var(--muted)}
+.header-breadcrumb span{color:var(--text);font-weight:600}
+.header-search{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:7px 12px;min-width:220px}
+.header-search input{background:none;border:none;outline:none;font-size:.85rem;font-family:inherit;width:100%;color:var(--text)}
+.header-actions{display:flex;align-items:center;gap:10px}
+.icon-btn{background:none;border:1px solid var(--border);border-radius:8px;padding:7px 10px;cursor:pointer;font-size:.95rem;position:relative;color:var(--text);transition:.15s}
+.icon-btn:hover{background:var(--bg)}
+.notif-badge{position:absolute;top:-4px;right:-4px;background:var(--red);color:#fff;border-radius:50%;width:16px;height:16px;font-size:.6rem;font-weight:700;display:flex;align-items:center;justify-content:center}
+.header-date{font-size:.78rem;color:var(--muted);white-space:nowrap}
+
+/* ── CONTENT ── */
+.content{flex:1;overflow-y:auto;padding:24px}
+.page-section{display:none}
+.page-section.active{display:block;animation:fadeUp .3s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+/* ── PAGE HEADER ── */
+.page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+.page-header h2{font-size:1.3rem;font-weight:800}
+.page-header .page-desc{font-size:.82rem;color:var(--muted);margin-top:3px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;border:none;cursor:pointer;font-size:.83rem;font-weight:600;font-family:inherit;transition:.15s}
+.btn-primary{background:var(--green);color:#fff}.btn-primary:hover{background:#15803d}
+.btn-outline{background:#fff;color:var(--text);border:1px solid var(--border)}.btn-outline:hover{background:var(--bg)}
+.btn-sm{padding:6px 12px;font-size:.78rem}
+
+/* ── KPI GRID ── */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:22px}
+.kpi-card{background:var(--white);border-radius:var(--radius);padding:18px 20px;border:1px solid var(--border);box-shadow:var(--shadow-sm)}
+.kpi-card .k-label{font-size:.75rem;color:var(--muted);margin-bottom:8px;display:flex;align-items:center;gap:5px}
+.kpi-card .k-value{font-size:1.8rem;font-weight:800;line-height:1}
+.kpi-card .k-sub{font-size:.75rem;margin-top:6px;display:flex;align-items:center;gap:4px}
+.k-down{color:var(--green)}.k-up{color:var(--red)}.k-neutral{color:var(--muted)}
+.kpi-card .k-icon{font-size:1.8rem;opacity:.15;float:right;margin-top:-4px}
+
+/* ── GRID ── */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:18px}
+.col-span2{grid-column:span 2}
+
+/* ── CARD ── */
+.card{background:var(--white);border-radius:var(--radius);border:1px solid var(--border);box-shadow:var(--shadow-sm);overflow:hidden}
+.card-header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border)}
+.card-header h3{font-size:.9rem;font-weight:700;display:flex;align-items:center;gap:7px}
+.card-body{padding:16px 20px}
+.card-body-flush{padding:0}
+
+/* ── ALERT ── */
+.alert{display:flex;gap:10px;padding:12px 16px;border-radius:10px;font-size:.83rem;margin-bottom:10px;animation:fadeUp .3s ease}
+.alert-red{background:#fef2f2;border:1px solid #fecaca;color:#991b1b}
+.alert-amber{background:#fffbeb;border:1px solid #fde68a;color:#92400e}
+.alert-green{background:#f0fdf4;border:1px solid #bbf7d0;color:#15803d}
+.alert-blue{background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af}
+.alert .a-icon{font-size:1rem;flex-shrink:0;margin-top:1px}
+.alert strong{display:block;font-weight:700;margin-bottom:2px}
+
+/* ── TABLE ── */
+.data-table{width:100%;border-collapse:collapse}
+.data-table th{background:var(--bg);font-size:.75rem;color:var(--muted);padding:9px 14px;text-align:left;font-weight:600;border-bottom:1px solid var(--border)}
+.data-table td{padding:10px 14px;border-bottom:1px solid var(--border);font-size:.83rem;vertical-align:middle}
+.data-table tr:last-child td{border-bottom:none}
+.data-table tr:hover td{background:var(--table-hover,#f8fafc)}
+.status-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 10px;border-radius:99px;font-size:.72rem;font-weight:600}
+.sb-green{background:#dcfce7;color:#15803d}
+.sb-red{background:#fee2e2;color:#dc2626}
+.sb-amber{background:#fef3c7;color:#d97706}
+.sb-blue{background:#dbeafe;color:#2563eb}
+.sb-gray{background:#f1f5f9;color:#64748b}
+
+/* ── RANK TABLE ── */
+.rank-badge{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;font-size:.78rem;font-weight:700}
+.r1{background:#fef08a;color:#854d0e}.r2{background:#e2e8f0;color:#475569}.r3{background:#fed7aa;color:#9a3412}.rx{background:var(--bg);color:var(--muted)}
+.mini-bar{height:6px;background:var(--border);border-radius:99px;width:80px;overflow:hidden;display:inline-block;vertical-align:middle}
+.mini-bar-fill{height:100%;background:linear-gradient(90deg,var(--green),var(--teal));border-radius:99px}
+
+/* ── CHAT ── */
+.chat-wrap{display:flex;flex-direction:column;height:520px}
+.chat-msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.msg{display:flex;gap:9px;max-width:78%}
+.msg.bot{align-self:flex-start}
+.msg.user{align-self:flex-end;flex-direction:row-reverse}
+.msg-av{width:32px;height:32px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:1rem;background:linear-gradient(135deg,var(--green),var(--teal))}
+.msg.user .msg-av{background:linear-gradient(135deg,var(--blue),var(--purple))}
+.msg-bub{padding:10px 14px;border-radius:14px;font-size:.85rem;line-height:1.65;background:var(--bg);border:1px solid var(--border);white-space:pre-line}
+.msg.bot .msg-bub{border-top-left-radius:4px}
+.msg.user .msg-bub{background:linear-gradient(135deg,var(--blue),var(--purple));color:#fff;border:none;border-top-right-radius:4px}
+.chat-footer{border-top:1px solid var(--border)}
+.chat-chips{display:flex;gap:7px;padding:10px 14px;flex-wrap:wrap}
+.chip-btn{background:var(--green-l);color:var(--green-d);border:none;padding:5px 12px;border-radius:99px;font-size:.75rem;cursor:pointer;transition:.15s;font-family:inherit}
+.chip-btn:hover{background:var(--green);color:#fff}
+.chat-input-row{display:flex;gap:8px;padding:10px 14px}
+.chat-in{flex:1;border:1px solid var(--border);border-radius:9px;padding:9px 12px;font-size:.85rem;font-family:inherit;outline:none;transition:border .2s}
+.chat-in:focus{border-color:var(--green)}
+.chat-send{background:var(--green);color:#fff;border:none;border-radius:9px;padding:0 16px;cursor:pointer;font-size:.9rem;transition:opacity .15s}
+.chat-send:hover{opacity:.88}
+.typing-bub{display:flex;align-items:center;gap:3px;padding:8px 12px}
+.dot{width:5px;height:5px;background:var(--muted);border-radius:50%;animation:bop 1.2s infinite}
+.dot:nth-child(2){animation-delay:.2s}.dot:nth-child(3){animation-delay:.4s}
+@keyframes bop{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
+
+/* ── CALC ── */
+.calc-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.f-group label{display:block;font-size:.76rem;color:var(--muted);margin-bottom:4px;font-weight:600}
+.f-group input{width:100%;border:1px solid var(--border);border-radius:8px;padding:8px 11px;font-size:.88rem;font-family:inherit;outline:none;transition:border .2s;background:var(--bg)}
+.f-group input:focus{border-color:var(--green);background:#fff}
+.calc-result-box{background:linear-gradient(135deg,var(--green-d),var(--teal));border-radius:12px;padding:18px;color:#fff;display:none;margin-top:14px}
+.calc-result-box.show{display:block;animation:fadeUp .3s ease}
+.res-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.res-item{background:rgba(255,255,255,.15);border-radius:8px;padding:10px;text-align:center}
+.res-item .rv{font-size:1.2rem;font-weight:800}.res-item .rl{font-size:.68rem;opacity:.85;margin-top:2px}
+
+/* ── EMAIL MODAL ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:800;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal-box{background:#fff;border-radius:16px;max-width:680px;width:100%;max-height:85vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.modal-header{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--border)}
+.modal-header h3{font-size:1rem;font-weight:700}
+.modal-close{background:none;border:none;font-size:1.3rem;cursor:pointer;color:var(--muted);padding:4px}
+.modal-close:hover{color:var(--text)}
+.modal-body{padding:22px}
+.email-preview{font-size:.85rem;line-height:1.8;color:var(--text)}
+.email-row{display:flex;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);font-size:.82rem}
+.email-row .er-label{color:var(--muted);min-width:60px;font-weight:600}
+.email-body-content{margin-top:14px;padding:16px;background:var(--bg);border-radius:10px;border-left:3px solid var(--green)}
+
+/* ── TOAST ── */
+#toast-container{position:fixed;top:70px;right:20px;z-index:900;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px 16px;min-width:300px;max-width:360px;box-shadow:0 8px 24px rgba(0,0,0,.12);display:flex;gap:10px;align-items:flex-start;animation:toastIn .3s ease;pointer-events:all;border-left:3px solid var(--green)}
+.toast.toast-warn{border-left-color:var(--amber)}.toast.toast-error{border-left-color:var(--red)}
+.toast-icon{font-size:1.1rem;flex-shrink:0;margin-top:1px}
+.toast-text strong{display:block;font-size:.83rem;font-weight:700;margin-bottom:2px}
+.toast-text span{font-size:.78rem;color:var(--muted)}
+.toast-close{margin-left:auto;background:none;border:none;cursor:pointer;color:var(--muted);font-size:.95rem;flex-shrink:0}
+@keyframes toastIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:none}}
+
+/* ── LIVE DOT ── */
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--green);display:inline-block;animation:livePulse 1.5s infinite;margin-right:4px}
+@keyframes livePulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* ── PROGRESS ── */
+.progress-bar{height:6px;background:var(--border);border-radius:99px;overflow:hidden}
+.progress-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--green),var(--teal));transition:width .8s ease}
+
+/* ── BRANCH STATUS ── */
+.branch-search{width:100%;border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:.85rem;font-family:inherit;outline:none;background:var(--bg);margin-bottom:12px}
+.branch-search:focus{border-color:var(--green);background:#fff}
+
+/* ── ROI CALCULATOR ── */
+.roi-result-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}
+.roi-result-item{background:var(--surface2,#f8fafc);border-radius:10px;padding:14px;text-align:center;border:1px solid var(--border)}
+.roi-result-item .rr-val{font-size:1.5rem;font-weight:800}
+.roi-result-item .rr-lbl{font-size:.72rem;color:var(--muted);margin-top:3px}
+.roi-payback-bar{height:10px;background:var(--border);border-radius:99px;overflow:hidden;margin-top:8px}
+.roi-payback-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#2563eb,#0d9488);transition:width 1s ease}
+/* ── CALC TABS ── */
+.calc-tab-bar{display:flex;gap:4px;margin-bottom:18px;background:var(--surface2,#f8fafc);padding:4px;border-radius:10px;border:1px solid var(--border)}
+.calc-tab{flex:1;padding:8px;border:none;border-radius:8px;cursor:pointer;font-size:.83rem;font-weight:600;background:transparent;color:var(--muted);transition:.15s;font-family:inherit}
+.calc-tab.active{background:var(--white);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.calc-panel{display:none}.calc-panel.active{display:block;animation:fadeUp .2s ease}
+
+/* ── NOTIFICATION SIDEBAR ── */
+.notif-sidebar{position:fixed;top:0;right:0;bottom:0;width:360px;background:var(--white);border-left:1px solid var(--border);box-shadow:-6px 0 32px rgba(0,0,0,.14);z-index:700;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .32s cubic-bezier(.22,1,.36,1)}
+.notif-sidebar.open{transform:translateX(0)}
+.notif-overlay{position:fixed;inset:0;z-index:699;background:rgba(0,0,0,.22);opacity:0;pointer-events:none;transition:opacity .3s}
+.notif-overlay.open{opacity:1;pointer-events:all}
+.notif-hd{padding:16px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.notif-hd h3{flex:1;font-size:.92rem;font-weight:700}
+.notif-unread-badge{background:var(--red);color:#fff;border-radius:99px;padding:1px 8px;font-size:.7rem;font-weight:700}
+.notif-list{flex:1;overflow-y:auto;padding:4px 0}
+.notif-item{display:flex;gap:10px;padding:11px 18px;border-bottom:1px solid var(--border);cursor:pointer;transition:.15s;position:relative}
+.notif-item:hover{background:var(--hover-bg)}
+.notif-item.unread{background:rgba(22,163,74,.04)}
+.notif-item.unread::after{content:'';position:absolute;right:14px;top:50%;transform:translateY(-50%);width:7px;height:7px;border-radius:50%;background:var(--green)}
+[data-theme="dark"] .notif-item.unread{background:rgba(22,163,74,.07)}
+.ni-icon{font-size:1.15rem;flex-shrink:0;margin-top:1px}
+.ni-body{flex:1;min-width:0}
+.ni-title{font-size:.82rem;font-weight:700;margin-bottom:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ni-desc{font-size:.75rem;color:var(--muted);line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ni-time{font-size:.68rem;color:var(--muted);margin-top:3px}
+.notif-footer{padding:12px 18px;border-top:1px solid var(--border)}
+
+/* ── COMPARISON MODAL ── */
+.modal-box-wide{max-width:860px !important}
+.cmp-selectors{display:flex;gap:12px;align-items:center;margin-bottom:18px}
+.cmp-select{flex:1;border:1px solid var(--border);border-radius:8px;padding:9px 12px;font-size:.85rem;font-family:inherit;background:var(--bg);color:var(--text);outline:none;cursor:pointer;transition:.15s}
+.cmp-select:focus{border-color:var(--green)}
+[data-theme="dark"] .cmp-select{background:var(--surface2);color:var(--text);border-color:var(--border)}
+.cmp-vs{font-weight:900;color:var(--muted);font-size:1rem;padding:0 4px}
+.cmp-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.cmp-col{background:var(--surface2);border-radius:12px;padding:16px;border:2px solid transparent;transition:.2s}
+.cmp-col.winner{border-color:var(--green);background:rgba(22,163,74,.06)}
+[data-theme="dark"] .cmp-col.winner{background:rgba(22,163,74,.1)}
+.cmp-col-name{font-size:1rem;font-weight:800;margin-bottom:4px}
+.cmp-col-sub{font-size:.72rem;color:var(--muted);margin-bottom:14px}
+.cmp-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border)}
+.cmp-row:last-of-type{border:none}
+.cmp-row-lbl{font-size:.78rem;color:var(--muted)}
+.cmp-row-val{font-size:.92rem;font-weight:800}
+.cmp-verdict{margin-top:10px;text-align:center;padding:7px;border-radius:8px;font-size:.8rem;font-weight:700}
+
+/* ── KEYBOARD SHORTCUT HELP ── */
+.kbd-modal-box{max-width:500px !important}
+.kbd-section-title{font-size:.72rem;font-weight:700;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin:14px 0 6px}
+.kbd-grid{display:grid;grid-template-columns:1fr 1fr;gap:2px 16px}
+.kbd-row{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--border)}
+.kbd-row:last-child{border:none}
+.kbd{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:24px;padding:0 7px;background:var(--surface2);border:1px solid var(--border);border-bottom-width:2px;border-radius:5px;font-size:.73rem;font-weight:700;font-family:'Courier New',monospace;color:var(--text);white-space:nowrap}
+.kbd-lbl{font-size:.79rem;color:var(--muted);flex:1}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px}
+::-webkit-scrollbar-thumb:hover{background:var(--muted)}
+
+/* ── MISC ── */
+.tag{display:inline-block;padding:2px 9px;border-radius:99px;font-size:.72rem;font-weight:600}
+.tag-green{background:var(--green-l);color:var(--green-d)}
+.tag-red{background:#fee2e2;color:var(--red)}
+.tag-amber{background:#fef3c7;color:var(--amber)}
+.section-title{font-size:.8rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:12px;margin-top:4px}
+.divider{height:1px;background:var(--border);margin:14px 0}
+.text-green{color:var(--green)}.text-red{color:var(--red)}.text-amber{color:var(--amber)}.text-muted{color:var(--muted)}
+.fw7{font-weight:700}.fs12{font-size:.75rem}.mt8{margin-top:8px}.mt16{margin-top:16px}
+.flex{display:flex}.items-center{align-items:center}.gap8{gap:8px}.gap12{gap:12px}.justify-between{justify-content:space-between}
+.avatar{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;color:#fff}
+</style>
+</head>
+<body>
+
+<!-- ══ LOGIN ══ -->
+<div id="login-screen">
+  <div class="login-box" style="width:460px;padding:40px 44px">
+    <div class="login-logo">
+      <span class="logo-icon">🌿</span>
+      <h1>減碳通管家</h1>
+      <p>華南銀行 ESG 永續管理平台 v2.1</p>
+    </div>
+
+    <!-- 帳號密碼欄（輔助用，不需填） -->
+    <div style="display:flex;gap:10px;margin-bottom:12px">
+      <div class="login-field" style="flex:1;margin:0">
+        <label>員工帳號</label>
+        <input type="text" id="loginUser" placeholder="或直接點選下方身分" style="font-size:.82rem"/>
+      </div>
+      <div class="login-field" style="flex:1;margin:0">
+        <label>密碼</label>
+        <input type="password" id="loginPass" placeholder="••••••••" style="font-size:.82rem"/>
+      </div>
+    </div>
+
+    <!-- ── 角色選擇卡片 ── -->
+    <div style="font-size:.75rem;opacity:.6;text-align:center;margin-bottom:10px;letter-spacing:.04em">▼ 選擇身分直接登入（DEMO 用）</div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px">
+
+      <!-- L1 -->
+      <div class="role-login-card" id="rc-l1" onclick="selectRole('branch001','rc-l1')" style="background:rgba(219,234,254,.15);border:2px solid rgba(96,165,250,.4)">
+        <div style="font-size:1.6rem;margin-bottom:6px">👨‍💼</div>
+        <div style="font-weight:800;font-size:.9rem">陳信義</div>
+        <div style="font-size:.72rem;opacity:.7;margin-top:2px">台北信義分行</div>
+        <div style="margin-top:8px"><span class="role-badge role-l1" style="font-size:.72rem">L1 一般級</span></div>
+        <div style="font-size:.68rem;opacity:.55;margin-top:6px">分行主管</div>
+      </div>
+
+      <!-- L2 (預設) -->
+      <div class="role-login-card selected" id="rc-l2" onclick="selectRole('mgr001','rc-l2')" style="background:rgba(220,252,231,.2);border:2px solid rgba(74,222,128,.7)">
+        <div style="font-size:1.6rem;margin-bottom:6px">👩‍💼</div>
+        <div style="font-weight:800;font-size:.9rem">盧美麗</div>
+        <div style="font-size:.72rem;opacity:.7;margin-top:2px">通路暨作業管理部</div>
+        <div style="margin-top:8px"><span class="role-badge role-l2" style="font-size:.72rem">L2 營運級</span></div>
+        <div style="font-size:.68rem;opacity:.55;margin-top:6px">部門經理 ✦ 預設</div>
+      </div>
+
+      <!-- L3 -->
+      <div class="role-login-card" id="rc-l3" onclick="selectRole('admin','rc-l3')" style="background:rgba(254,243,199,.1);border:2px solid rgba(251,191,36,.4)">
+        <div style="font-size:1.6rem;margin-bottom:6px">🛡️</div>
+        <div style="font-weight:800;font-size:.9rem">王大明</div>
+        <div style="font-size:.72rem;opacity:.7;margin-top:2px">資訊管理部</div>
+        <div style="margin-top:8px"><span class="role-badge role-l3" style="font-size:.72rem">L3 極機密</span></div>
+        <div style="font-size:.68rem;opacity:.55;margin-top:6px">系統管理員</div>
+      </div>
+    </div>
+
+    <button class="login-btn" id="loginBtn" onclick="doLogin()">
+      <span id="loginBtnLabel">🔑 以 L2 盧美麗 身分登入</span>
+    </button>
+    <div class="login-hint" style="margin-top:12px">本系統僅限華南銀行員工使用 ｜ IT Help: ext.8899</div>
+  </div>
+</div>
+
+<!-- ══ APP ══ -->
+<div id="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="s-icon">🌿</div>
+      <div class="s-title">減碳通管家</div>
+      <div class="s-sub">華南銀行 ESG 平台</div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">主要功能</div>
+      <div class="nav-item active" onclick="nav('dashboard',this)"><span class="nav-icon">📊</span>即時儀表板</div>
+      <div class="nav-item nav-l2" onclick="nav('collection',this)"><span class="nav-icon">📥</span>數據收集<span class="nav-badge" id="unsubmit-badge">12</span></div>
+      <div class="nav-item" onclick="nav('anomaly',this)"><span class="nav-icon">⚡</span>異常分析<span class="nav-badge" id="anomaly-badge">7</span></div>
+      <div class="nav-item" onclick="nav('leaderboard',this)"><span class="nav-icon">🏆</span>減碳排行榜</div>
+      <div class="nav-section-label">AI 工具</div>
+      <div class="nav-item" onclick="nav('chatbot',this)"><span class="nav-icon">🤖</span>碳寶 AI 助理</div>
+      <div class="nav-item" onclick="nav('calculator',this)"><span class="nav-icon">🧮</span>碳排計算機</div>
+      <div class="nav-section-label">報告</div>
+      <div class="nav-item nav-l2" onclick="nav('reports',this)"><span class="nav-icon">📄</span>月報管理</div>
+      <div class="nav-item nav-l3" onclick="nav('anomaly',this)" id="nav-admin-only" style="display:none"><span class="nav-icon">👁️</span>敏感資料<span class="role-badge role-l3" style="margin-left:auto">L3</span></div>
+    </nav>
+    <div class="sidebar-user">
+      <div class="user-avatar" id="sidebarAvatar">盧</div>
+      <div class="user-info">
+        <div class="u-name" id="sidebarName">盧美麗 經理</div>
+        <div class="u-role" id="sidebarRole">通路暨作業管理部 ｜ <span id="sidebarLvl">L2</span></div>
+      </div>
+      <button class="logout-btn" onclick="doLogout()" title="登出">⏏</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <!-- HEADER -->
+    <header class="header">
+      <div class="header-breadcrumb" id="breadcrumb">首頁 / <span>即時儀表板</span></div>
+      <div class="header-search">
+        <span>🔍</span>
+        <input placeholder="搜尋分行、功能…" onkeydown="if(event.key==='Enter')doSearch(this.value)"/>
+      </div>
+      <div class="header-actions">
+        <div class="header-date" id="headerDate"></div>
+        <button class="dark-toggle" id="darkToggle" onclick="toggleDark()" title="切換深色/淺色模式">
+          <span id="darkIcon">🌙</span><span id="darkLabel">深色</span>
+        </button>
+        <button class="icon-btn" onclick="openNotifSidebar()" title="通知中心 (N)">
+          🔔<span class="notif-badge" id="notifCount">7</span>
+        </button>
+        <button class="icon-btn" onclick="openCompare()" title="分行比較 (C)">⚖️</button>
+        <button class="icon-btn" onclick="openKbd()" title="鍵盤快速鍵 (?)">⌨️</button>
+        <button class="icon-btn" onclick="nav('reports',null)" title="產出報告">📄</button>
+      </div>
+    </header>
+
+    <!-- CONTENT -->
+    <div class="content">
+
+      <!-- ── DASHBOARD ── -->
+      <div id="sec-dashboard" class="page-section active">
+        <div class="page-header">
+          <div>
+            <h2>📊 即時儀表板</h2>
+            <div class="page-desc"><span class="live-dot"></span>資料即時更新中 ｜ 最後更新：<span id="lastUpdate">--</span></div>
+          </div>
+          <div class="flex gap8">
+            <button class="btn btn-outline btn-sm" onclick="nav('reports',null)">📄 產出月報</button>
+            <button class="btn btn-primary btn-sm" onclick="showToast('success','數據已同步','已重新取得全行最新碳排數據')">↺ 重新整理</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="k-label">⚡ 本月全行用電量<span class="k-icon">⚡</span></div>
+            <div class="k-value text-green" id="kpi-elec">1,842<small style="font-size:.9rem">萬度</small></div>
+            <div class="k-sub k-down">▼ 8.3% <span class="text-muted fs12">vs 上月</span></div>
+          </div>
+          <div class="kpi-card">
+            <div class="k-label">🌍 本月總碳排放量<span class="k-icon">🌍</span></div>
+            <div class="k-value" id="kpi-co2" style="color:var(--teal)">910<small style="font-size:.9rem">公噸CO₂e</small></div>
+            <div class="k-sub k-down">▼ 5.1% <span class="text-muted fs12">vs 上月</span></div>
+          </div>
+          <div class="kpi-card">
+            <div class="k-label">🚨 異常預警分行數<span class="k-icon">🚨</span></div>
+            <div class="k-value" id="kpi-alert" style="color:var(--amber)">7<small style="font-size:.9rem">家</small></div>
+            <div class="k-sub k-up">▲ 2 <span class="text-muted fs12">vs 上月</span></div>
+          </div>
+          <div class="kpi-card">
+            <div class="k-label">✅ 數據上傳完成率<span class="k-icon">✅</span></div>
+            <div class="k-value text-green" id="kpi-rate">98.4<small style="font-size:.9rem">%</small></div>
+            <div class="k-sub k-down">▲ 3.2% <span class="text-muted fs12">vs 上月</span></div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card">
+            <div class="card-header"><h3>📉 近12個月碳排趨勢</h3><span class="tag tag-green">↓ 持續下降</span></div>
+            <div class="card-body"><canvas id="trendChart" height="190"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h3>🥧 碳排來源組成</h3><button class="btn btn-outline btn-sm" onclick="nav('calculator',null)">試算</button></div>
+            <div class="card-body"><canvas id="pieChart" height="190"></canvas></div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card">
+            <div class="card-header">
+              <h3>🚨 即時預警 <span class="tag tag-red" id="alertCount">7 則</span></h3>
+              <button class="btn btn-outline btn-sm" onclick="nav('anomaly',null)">查看全部</button>
+            </div>
+            <div class="card-body" id="dash-alerts"></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h3>📊 各項資源本月比較</h3></div>
+            <div class="card-body"><canvas id="barChart" height="220"></canvas></div>
+          </div>
+        </div>
+
+        <!-- ══ TAIWAN MAP CARD ══ -->
+        <div class="card" style="margin-bottom:18px">
+          <div class="card-header">
+            <h3>🗺️ 全台碳排熱力地圖</h3>
+            <div style="display:flex;gap:8px;align-items:center">
+              <span class="fs12 text-muted">點擊縣市查看分行</span>
+              <button class="btn btn-outline btn-sm" onclick="nav('collection',null)">查看分行列表</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="tw-tile-wrap">
+              <!-- TILE MAP -->
+              <div class="tw-tile-grid" id="twTileMap"></div>
+              <!-- LEGEND + STATS -->
+              <div style="flex:1;min-width:160px">
+                <div class="tile-legend" style="margin-bottom:16px">
+                  <div style="font-size:.78rem;font-weight:700;color:var(--muted);margin-bottom:4px">圖例</div>
+                  <div class="tile-legend-item"><div class="tile-legend-dot" style="background:linear-gradient(135deg,#0d9488,#0f766e)"></div>優秀（減碳 &gt;15%）</div>
+                  <div class="tile-legend-item"><div class="tile-legend-dot" style="background:linear-gradient(135deg,#16a34a,#15803d)"></div>良好（減碳 5-15%）</div>
+                  <div class="tile-legend-item"><div class="tile-legend-dot" style="background:linear-gradient(135deg,#d97706,#b45309)"></div>注意（±5%）</div>
+                  <div class="tile-legend-item"><div class="tile-legend-dot" style="background:linear-gradient(135deg,#dc2626,#b91c1c)"></div>預警（碳排上升）</div>
+                </div>
+                <div style="font-size:.78rem;font-weight:700;color:var(--muted);margin-bottom:6px">碳排 Top 縣市</div>
+                <div class="map-stats" id="mapStatsList"></div>
+              </div>
+            </div>
+            <!-- floating tooltip -->
+            <div class="tile-tooltip" id="tileTooltip">
+              <div class="tt-name" id="tt-name">—</div>
+              <div class="tt-row"><span>本月碳排</span><span id="tt-co2">—</span></div>
+              <div class="tt-row"><span>月趨勢</span><span id="tt-trend">—</span></div>
+              <div class="tt-row"><span>分行數</span><span id="tt-branches">—</span></div>
+              <div class="tt-row"><span>狀態</span><span id="tt-status">—</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ AI PREDICTION ══ -->
+        <div class="card l2-only" style="margin-bottom:18px;position:relative">
+          <div class="card-header">
+            <h3>🤖 AI 碳排預測 — 未來 3 個月</h3>
+            <div style="display:flex;align-items:center;gap:8px">
+              <span class="role-badge role-l2">L2+</span>
+              <span class="tag tag-green" id="predConfidence">信心度 87%</span>
+              <span class="fs12 text-muted">基於天氣預報 + 季節模型</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <canvas id="predChart" height="130"></canvas>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px" id="predSummary"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h3>🔄 系統資料流程狀態</h3><span class="fs12 text-muted">今日處理量</span></div>
+          <div class="card-body">
+            <div class="grid3" style="margin-bottom:0">
+              <div style="text-align:center;padding:14px;background:var(--bg);border-radius:10px">
+                <div style="font-size:1.6rem;margin-bottom:6px">📥</div>
+                <div style="font-size:1.4rem;font-weight:800;color:var(--green)" id="flow-collected">174</div>
+                <div class="fs12 text-muted">分行已上傳數據</div>
+                <div class="progress-bar mt8"><div class="progress-fill" style="width:93.5%"></div></div>
+              </div>
+              <div style="text-align:center;padding:14px;background:var(--bg);border-radius:10px">
+                <div style="font-size:1.6rem;margin-bottom:6px">🤖</div>
+                <div style="font-size:1.4rem;font-weight:800;color:var(--teal)" id="flow-processed">170</div>
+                <div class="fs12 text-muted">OCR 辨識完成</div>
+                <div class="progress-bar mt8"><div class="progress-fill" style="width:91.4%"></div></div>
+              </div>
+              <div style="text-align:center;padding:14px;background:var(--bg);border-radius:10px">
+                <div style="font-size:1.6rem;margin-bottom:6px">📧</div>
+                <div style="font-size:1.4rem;font-weight:800;color:var(--blue)" id="flow-notified">23</div>
+                <div class="fs12 text-muted">已發送預警通知</div>
+                <div class="progress-bar mt8"><div class="progress-fill" style="width:60%;background:linear-gradient(90deg,var(--blue),var(--purple))"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── DATA COLLECTION ── -->
+      <div id="sec-collection" class="page-section">
+        <div class="page-header">
+          <div><h2>📥 數據收集管理</h2><div class="page-desc">管理 186 家分行每月用電、用水、廢棄物數據上傳狀態</div></div>
+          <div class="flex gap8">
+            <button class="btn btn-outline btn-sm" onclick="sendReminders()">📨 發送催繳提醒</button>
+            <button class="btn btn-primary btn-sm" onclick="showToast('info','OCR 掃描中','正在自動辨識新上傳的單據…')">🤖 啟動 OCR 掃描</button>
+          </div>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi-card"><div class="k-label">✅ 已提交</div><div class="k-value text-green">174</div><div class="k-sub k-neutral">共 186 家</div></div>
+          <div class="kpi-card"><div class="k-label">⏳ 待提交</div><div class="k-value" style="color:var(--amber)">12</div><div class="k-sub k-up">逾期 3 家</div></div>
+          <div class="kpi-card"><div class="k-label">🤖 OCR 辨識中</div><div class="k-value" style="color:var(--blue)">8</div><div class="k-sub k-neutral">預計 10 分鐘完成</div></div>
+          <div class="kpi-card"><div class="k-label">❌ 辨識失敗</div><div class="k-value" style="color:var(--red)">2</div><div class="k-sub k-up">需人工確認</div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>📋 分行提交狀態一覽</h3><span class="fs12 text-muted">4月份 ｜ 截止日：4/25</span></div>
+          <div class="card-body-flush">
+            <div style="padding:12px 16px"><input class="branch-search" placeholder="🔍 搜尋分行名稱…" oninput="filterBranches(this.value)"/></div>
+            <div style="max-height:420px;overflow-y:auto">
+              <table class="data-table" id="branchTable">
+                <thead><tr><th>#</th><th>分行名稱</th><th>地區</th><th>用電(度)</th><th>用水(m³)</th><th>廢棄物(kg)</th><th>提交狀態</th><th>提交時間</th><th>操作</th></tr></thead>
+                <tbody id="branchBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── ANOMALY ── -->
+      <div id="sec-anomaly" class="page-section">
+        <div class="page-header">
+          <div><h2>⚡ 異常分析</h2><div class="page-desc"><span class="live-dot"></span>AI 即時監控中 ｜ 本月已偵測 23 件異常事件</div></div>
+          <div class="flex gap8">
+            <button class="btn btn-outline btn-sm" onclick="showEmailModal()">📧 查看通知信件範本</button>
+            <button class="btn btn-primary btn-sm" onclick="addFakeAlert()">🔄 模擬新預警</button>
+          </div>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi-card"><div class="k-label">🔴 緊急異常</div><div class="k-value" style="color:var(--red)">3</div><div class="k-sub k-up">需立即處理</div></div>
+          <div class="kpi-card"><div class="k-label">🟡 一般預警</div><div class="k-value" style="color:var(--amber)">4</div><div class="k-sub k-neutral">本週新增</div></div>
+          <div class="kpi-card"><div class="k-label">✅ 已處理</div><div class="k-value text-green">16</div><div class="k-sub k-down">本月共 23 件</div></div>
+          <div class="kpi-card"><div class="k-label">⚡ 平均響應</div><div class="k-value" style="color:var(--blue)">4.2<small style="font-size:.9rem">小時</small></div><div class="k-sub k-down">▼ 改善 32%</div></div>
+        </div>
+        <div class="grid2">
+          <div class="card" style="grid-column:span 1">
+            <div class="card-header"><h3>🚨 當前預警列表</h3></div>
+            <div class="card-body" id="anomaly-list"></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h3>📈 本月異常分析圖</h3></div>
+            <div class="card-body"><canvas id="anomalyChart" height="240"></canvas></div>
+          </div>
+        </div>
+        <div class="card l2-only" style="position:relative">
+          <div class="card-header"><h3>🔍 AI 根本原因分析</h3><span class="tag tag-green">碳寶 AI 自動分析</span><span class="role-badge role-l2" style="margin-left:8px">L2+</span></div>
+          <div class="card-body">
+            <div class="grid3" style="margin-bottom:0">
+              <div style="background:var(--bg);border-radius:10px;padding:16px">
+                <div style="font-size:1.2rem;margin-bottom:8px">🌡️</div>
+                <div style="font-weight:700;font-size:.88rem;margin-bottom:6px">氣溫因素</div>
+                <div style="font-size:.8rem;color:var(--muted);line-height:1.7">本週均溫 28.4°C，較歷史同期高 3.1°C，導致空調負載增加 約 15-20%，已自動排除氣溫影響後計算真實異常值。</div>
+              </div>
+              <div style="background:var(--bg);border-radius:10px;padding:16px">
+                <div style="font-size:1.2rem;margin-bottom:8px">⚙️</div>
+                <div style="font-weight:700;font-size:.88rem;margin-bottom:6px">設備老化</div>
+                <div style="font-size:.8rem;color:var(--muted);line-height:1.7">偵測到 3 家分行空調設備使用年限超過 8 年，效率衰退約 20-25%，建議優先申請環優專案汰換。</div>
+              </div>
+              <div style="background:var(--bg);border-radius:10px;padding:16px">
+                <div style="font-size:1.2rem;margin-bottom:8px">🕐</div>
+                <div style="font-weight:700;font-size:.88rem;margin-bottom:6px">非營業用電</div>
+                <div style="font-size:.8rem;color:var(--muted);line-height:1.7">發現 2 家分行在 22:00 後仍有持續用電記錄，佔超標量的 38%，已自動發送提醒通知給分行主管。</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── LEADERBOARD ── -->
+      <div id="sec-leaderboard" class="page-section">
+        <div class="page-header">
+          <div><h2>🏆 2050 淨零減碳排行榜</h2><div class="page-desc">本月 186 家分行減碳績效排名 ｜ 每日自動更新</div></div>
+          <div class="flex gap8">
+            <button class="btn btn-outline btn-sm" onclick="showToast('info','報告產出中','分行排行榜 PDF 報告產出中…')">📄 匯出排名</button>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="card">
+            <div class="card-header"><h3>🥇 減碳 TOP 10 分行</h3><span class="tag tag-green">4 月份</span></div>
+            <div class="card-body-flush">
+              <table class="data-table" id="rankTable">
+                <thead><tr><th>名次</th><th>分行</th><th>地區</th><th>減少比率</th><th>本月碳排</th><th>進度條</th><th>碳寶推薦</th></tr></thead>
+                <tbody id="rankBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h3>📊 各分行碳排比較</h3></div>
+            <div class="card-body"><canvas id="rankChart" height="300"></canvas></div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="card">
+            <div class="card-header"><h3>🌿 標竿案例 — 台中西屯分行</h3><span class="tag tag-green">本月冠軍</span></div>
+            <div class="card-body">
+              <div class="flex gap12 items-center" style="margin-bottom:14px">
+                <div style="background:linear-gradient(135deg,var(--green),var(--teal));border-radius:10px;padding:10px;font-size:1.4rem">🏅</div>
+                <div><div class="fw7">連續 3 個月碳排達標</div><div class="fs12 text-green mt8" style="margin-top:4px">較去年同期減少 18.7% ｜ 超越目標 4.7%</div></div>
+              </div>
+              <div style="font-size:.84rem;color:var(--muted);line-height:1.9">
+                ✅ 安裝智慧電錶進行即時監控<br/>
+                ✅ 汰換老舊空調（申請環優專案）<br/>
+                ✅ 導入彈性空調時間管理<br/>
+                ✅ 廢棄物分類回收優化<br/>
+                ✅ 員工節能意識教育訓練
+              </div>
+              <div style="margin-top:12px;padding:10px 12px;background:var(--green-l);border-radius:8px;font-size:.8rem;color:var(--green-d)">
+                💡 碳寶已自動將此案例推薦給 12 家具有相似建築特性的分行參考
+              </div>
+              <button class="btn btn-primary btn-sm mt16" onclick="nav('chatbot',null)">問碳寶如何複製此案例</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h3>🎯 全行 2050 淨零進度</h3></div>
+            <div class="card-body">
+              <canvas id="gaugeChart" height="180"></canvas>
+              <div style="text-align:center">
+                <div style="font-size:1.6rem;font-weight:800;color:var(--green)">23%</div>
+                <div class="fs12 text-muted">距 2050 年淨零目標累積減碳進度</div>
+              </div>
+              <div style="margin-top:14px">
+                <div class="flex justify-between fs12 text-muted" style="margin-bottom:4px"><span>範疇一（直接排放）</span><span class="text-green fw7">-18%</span></div>
+                <div class="progress-bar"><div class="progress-fill" style="width:18%"></div></div>
+                <div class="flex justify-between fs12 text-muted" style="margin-bottom:4px;margin-top:10px"><span>範疇二（電力間接）</span><span class="text-green fw7">-25%</span></div>
+                <div class="progress-bar"><div class="progress-fill" style="width:25%"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── CHATBOT ── -->
+      <div id="sec-chatbot" class="page-section">
+        <div class="page-header">
+          <div><h2>🤖 碳寶 AI 助理</h2><div class="page-desc">RAG 知識庫 ｜ 自然語言查詢 ｜ 客製化節能建議</div></div>
+        </div>
+        <div class="grid2" style="align-items:start">
+          <div class="card" style="padding:0;overflow:hidden">
+            <div style="background:linear-gradient(135deg,var(--green-d),var(--teal));padding:14px 18px;display:flex;align-items:center;gap:11px">
+              <div style="background:rgba(255,255,255,.2);border-radius:50%;width:40px;height:40px;display:flex;align-items:center;justify-content:center;font-size:1.2rem">🌿</div>
+              <div style="color:#fff"><div class="fw7" style="font-size:.95rem">碳寶</div><div style="font-size:.73rem;opacity:.8"><span class="live-dot" style="background:#4ade80"></span>線上中 ｜ ESG AI 助理 v2.1</div></div>
+              <div style="margin-left:auto;font-size:.72rem;color:rgba(255,255,255,.6)">Powered by Copilot Studio</div>
+            </div>
+            <div class="chat-wrap">
+              <div class="chat-msgs" id="chatMsgs">
+                <div class="msg bot"><div class="msg-av">🌿</div><div class="msg-bub">您好！我是碳寶 🌿<br/>我結合 RAG 知識庫，可以幫您：<br/>• 分析分行碳排異常原因<br/>• 提供客製化節能建議<br/>• 查詢法規、SOP 及標竿案例<br/>• 計算碳排放量<br/><br/>請問有什麼我可以協助您的？</div></div>
+              </div>
+              <div class="chat-footer">
+                <div class="chat-chips">
+                  <button class="chip-btn" onclick="sendQ(this.textContent)">我們分行用電為何偏高？</button>
+                  <button class="chip-btn" onclick="sendQ(this.textContent)">如何申請環優專案？</button>
+                  <button class="chip-btn" onclick="sendQ(this.textContent)">哪家分行減碳最好？</button>
+                  <button class="chip-btn" onclick="sendQ(this.textContent)">範疇一和範疇二差別？</button>
+                  <button class="chip-btn" onclick="sendQ(this.textContent)">2050淨零路徑規劃</button>
+                </div>
+                <div class="chat-input-row">
+                  <input class="chat-in" id="chatIn" placeholder="輸入問題，例如：如何降低空調用電？" onkeydown="if(event.key==='Enter')sendChat()"/>
+                  <button class="chat-send" onclick="sendChat()">➤</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="card" style="margin-bottom:16px">
+              <div class="card-header"><h3>🔐 安全機制</h3></div>
+              <div class="card-body" style="display:flex;flex-direction:column;gap:11px">
+                <div class="flex gap8 items-center"><div style="background:var(--green-l);border-radius:8px;padding:7px;font-size:1rem">🧠</div><div><div class="fw7 fs12" style="color:var(--green-d)">RAG 防幻覺機制</div><div class="fs12 text-muted mt8" style="margin-top:3px">超出知識庫範圍誠實回答「我不知道」</div></div></div>
+                <div class="flex gap8 items-center"><div style="background:var(--green-l);border-radius:8px;padding:7px;font-size:1rem">🛡️</div><div><div class="fw7 fs12" style="color:var(--green-d)">RBAC 三層權限</div><div class="fs12 text-muted mt8" style="margin-top:3px">L1一般 / L2營運 / L3主管極機密</div></div></div>
+                <div class="flex gap8 items-center"><div style="background:var(--green-l);border-radius:8px;padding:7px;font-size:1rem">🏢</div><div><div class="fw7 fs12" style="color:var(--green-d)">員工身份驗證</div><div class="fs12 text-muted mt8" style="margin-top:3px">對接公司 SSO，確保存取安全</div></div></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header"><h3>📚 知識庫狀態</h3></div>
+              <div class="card-body">
+                <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px">
+                  <span class="tag tag-green">ESG 法規</span><span class="tag tag-green">節能 SOP</span>
+                  <span class="tag tag-green">碳排係數</span><span class="tag tag-green">標竿案例</span>
+                  <span class="tag tag-green">環優申請</span><span class="tag tag-green">ISO 盤查</span>
+                  <span class="tag tag-green">空調管理</span><span class="tag tag-green">2050 路徑</span>
+                </div>
+                <div class="divider"></div>
+                <div class="flex justify-between fs12 text-muted"><span>知識庫文件數</span><span class="fw7 text-green">1,248 份</span></div>
+                <div class="flex justify-between fs12 text-muted mt8" style="margin-top:8px"><span>最後更新</span><span>2026/04/18</span></div>
+                <div class="flex justify-between fs12 text-muted mt8" style="margin-top:8px"><span>平均回應時間</span><span>1.2 秒</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── CALCULATOR ── -->
+      <div id="sec-calculator" class="page-section">
+        <div class="page-header">
+          <div><h2>🧮 碳排放計算機</h2><div class="page-desc">依據 2024 年華銀溫室氣體盤查清冊官方係數</div></div>
+        </div>
+        <!-- ── Calculator Tab Bar ── -->
+        <div class="calc-tab-bar" style="max-width:420px;margin-bottom:20px">
+          <button class="calc-tab active" id="tab-calc" onclick="switchCalcTab('calc')">📊 碳排計算</button>
+          <button class="calc-tab" id="tab-roi"  onclick="switchCalcTab('roi')">💰 節能 ROI 試算</button>
+        </div>
+        <!-- ── Panel 1: Carbon Calculator ── -->
+        <div id="panel-calc" class="calc-panel active">
+        <div class="grid2">
+          <div class="card">
+            <div class="card-header"><h3>📝 輸入分行使用量</h3><span class="tag tag-amber">官方係數</span></div>
+            <div class="card-body">
+              <div class="calc-grid">
+                <div class="f-group"><label>⚡ 用電量 (度/kWh)</label><input type="number" id="c-elec" value="5000"/></div>
+                <div class="f-group"><label>💧 用水 — 台北 (m³)</label><input type="number" id="c-wtp" value="120"/></div>
+                <div class="f-group"><label>💧 用水 — 其他縣市 (m³)</label><input type="number" id="c-wtw" value="80"/></div>
+                <div class="f-group"><label>🗑️ 廢棄物 (公斤)</label><input type="number" id="c-waste" value="200"/></div>
+                <div class="f-group"><label>📄 用紙量 (包/A4)</label><input type="number" id="c-paper" value="15"/></div>
+                <div class="f-group"><label>⛽ 汽油 (公升)</label><input type="number" id="c-fuel" value="50"/></div>
+              </div>
+              <button class="btn btn-primary" style="width:100%;justify-content:center;padding:11px" onclick="doCalc()">計算碳排放量</button>
+              <div class="calc-result-box" id="calcResult">
+                <div class="fw7" style="font-size:.95rem;margin-bottom:4px">📊 計算結果</div>
+                <div class="res-grid">
+                  <div class="res-item"><div class="rv" id="rv-e">—</div><div class="rl">用電 kg CO₂e</div></div>
+                  <div class="res-item"><div class="rv" id="rv-w">—</div><div class="rl">用水 kg CO₂e</div></div>
+                  <div class="res-item"><div class="rv" id="rv-wa">—</div><div class="rl">廢棄物 kg CO₂e</div></div>
+                  <div class="res-item"><div class="rv" id="rv-p">—</div><div class="rl">用紙 kg CO₂e</div></div>
+                  <div class="res-item"><div class="rv" id="rv-f">—</div><div class="rl">汽油 kg CO₂e</div></div>
+                  <div class="res-item" style="background:rgba(255,255,255,.3)"><div class="rv" id="rv-t">—</div><div class="rl fw7">總計</div></div>
+                </div>
+                <div style="margin-top:12px;background:rgba(255,255,255,.15);border-radius:8px;padding:10px;font-size:.82rem" id="calcEquiv"></div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="card" style="margin-bottom:16px">
+              <div class="card-header"><h3>📋 官方碳排放係數表</h3></div>
+              <div class="card-body-flush">
+                <table class="data-table">
+                  <thead><tr><th>項目</th><th>單位</th><th>CO₂e 係數</th><th>參考成本</th></tr></thead>
+                  <tbody>
+                    <tr><td>⚡ 電力</td><td>1 度 kWh</td><td class="fw7 text-green">0.494 kg</td><td>3.5 元</td></tr>
+                    <tr><td>📄 紙張 A4</td><td>1 包</td><td class="fw7 text-green">2.92 kg</td><td>90 元</td></tr>
+                    <tr><td>🗑️ 垃圾</td><td>1 公斤</td><td class="fw7 text-green">0.36 kg</td><td>1.75 元</td></tr>
+                    <tr><td>💧 水（台灣）</td><td>1 m³</td><td class="fw7 text-green">0.233 kg</td><td>9.84 元</td></tr>
+                    <tr><td>💧 水（台北）</td><td>1 m³</td><td class="fw7 text-green">0.0948 kg</td><td>8.64 元</td></tr>
+                    <tr><td>⛽ 汽油</td><td>1 公升</td><td class="fw7 text-green">2.3564 kg</td><td>28 元</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header"><h3>📊 各項占比圖</h3></div>
+              <div class="card-body"><canvas id="calcPie" height="180"></canvas></div>
+            </div>
+          </div>
+        </div>
+        </div><!-- /panel-calc -->
+
+        <!-- ── Panel 2: ROI Calculator ── -->
+        <div id="panel-roi" class="calc-panel">
+          <div class="grid2">
+            <div class="card">
+              <div class="card-header"><h3>⚙️ 節能投資參數設定</h3><span class="tag tag-green">AI 輔助試算</span></div>
+              <div class="card-body">
+                <div class="calc-grid">
+                  <div class="f-group">
+                    <label>💰 設備投資費用（萬元）</label>
+                    <input type="number" id="roi-cost"  value="80" min="1"/>
+                    <small style="color:var(--muted);font-size:.73rem">例：LED燈改善、智慧空調、太陽能板等</small>
+                  </div>
+                  <div class="f-group">
+                    <label>⚡ 預估年省電量（度/kWh）</label>
+                    <input type="number" id="roi-kwh"   value="18000" min="1"/>
+                    <small style="color:var(--muted);font-size:.73rem">每年相較改善前可節省的用電度數</small>
+                  </div>
+                  <div class="f-group">
+                    <label>💡 電費單價（元/度）</label>
+                    <input type="number" id="roi-price" value="3.5" step="0.1" min="0.1"/>
+                    <small style="color:var(--muted);font-size:.73rem">台電平均電費約 3.5 元/度</small>
+                  </div>
+                  <div class="f-group">
+                    <label>🌱 碳費單價（元/公噸 CO₂e）</label>
+                    <input type="number" id="roi-carbon" value="300" min="0"/>
+                    <small style="color:var(--muted);font-size:.73rem">環境部第一期碳費約 300 元</small>
+                  </div>
+                  <div class="f-group">
+                    <label>📈 年度節能效率遞增率（%）</label>
+                    <input type="number" id="roi-derate" value="1.5" step="0.1" min="0" max="10"/>
+                    <small style="color:var(--muted);font-size:.73rem">設備效率每年自然提升估計值</small>
+                  </div>
+                  <div class="f-group">
+                    <label>📅 試算年限（年）</label>
+                    <input type="number" id="roi-years" value="10" min="1" max="30"/>
+                    <small style="color:var(--muted);font-size:.73rem">最長建議 20 年</small>
+                  </div>
+                </div>
+                <button class="btn btn-primary" style="width:100%;justify-content:center;padding:12px;font-size:.95rem" onclick="doROI()">🔍 立即試算投資回收</button>
+              </div>
+            </div>
+            <div>
+              <!-- Result KPIs -->
+              <div id="roi-result-section" style="display:none">
+                <div class="roi-result-grid" id="roi-kpi-grid"></div>
+                <div class="card">
+                  <div class="card-header"><h3>📈 累積節省 vs 投資成本</h3><span class="tag tag-green" id="roi-payback-tag">—</span></div>
+                  <div class="card-body"><canvas id="roiChart" height="220"></canvas></div>
+                </div>
+                <div class="card" style="margin-top:14px">
+                  <div class="card-header"><h3>🌿 碳費節省明細（逐年）</h3></div>
+                  <div class="card-body-flush">
+                    <table class="data-table">
+                      <thead><tr><th>年份</th><th>省電（度）</th><th>電費節省（元）</th><th>碳費節省（元）</th><th>年度合計</th><th>累積節省</th></tr></thead>
+                      <tbody id="roi-table-body"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+              <div id="roi-placeholder" style="text-align:center;padding:60px 20px;color:var(--muted)">
+                <div style="font-size:3rem;margin-bottom:12px">💡</div>
+                <div style="font-size:.95rem;font-weight:600;margin-bottom:6px">填入左側參數後按下「立即試算」</div>
+                <div style="font-size:.82rem">系統將自動計算回收年限、10年累積節省、<br/>減碳量，並繪製回收曲線圖</div>
+              </div>
+            </div>
+          </div>
+        </div><!-- /panel-roi -->
+
+      </div>
+
+      <!-- ── REPORTS ── -->
+      <div id="sec-reports" class="page-section">
+        <div class="page-header">
+          <div><h2>📄 月報管理</h2><div class="page-desc">自動產出分行月報與全行整體月報</div></div>
+          <button class="btn btn-primary btn-sm" onclick="generateReport()">⚙️ 產出本月報告</button>
+        </div>
+        <div class="grid2">
+          <div class="card">
+            <div class="card-header"><h3>📁 報告清單</h3></div>
+            <div class="card-body-flush">
+              <table class="data-table">
+                <thead><tr><th>報告類型</th><th>期別</th><th>狀態</th><th>操作</th></tr></thead>
+                <tbody>
+                  <tr><td>全行整體月報</td><td>2026/03</td><td><span class="status-badge sb-green">✅ 完成</span></td><td><button class="btn btn-outline btn-sm" onclick="showToast('success','下載完成','2026年3月全行月報已下載')">下載</button></td></tr>
+                  <tr><td>分行個別月報 (186份)</td><td>2026/03</td><td><span class="status-badge sb-green">✅ 完成</span></td><td><button class="btn btn-outline btn-sm" onclick="showToast('success','下載完成','186份分行月報已打包下載')">下載</button></td></tr>
+                  <tr><td>異常分析報告</td><td>2026/03</td><td><span class="status-badge sb-green">✅ 完成</span></td><td><button class="btn btn-outline btn-sm" onclick="showToast('success','下載完成','異常分析報告已下載')">下載</button></td></tr>
+                  <tr><td>全行整體月報</td><td>2026/04</td><td><span class="status-badge sb-amber">⏳ 產出中</span></td><td><button class="btn btn-outline btn-sm" disabled style="opacity:.5">等待中</button></td></tr>
+                  <tr><td>ISO 盤查清冊</td><td>2026 Q1</td><td><span class="status-badge sb-green">✅ 完成</span></td><td><button class="btn btn-outline btn-sm" onclick="showToast('success','下載完成','Q1 ISO盤查清冊已下載')">下載</button></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h3>📧 信件通知範本</h3><button class="btn btn-outline btn-sm" onclick="showEmailModal()">預覽</button></div>
+            <div class="card-body">
+              <div style="background:var(--bg);border-radius:10px;padding:14px;font-size:.83rem;color:var(--muted);line-height:1.9">
+                <div><strong style="color:var(--text)">主旨：</strong>【碳寶通知】資源使用與碳排通知</div>
+                <div><strong style="color:var(--text)">收件人：</strong>分行經理；分行副理；總務經辦</div>
+                <div><strong style="color:var(--text)">副知：</strong>總行經理；ESG 經辦</div>
+                <div class="divider"></div>
+                <div style="color:var(--text)">XX 分行您好，碳寶已完成貴分行本期數據彙整，發現用電/用水異常，說明如下：<br/>• 異常原因分析<br/>• 如何改進（碳寶建議）<br/>• 本次異常使用量約產生 XX kg CO₂e</div>
+              </div>
+              <button class="btn btn-primary btn-sm mt16" style="margin-top:14px" onclick="showEmailModal()">📧 查看完整信件</button>
+            </div>
+          </div>
+        </div>
+        <!-- Report generation progress -->
+        <div class="card" id="reportProgressCard" style="display:none">
+          <div class="card-header"><h3>⚙️ 報告產出進度</h3></div>
+          <div class="card-body" id="reportProgressBody"></div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<!-- ── TOAST CONTAINER ── -->
+<div id="toast-container"></div>
+
+<!-- ── NOTIFICATION SIDEBAR ── -->
+<div id="notifOverlay" class="notif-overlay" onclick="closeNotifSidebar()"></div>
+<aside id="notifSidebar" class="notif-sidebar">
+  <div class="notif-hd">
+    <h3>🔔 通知中心</h3>
+    <span class="notif-unread-badge" id="notifUnreadBadge">7</span>
+    <button class="btn btn-outline btn-sm" onclick="markAllRead()" style="margin-left:4px">全部已讀</button>
+    <button class="modal-close" onclick="closeNotifSidebar()">✕</button>
+  </div>
+  <div class="notif-list" id="notifList"></div>
+  <div class="notif-footer">
+    <button class="btn btn-outline" style="width:100%;justify-content:center" onclick="nav('anomaly',null);closeNotifSidebar()">📋 查看所有預警</button>
+  </div>
+</aside>
+
+<!-- ── COMPARISON MODAL ── -->
+<div id="compareModal" class="modal-overlay" style="display:none" onclick="if(event.target===this)closeCompare()">
+  <div class="modal-box modal-box-wide">
+    <div class="modal-header">
+      <h3>⚖️ 分行碳排比較</h3>
+      <button class="modal-close" onclick="closeCompare()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="cmp-selectors">
+        <select class="cmp-select" id="cmpA" onchange="renderCompare()"></select>
+        <span class="cmp-vs">VS</span>
+        <select class="cmp-select" id="cmpB" onchange="renderCompare()"></select>
+        <button class="btn btn-primary btn-sm" onclick="renderCompare()">🔄 更新</button>
+      </div>
+      <div class="cmp-cols" id="cmpCols"></div>
+      <div class="card" style="margin:0">
+        <div class="card-header"><h3>📊 各項數據對比圖</h3></div>
+        <div class="card-body"><canvas id="cmpChart" height="150"></canvas></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── KEYBOARD SHORTCUT MODAL ── -->
+<div id="kbdModal" class="modal-overlay" style="display:none" onclick="if(event.target===this)closeKbd()">
+  <div class="modal-box kbd-modal-box">
+    <div class="modal-header">
+      <h3>⌨️ 鍵盤快速鍵</h3>
+      <button class="modal-close" onclick="closeKbd()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="font-size:.8rem;color:var(--muted);margin-bottom:10px">在系統任何頁面（非輸入框狀態）可使用以下快速鍵</div>
+      <div class="kbd-section-title">📑 頁面切換</div>
+      <div class="kbd-grid">
+        <div class="kbd-row"><span class="kbd">1</span><span class="kbd-lbl">即時儀表板</span></div>
+        <div class="kbd-row"><span class="kbd">2</span><span class="kbd-lbl">數據收集</span></div>
+        <div class="kbd-row"><span class="kbd">3</span><span class="kbd-lbl">異常分析</span></div>
+        <div class="kbd-row"><span class="kbd">4</span><span class="kbd-lbl">減碳排行榜</span></div>
+        <div class="kbd-row"><span class="kbd">5</span><span class="kbd-lbl">碳寶 AI 助理</span></div>
+        <div class="kbd-row"><span class="kbd">6</span><span class="kbd-lbl">碳排計算機</span></div>
+        <div class="kbd-row"><span class="kbd">7</span><span class="kbd-lbl">月報管理</span></div>
+        <div class="kbd-row"><span class="kbd">8</span><span class="kbd-lbl">AI 預測</span></div>
+      </div>
+      <div class="kbd-section-title">🛠️ 功能操作</div>
+      <div class="kbd-grid">
+        <div class="kbd-row"><span class="kbd">D</span><span class="kbd-lbl">切換深色 / 淺色模式</span></div>
+        <div class="kbd-row"><span class="kbd">N</span><span class="kbd-lbl">開啟通知側邊欄</span></div>
+        <div class="kbd-row"><span class="kbd">C</span><span class="kbd-lbl">分行比較視窗</span></div>
+        <div class="kbd-row"><span class="kbd">?</span><span class="kbd-lbl">顯示此快速鍵說明</span></div>
+        <div class="kbd-row"><span class="kbd">Esc</span><span class="kbd-lbl">關閉視窗 / 側邊欄</span></div>
+        <div class="kbd-row"><span class="kbd">Enter</span><span class="kbd-lbl">搜尋框送出</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── EMAIL MODAL ── -->
+<div id="emailModal" class="modal-overlay" style="display:none" onclick="if(event.target===this)closeModal()">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3>📧 AI 自動通知信件範本</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="email-preview">
+        <div class="email-row"><span class="er-label">主旨</span><span><strong>【碳寶 通知】資源使用與碳排通知</strong></span></div>
+        <div class="email-row"><span class="er-label">寄件人</span><span>總行通路暨作業管理部-碳寶（本信件由 AI 自動產生）</span></div>
+        <div class="email-row"><span class="er-label">收件人</span><span>分行經理；分行副理；分行襄理；總務經辦</span></div>
+        <div class="email-row"><span class="er-label">副知</span><span>總行經理；總行副理；科長；副科；ESG 經辦</span></div>
+        <div class="email-body-content">
+          <p><strong>00 分行</strong>您好，減碳幫手碳寶已完成貴分行用水、用電、用紙等各項數據彙整，經比對歷史資料及各項外部因素（環境溫度等），發現本期用電/用水<strong>異常</strong>，說明如下：</p>
+          <br/>
+          <table style="width:100%;border-collapse:collapse;font-size:.83rem">
+            <tr style="background:#f0fdf4"><td style="padding:8px 12px;border:1px solid #bbf7d0;font-weight:700">異常原因分析</td><td style="padding:8px 12px;border:1px solid #bbf7d0;font-weight:700">如何改進（碳寶建議）</td></tr>
+            <tr><td style="padding:8px 12px;border:1px solid #e2e8f0">• 設備或空調長時間運轉<br/>• 用水設備異常或潛在漏水</td><td style="padding:8px 12px;border:1px solid #e2e8f0">• 申請環優專案<br/>• 汰換老舊耗能設備<br/>• 利用循環扇增加通風</td></tr>
+          </table>
+          <br/>
+          <p>• 本次異常使用量約產生 <strong>XX kg CO₂e</strong></p>
+          <p>• 約等同於 <strong>XX 棵樹</strong>一年可吸收的碳排量</p>
+          <br/>
+          <p>歡迎找碳寶討論唷~ 請點 <strong>減碳通管家</strong>，學習其他分行優秀減碳做法 🌿</p>
+        </div>
+      </div>
+      <div style="margin-top:16px;display:flex;gap:8px;justify-content:flex-end">
+        <button class="btn btn-outline" onclick="closeModal()">關閉</button>
+        <button class="btn btn-primary" onclick="showToast('success','已發送','預警通知信件已成功發送至 7 家異常分行');closeModal()">📤 立即發送</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ════════ DATA ════════ */
+const CITIES=['台北','新北','桃園','台中','台南','高雄','新竹','苗栗','彰化','嘉義','屏東','宜蘭','花蓮','台東'];
+const BRANCH_NAMES=['信義','忠孝','中山','大安','松山','內湖','南港','北投','士林','文山','三重','板橋','中和','永和','新莊','西屯','南屯','北屯','東區','南區','北區','前鎮','左營','三民','仁武','岡山','科學園區','中正','中壢','八德','鳳山','旗山','東區','南區'];
+
+let branches=[];
+(function genBranches(){
+  let id=1;
+  CITIES.forEach(city=>{
+    const cnt=city==='台北'||city==='新北'?20:city==='台中'||city==='高雄'?18:city==='桃園'?14:city==='台南'?12:6;
+    for(let i=0;i<cnt&&id<=186;i++){
+      const nm=BRANCH_NAMES[Math.floor(Math.random()*BRANCH_NAMES.length)];
+      const submitted=Math.random()>.065;
+      const elec=Math.round(3000+Math.random()*4000);
+      const water=Math.round(80+Math.random()*150);
+      const waste=Math.round(80+Math.random()*200);
+      branches.push({
+        id,city,name:`${city}${nm}分行`,
+        elec,water,waste,
+        submitted,
+        ocr:submitted&&Math.random()>.05,
+        failed:submitted&&Math.random()<.012,
+        submitTime:submitted?`${Math.floor(Math.random()*12+8).toString().padStart(2,'0')}:${Math.floor(Math.random()*60).toString().padStart(2,'0')}`:'—',
+      });
+      id++;
+    }
+  });
+})();
+
+const LEADERBOARD=[
+  {name:'台中西屯分行',city:'台中',pct:18.7,co2:182},
+  {name:'台北信義分行',city:'台北',pct:15.3,co2:201},
+  {name:'新竹科學園區分行',city:'新竹',pct:14.8,co2:198},
+  {name:'高雄左營分行',city:'高雄',pct:13.2,co2:215},
+  {name:'台南東區分行',city:'台南',pct:12.9,co2:223},
+  {name:'桃園中正分行',city:'桃園',pct:11.6,co2:237},
+  {name:'台北松山分行',city:'台北',pct:10.8,co2:243},
+  {name:'台中南屯分行',city:'台中',pct:9.4,co2:258},
+  {name:'新北板橋分行',city:'新北',pct:8.7,co2:265},
+  {name:'高雄三民分行',city:'高雄',pct:7.2,co2:279},
+];
+
+/* ════════ DARK MODE ════════ */
+function toggleDark(){
+  const html=document.documentElement;
+  const isDark=html.getAttribute('data-theme')==='dark';
+  html.setAttribute('data-theme', isDark?'light':'dark');
+  document.getElementById('darkIcon').textContent=isDark?'🌙':'☀️';
+  document.getElementById('darkLabel').textContent=isDark?'深色':'淺色';
+  // redraw charts with correct grid color
+  Object.values(charts).forEach(c=>{
+    if(c&&c.options&&c.options.scales){
+      const gc=isDark?'#f1f5f9':'#334155';
+      ['x','y'].forEach(ax=>{if(c.options.scales[ax]&&c.options.scales[ax].grid)c.options.scales[ax].grid.color=gc});
+      c.update();
+    }
+  });
+}
+
+/* ════════ KPI COUNTER ANIMATION ════════ */
+function animateKPI(elId, targetNum, suffix='', decimals=0){
+  const el=document.getElementById(elId);
+  if(!el) return;
+  const duration=1200;
+  const start=performance.now();
+  function step(now){
+    const pct=Math.min((now-start)/duration,1);
+    // easeOutQuart
+    const ease=1-Math.pow(1-pct,4);
+    const val=targetNum*ease;
+    const disp=decimals>0?val.toFixed(decimals):Math.round(val).toLocaleString();
+    el.textContent=disp+suffix;
+    if(pct<1) requestAnimationFrame(step);
+    else {el.textContent=decimals>0?targetNum.toFixed(decimals):targetNum.toLocaleString()+suffix; el.classList.add('kpi-popped');}
+  }
+  requestAnimationFrame(step);
+}
+
+function runKpiAnimations(){
+  // elec: 1,842 萬度
+  const elecEl=document.getElementById('kpi-elec');
+  if(elecEl){
+    let prog=0;const target=1842;
+    const iv=setInterval(()=>{prog+=31;elecEl.innerHTML=`${Math.min(prog,target).toLocaleString()}<small style="font-size:.9rem">萬度</small>`;if(prog>=target)clearInterval(iv);},16);
+  }
+  // co2: 910
+  const co2El=document.getElementById('kpi-co2');
+  if(co2El){
+    let prog=0;const target=910;
+    const iv=setInterval(()=>{prog+=16;co2El.innerHTML=`${Math.min(prog,target).toLocaleString()}<small style="font-size:.9rem">公噸CO₂e</small>`;if(prog>=target)clearInterval(iv);},16);
+  }
+  // alert: 7
+  const alEl=document.getElementById('kpi-alert');
+  if(alEl){
+    let prog=0;
+    const iv=setInterval(()=>{prog++;alEl.innerHTML=`${Math.min(prog,7)}<small style="font-size:.9rem">家</small>`;if(prog>=7)clearInterval(iv);},120);
+  }
+  // rate: 98.4%
+  const rateEl=document.getElementById('kpi-rate');
+  if(rateEl){
+    let prog=0;
+    const iv=setInterval(()=>{prog+=1.64;const v=Math.min(prog,98.4);rateEl.innerHTML=`${v.toFixed(1)}<small style="font-size:.9rem">%</small>`;if(prog>=98.4)clearInterval(iv);},16);
+  }
+}
+
+/* ════════ TAIWAN TILE MAP ════════ */
+const COUNTY_DATA={
+  '基隆': {co2:45,  trend:-8,  branches:3,  status:'good'},
+  '台北': {co2:380, trend:-3,  branches:20, status:'warn'},
+  '新北': {co2:420, trend:-14, branches:20, status:'great'},
+  '桃園': {co2:280, trend:2,   branches:14, status:'warn'},
+  '宜蘭': {co2:92,  trend:-6,  branches:6,  status:'good'},
+  '新竹': {co2:135, trend:-16, branches:8,  status:'great'},
+  '苗栗': {co2:88,  trend:-5,  branches:6,  status:'good'},
+  '台中': {co2:340, trend:-1,  branches:18, status:'warn'},
+  '南投': {co2:78,  trend:-10, branches:6,  status:'good'},
+  '彰化': {co2:115, trend:-8,  branches:8,  status:'good'},
+  '花蓮': {co2:82,  trend:-7,  branches:6,  status:'good'},
+  '雲林': {co2:125, trend:8,   branches:6,  status:'danger'},
+  '嘉義': {co2:98,  trend:-4,  branches:6,  status:'good'},
+  '台南': {co2:225, trend:3,   branches:12, status:'warn'},
+  '高雄': {co2:335, trend:-2,  branches:18, status:'warn'},
+  '屏東': {co2:89,  trend:-5,  branches:6,  status:'good'},
+  '台東': {co2:68,  trend:-9,  branches:6,  status:'good'},
+};
+
+// grid layout: [county, col, row]  (1-indexed, 5 cols × 11 rows)
+const TILE_LAYOUT=[
+  ['基隆', 3, 1],
+  ['台北', 2, 2], ['新北', 3, 2], ['宜蘭', 5, 2],
+  ['桃園', 1, 3], ['新竹', 2, 3],
+  ['苗栗', 2, 4], ['花蓮', 5, 4],
+  ['台中', 2, 5], ['南投', 3, 5],
+  ['彰化', 2, 6],
+  ['雲林', 2, 7], ['台東', 5, 7],
+  ['嘉義', 2, 8],
+  ['台南', 2, 9],
+  ['高雄', 2,10], ['屏東', 3,10],
+];
+
+const STATUS_LABEL={'great':'優秀 🏆','good':'良好 ✅','warn':'注意 ⚠️','danger':'預警 🔴'};
+
+function initMap(){
+  const grid=document.getElementById('twTileMap');
+  const tooltip=document.getElementById('tileTooltip');
+  if(!grid) return;
+
+  TILE_LAYOUT.forEach(([county, col, row])=>{
+    const d=COUNTY_DATA[county];
+    if(!d) return;
+    const tile=document.createElement('div');
+    tile.className=`tw-tile t-${d.status}`;
+    tile.style.gridColumn=col;
+    tile.style.gridRow=row;
+    const trendStr=d.trend>0?`▲ ${d.trend}%`:`▼ ${Math.abs(d.trend)}%`;
+    tile.innerHTML=`<div class="t-name">${county}</div><div class="t-trend">${trendStr}</div><div class="t-co2">${d.co2}t</div>`;
+
+    // tooltip
+    tile.addEventListener('mouseenter', e=>{
+      tooltip.style.display='block';
+      document.getElementById('tt-name').textContent=county;
+      document.getElementById('tt-co2').textContent=d.co2+' 公噸 CO₂e';
+      document.getElementById('tt-co2').style.color=d.trend>0?'var(--red)':'var(--green)';
+      document.getElementById('tt-trend').innerHTML=d.trend>0
+        ?`<span style="color:var(--red);font-weight:700">▲ ${d.trend}%</span>`
+        :`<span style="color:var(--green);font-weight:700">▼ ${Math.abs(d.trend)}%</span>`;
+      document.getElementById('tt-branches').textContent=d.branches+' 家';
+      document.getElementById('tt-status').textContent=STATUS_LABEL[d.status];
+    });
+    tile.addEventListener('mousemove', e=>{
+      tooltip.style.left=(e.clientX+16)+'px';
+      tooltip.style.top=(e.clientY-20)+'px';
+    });
+    tile.addEventListener('mouseleave', ()=>{ tooltip.style.display='none'; });
+    tile.addEventListener('click', ()=>{
+      tooltip.style.display='none';
+      nav('collection',null);
+      setTimeout(()=>{ const s=document.querySelector('.branch-search'); if(s){s.value=county;filterBranches(county);} }, 200);
+      showToast('info', county, `已篩選 ${d.branches} 家分行資料`);
+    });
+
+    grid.appendChild(tile);
+  });
+
+  // stats list (top 6 by co2)
+  const list=document.getElementById('mapStatsList');
+  if(!list) return;
+  const sorted=Object.entries(COUNTY_DATA).sort((a,b)=>b[1].co2-a[1].co2).slice(0,6);
+  list.innerHTML=sorted.map(([city,d])=>`
+    <div class="map-stat-row" onclick="nav('collection',null);setTimeout(()=>{const s=document.querySelector('.branch-search');if(s){s.value='${city}';filterBranches('${city}');}},200)">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span class="msr-city">${city}</span>
+        <span style="color:${d.trend>0?'var(--red)':'var(--green)'};font-size:.78rem;font-weight:700">${d.trend>0?'▲':'▼'} ${Math.abs(d.trend)}%</span>
+      </div>
+      <div class="msr-val">${d.co2} t CO₂e ｜ ${d.branches} 家分行</div>
+    </div>`).join('');
+}
+
+/* ════════ ROLE SYSTEM ════════ */
+const ROLE_PROFILES = {
+  'mgr001':    { level:2, name:'盧美麗 經理', dept:'通路暨作業管理部', avatar:'盧', badge:'role-l2', label:'L2' },
+  'branch001': { level:1, name:'陳信義 主管', dept:'台北信義分行',     avatar:'陳', badge:'role-l1', label:'L1' },
+  'admin':     { level:3, name:'王大明 管理員', dept:'資訊管理部',      avatar:'王', badge:'role-l3', label:'L3' },
+};
+let currentRole = 2; // default L2
+
+function applyRole(profile){
+  currentRole = profile.level;
+  // sidebar user info
+  document.getElementById('sidebarAvatar').textContent = profile.avatar;
+  document.getElementById('sidebarName').textContent   = profile.name;
+  document.getElementById('sidebarRole').querySelector('#sidebarLvl').textContent = profile.label;
+  // role badge on header
+  let hBadge = document.getElementById('headerRoleBadge');
+  if(!hBadge){ hBadge=document.createElement('span'); hBadge.id='headerRoleBadge'; document.getElementById('breadcrumb').after(hBadge); }
+  hBadge.className = 'role-badge ' + profile.badge;
+  hBadge.textContent = profile.name + ' ｜ ' + profile.label;
+
+  // L3-only nav item
+  document.getElementById('nav-admin-only').style.display = profile.level >= 3 ? 'flex' : 'none';
+
+  // hide L2-only nav items for L1
+  document.querySelectorAll('.nav-l2').forEach(el => {
+    el.style.display = profile.level >= 2 ? 'flex' : 'none';
+  });
+
+  // L2-only content sections: blur for L1
+  document.querySelectorAll('.l2-only').forEach(el => {
+    if(profile.level < 2){
+      el.style.filter = 'blur(5px)';
+      el.style.opacity = '.4';
+      el.style.pointerEvents = 'none';
+      // add lock badge
+      if(!el.querySelector('.lock-overlay')){
+        const lk = document.createElement('div');
+        lk.className = 'lock-overlay';
+        lk.innerHTML = '🔒 需要 L2 以上權限';
+        lk.style.cssText = 'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:.85rem;color:var(--muted);background:rgba(255,255,255,.5);z-index:5;border-radius:var(--radius)';
+        el.style.position = 'relative';
+        el.appendChild(lk);
+      }
+    } else {
+      el.style.filter = '';
+      el.style.opacity = '';
+      el.style.pointerEvents = '';
+      el.querySelectorAll('.lock-overlay').forEach(o=>o.remove());
+    }
+  });
+
+  // KPI: hide anomaly count detail for L1
+  const alertKpi = document.getElementById('kpi-alert');
+  if(alertKpi && profile.level < 2){
+    alertKpi.innerHTML = `<small style="font-size:.9rem">—— 需 L2 ——</small>`;
+  }
+
+  // Show toast with role info
+  const roleMsg = {1:'您以 L1 一般級登入，部分管理功能受限', 2:'您以 L2 營運級登入，可存取完整數據', 3:'您以 L3 極機密級登入，擁有全部存取權限'};
+  showToast(profile.level===1?'warn':'success', `歡迎，${profile.name}`, roleMsg[profile.level]);
+}
+
+/* ════════ LOGIN ════════ */
+let selectedLoginUser = 'mgr001'; // 預設 L2
+
+function selectRole(user, cardId){
+  selectedLoginUser = user;
+  // 移除所有卡片 selected
+  document.querySelectorAll('.role-login-card').forEach(c => c.classList.remove('selected'));
+  // 選中點擊的卡片
+  document.getElementById(cardId).classList.add('selected');
+  // 更新登入按鈕文字
+  const p = ROLE_PROFILES[user];
+  const icons = {1:'👨‍💼',2:'👩‍💼',3:'🛡️'};
+  document.getElementById('loginBtnLabel').textContent =
+    `🔑 以 ${p.label} ${p.name.split(' ')[0]} 身分登入`;
+  // 同步帳號輸入框
+  document.getElementById('loginUser').value = user;
+}
+
+function doLogin(){
+  const btn = document.getElementById('loginBtn');
+  const user = document.getElementById('loginUser').value.trim() || selectedLoginUser;
+  const profile = ROLE_PROFILES[user] || ROLE_PROFILES['mgr001'];
+  btn.disabled = true;
+  document.getElementById('loginBtnLabel').textContent = '登入中…';
+  setTimeout(()=>{
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('app').style.display = 'flex';
+    initApp(profile);
+  }, 700);
+}
+
+function doLogout(){
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'flex';
+  // 重置登入畫面
+  document.getElementById('loginBtn').disabled = false;
+  selectRole('mgr001','rc-l2'); // 回到預設 L2
+}
+
+document.addEventListener('DOMContentLoaded',()=>{
+  document.querySelectorAll('#login-screen input').forEach(inp=>{
+    inp.addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+  });
+});
+
+/* ════════ NAV ════════ */
+const PAGE_LABELS={dashboard:'即時儀表板',collection:'數據收集',anomaly:'異常分析',leaderboard:'減碳排行榜',chatbot:'碳寶 AI',calculator:'碳排計算機',reports:'月報管理'};
+let currentPage='dashboard';
+function nav(id,el){
+  document.querySelectorAll('.page-section').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('sec-'+id).classList.add('active');
+  if(el)el.classList.add('active');
+  else document.querySelectorAll('.nav-item').forEach(n=>{if(n.textContent.includes(PAGE_LABELS[id]?.slice(0,3)))n.classList.add('active')});
+  document.getElementById('breadcrumb').innerHTML=`首頁 / <span>${PAGE_LABELS[id]}</span>`;
+  currentPage=id;
+}
+function manualPage(id){nav(id,null)}
+
+/* ════════ HEADER ════════ */
+function updateHeaderDate(){
+  const now=new Date();
+  document.getElementById('headerDate').textContent=now.toLocaleString('zh-TW',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
+  document.getElementById('lastUpdate').textContent=now.toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+}
+setInterval(updateHeaderDate,1000);updateHeaderDate();
+
+/* ════════ TOAST ════════ */
+function showToast(type,title,body){
+  const c=document.getElementById('toast-container');
+  const t=document.createElement('div');
+  t.className='toast'+(type==='warn'?' toast-warn':type==='error'?' toast-error':'');
+  const icons={success:'✅',warn:'⚠️',error:'🔴',info:'ℹ️'};
+  t.innerHTML=`<span class="toast-icon">${icons[type]||'ℹ️'}</span><div class="toast-text"><strong>${title}</strong><span>${body}</span></div><button class="toast-close" onclick="this.parentElement.remove()">✕</button>`;
+  c.appendChild(t);
+  setTimeout(()=>{if(t.parentNode)t.style.opacity='0';t.style.transform='translateX(20px)';t.style.transition='.3s';setTimeout(()=>t.remove(),300)},4000);
+}
+
+/* ════════ CHARTS ════════ */
+let charts={};
+function initCharts(){
+  charts.trend=new Chart('trendChart',{type:'line',data:{labels:['5月','6月','7月','8月','9月','10月','11月','12月','1月','2月','3月','4月'],datasets:[{label:'碳排放量(公噸)',data:[1180,1220,1350,1400,1310,1180,1100,1050,990,960,940,910],borderColor:'#16a34a',backgroundColor:'rgba(22,163,74,.1)',borderWidth:2.5,fill:true,tension:.4,pointRadius:4,pointBackgroundColor:'#16a34a'}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{grid:{color:'#f1f5f9'},ticks:{font:{size:10}}},x:{grid:{display:false},ticks:{font:{size:10}}}}}});
+  charts.pie=new Chart('pieChart',{type:'doughnut',data:{labels:['用電68%','用水10%','廢棄物8%','用紙7%','通勤7%'],datasets:[{data:[68,10,8,7,7],backgroundColor:['#16a34a','#0d9488','#2563eb','#d97706','#7c3aed'],borderWidth:2,borderColor:'#fff'}]},options:{responsive:true,plugins:{legend:{position:'right',labels:{font:{size:11},padding:12}}},cutout:'62%'}});
+  charts.bar=new Chart('barChart',{type:'bar',data:{labels:['用電','用水','廢棄物','用紙','通勤'],datasets:[{label:'上月',data:[2008,420,580,310,290],backgroundColor:'rgba(148,163,184,.5)'},{label:'本月',data:[1842,398,520,275,270],backgroundColor:'rgba(22,163,74,.8)'}]},options:{responsive:true,plugins:{legend:{labels:{font:{size:10}}}},scales:{y:{grid:{color:'#f1f5f9'}},x:{grid:{display:false}}}}});
+  charts.anomaly=new Chart('anomalyChart',{type:'bar',data:{labels:['1月','2月','3月','4月'],datasets:[{label:'用電異常',data:[8,6,9,5],backgroundColor:'rgba(220,38,38,.7)'},{label:'用水異常',data:[3,4,2,2],backgroundColor:'rgba(245,158,11,.7)'},{label:'已解決',data:[9,8,10,0],backgroundColor:'rgba(22,163,74,.7)'}]},options:{responsive:true,plugins:{legend:{labels:{font:{size:10}}}},scales:{y:{grid:{color:'#f1f5f9'},stacked:false},x:{grid:{display:false}}}}});
+  charts.rank=new Chart('rankChart',{type:'bar',data:{labels:LEADERBOARD.map(b=>b.name.replace('分行','').slice(0,5)),datasets:[{label:'本月碳排(公噸)',data:LEADERBOARD.map(b=>b.co2),backgroundColor:LEADERBOARD.map((_,i)=>i<3?'#16a34a':'rgba(22,163,74,.4)')}]},options:{indexAxis:'y',responsive:true,plugins:{legend:{display:false}},scales:{x:{grid:{color:'#f1f5f9'},ticks:{font:{size:10}}},y:{grid:{display:false},ticks:{font:{size:10}}}}}});
+  charts.gauge=new Chart('gaugeChart',{type:'doughnut',data:{datasets:[{data:[23,77],backgroundColor:['#16a34a','#e2e8f0'],borderWidth:0}]},options:{cutout:'72%',rotation:-90,circumference:180,responsive:true,plugins:{legend:{display:false},tooltip:{enabled:false}}}});
+  initPredChart();
+}
+
+/* ════════ AI PREDICTION CHART ════════ */
+function initPredChart(){
+  const histLabels=['5月','6月','7月','8月','9月','10月','11月','12月','1月','2月','3月','4月'];
+  const histData   =[1180,1220,1350,1400,1310,1180,1100,1050,990,960,940,910];
+  const predLabels =['5月(預)','6月(預)','7月(預)'];
+  const predData   =[878, 915, 962];   // AI predicted
+  const upperBound =[928, 980,1042];   // +5~8%
+  const lowerBound =[828, 850, 882];   // -5~8%
+  const allLabels  =[...histLabels,...predLabels];
+
+  // pad historical with nulls for pred range
+  const histPad  =[...histData, null, null, null];
+  const predPad  =[...Array(12).fill(null), ...predData];
+  const upperPad =[...Array(12).fill(null), ...upperBound];
+  const lowerPad =[...Array(12).fill(null), ...lowerBound];
+
+  charts.pred = new Chart('predChart',{
+    type:'line',
+    data:{
+      labels:allLabels,
+      datasets:[
+        { label:'歷史實績', data:histPad,  borderColor:'#16a34a', backgroundColor:'rgba(22,163,74,.08)', borderWidth:2.5, fill:true, tension:.4, pointRadius:3, pointBackgroundColor:'#16a34a' },
+        { label:'AI 預測',  data:predPad,  borderColor:'#2563eb', backgroundColor:'transparent', borderWidth:2.5, borderDash:[6,4], tension:.4, pointRadius:4, pointBackgroundColor:'#2563eb', fill:false },
+        { label:'上界',     data:upperPad, borderColor:'transparent', backgroundColor:'rgba(37,99,235,.12)', fill:'+1', tension:.4, pointRadius:0 },
+        { label:'下界',     data:lowerPad, borderColor:'transparent', backgroundColor:'transparent', fill:false, tension:.4, pointRadius:0 },
+      ]
+    },
+    options:{
+      responsive:true,
+      plugins:{
+        legend:{ labels:{ filter:i=>i.text!=='上界'&&i.text!=='下界', font:{size:11} } },
+        tooltip:{ callbacks:{ label:ctx=>` ${ctx.dataset.label}: ${ctx.parsed.y} 公噸` } }
+      },
+      scales:{
+        y:{ grid:{color:'#f1f5f9'}, ticks:{font:{size:10}} },
+        x:{ grid:{display:false},  ticks:{font:{size:10}} }
+      }
+    }
+  });
+
+  // summary cards
+  const preds = [{month:'5月', val:878, chg:-3.5, risk:'低'},{month:'6月', val:915, chg:4.2, risk:'低'},{month:'7月', val:962, chg:5.1, risk:'中'}];
+  const riskColor = {低:'var(--green)',中:'var(--amber)',高:'var(--red)'};
+  document.getElementById('predSummary').innerHTML = preds.map(p=>`
+    <div style="background:var(--surface2,#f8fafc);border-radius:10px;padding:12px;border:1px solid var(--border)">
+      <div style="font-size:.75rem;color:var(--muted);margin-bottom:4px">${p.month} AI 預測</div>
+      <div style="font-size:1.3rem;font-weight:800;color:var(--blue)">${p.val}<small style="font-size:.75rem;font-weight:400"> 公噸</small></div>
+      <div style="font-size:.75rem;margin-top:4px;color:${p.chg>0?'var(--red)':'var(--green)'}">${p.chg>0?'▲':'▼'} ${Math.abs(p.chg)}% vs 本月</div>
+      <div style="font-size:.72rem;margin-top:3px;color:var(--muted)">異常風險：<span style="font-weight:700;color:${riskColor[p.risk]}">${p.risk}</span></div>
+    </div>`).join('');
+}
+
+/* ════════ BRANCH TABLE ════════ */
+function renderBranches(data){
+  const tbody=document.getElementById('branchBody');
+  tbody.innerHTML=data.slice(0,60).map(b=>{
+    const st=b.failed?`<span class="status-badge sb-red">❌ 辨識失敗</span>`:
+              !b.submitted?`<span class="status-badge sb-amber">⏳ 待提交</span>`:
+              !b.ocr?`<span class="status-badge sb-blue">🤖 OCR中</span>`:
+              `<span class="status-badge sb-green">✅ 完成</span>`;
+    return `<tr>
+      <td class="text-muted fs12">${b.id}</td>
+      <td><span class="fw7">${b.name}</span></td>
+      <td><span class="tag" style="background:#f1f5f9;color:#475569">${b.city}</span></td>
+      <td>${b.submitted?b.elec.toLocaleString():'—'}</td>
+      <td>${b.submitted?b.water:'—'}</td>
+      <td>${b.submitted?b.waste:'—'}</td>
+      <td>${st}</td>
+      <td class="fs12 text-muted">${b.submitTime}</td>
+      <td style="display:flex;gap:4px">${!b.submitted?`<button class="btn btn-outline btn-sm" onclick="sendReminder(${b.id})">催繳</button>`:b.failed?`<button class="btn btn-outline btn-sm" onclick="reOCR(${b.id})">重新辨識</button>`:'—'}${b.submitted&&!b.failed?`<button class="btn btn-outline btn-sm" onclick="openCompare(${b.id})" title="與其他分行比較">⚖️</button>`:''}</td>
+    </tr>`;
+  }).join('');
+}
+function filterBranches(q){renderBranches(branches.filter(b=>b.name.includes(q)||b.city.includes(q)))}
+function sendReminder(id){const b=branches.find(x=>x.id===id);showToast('info','催繳通知已發送',`已透過 Teams 發送催繳提醒給 ${b.name}`);}
+function sendReminders(){showToast('info','批次催繳中',`已向 12 家未提交分行發送 Teams 催繳通知`);document.getElementById('unsubmit-badge').textContent='12';}
+function reOCR(id){const b=branches.find(x=>x.id===id);b.failed=false;b.ocr=true;renderBranches(branches);showToast('success','OCR 重新辨識','正在重新辨識單據…');}
+
+/* ════════ ALERTS ════════ */
+const ALERTS_DATA=[
+  {level:'red',branch:'台北信義分行',title:'用電量異常飆升',desc:'本日用電 4,230 度，超出基準 62%。AI 分析：空調長時間高負載運轉（非營業時間持續用電）。',time:'10:23',btn:'處理'},
+  {level:'red',branch:'桃園八德分行',title:'用水量持續偏高',desc:'本週累計用水 185 度，超出均值 31%。AI 分析：可能存在潛在漏水，建議立即檢查用水設備。',time:'09:41',btn:'處理'},
+  {level:'red',branch:'台南東區分行',title:'廢棄物排放超標',desc:'本月廢棄物量 342 公斤，超出目標 28%。建議加強垃圾分類及資源回收教育。',time:'08:15',btn:'處理'},
+  {level:'amber',branch:'桃園中壢分行',title:'廢棄物數據未上傳',desc:'本月廢棄物數據尚未提交，已逾催繳期限。請於 3 日內完成上傳。',time:'昨日',btn:'催繳'},
+  {level:'amber',branch:'新北三重分行',title:'空調用電效率下降',desc:'偵測到空調設備效率較去年同期下降 22%，建議申請環優專案評估。',time:'昨日',btn:'查看'},
+  {level:'amber',branch:'高雄鳳山分行',title:'節假日非必要用電',desc:'週六、週日偵測到持續性基礎用電，建議檢查設備自動關機設定。',time:'2天前',btn:'查看'},
+  {level:'amber',branch:'苗栗頭份分行',title:'用電趨勢上升警示',desc:'根據天氣預報，本週均溫將達 31°C，預估空調用電將超出基準 20%，建議提前調整空調模式。',time:'2天前',btn:'查看'},
+];
+
+function renderAlerts(){
+  const dashDiv=document.getElementById('dash-alerts');
+  const anomDiv=document.getElementById('anomaly-list');
+  [dashDiv,anomDiv].forEach((div,idx)=>{
+    if(!div)return;
+    const items=idx===0?ALERTS_DATA.slice(0,4):ALERTS_DATA;
+    div.innerHTML=items.map((a,i)=>`
+      <div class="alert alert-${a.level==='red'?'red':'amber'}" id="al-${idx}-${i}">
+        <span class="a-icon">${a.level==='red'?'🔴':'🟡'}</span>
+        <div style="flex:1"><strong>${a.branch} — ${a.title}</strong>${a.desc}<br/><span class="fs12 text-muted" style="margin-top:3px;display:block">${a.time}</span></div>
+        <button class="btn btn-outline btn-sm" onclick="handleAlert(${idx},${i})">${a.btn}</button>
+      </div>`).join('')+`
+      <div class="alert alert-green"><span class="a-icon">🟢</span><div><strong>台中西屯分行 — 連續 3 個月達標</strong>碳排減少 18.7%，已超越目標。成功案例已同步至知識庫。</div></div>`;
+  });
+}
+
+function handleAlert(idx,i){
+  showToast('success','已標記處理',`${ALERTS_DATA[i].branch} 異常事件已轉派處理，並通知分行主管`);
+  const el=document.getElementById(`al-${idx}-${i}`);
+  if(el){el.style.opacity='.4';el.style.pointerEvents='none';}
+}
+
+function addFakeAlert(){
+  const newA={level:'red',branch:'嘉義中正分行',title:'即時 AI 偵測 — 用電突波',desc:'過去 30 分鐘內用電量突增 85%，AI 模型判定為設備異常（非氣溫因素），建議立即聯繫分行確認。',time:'剛剛',btn:'立即處理'};
+  ALERTS_DATA.unshift(newA);
+  renderAlerts();
+  document.getElementById('anomaly-badge').textContent=parseInt(document.getElementById('anomaly-badge').textContent)+1;
+  document.getElementById('notifCount').textContent=parseInt(document.getElementById('notifCount').textContent)+1;
+  showToast('warn','⚡ 即時預警！','嘉義中正分行偵測到用電異常突波，AI 分析中…');
+}
+
+/* ════════ LEADERBOARD ════════ */
+function renderLeaderboard(){
+  document.getElementById('rankBody').innerHTML=LEADERBOARD.map((b,i)=>{
+    const rc=i===0?'r1':i===1?'r2':i===2?'r3':'rx';
+    const medal=i===0?'🥇':i===1?'🥈':i===2?'🥉':i+1;
+    return `<tr>
+      <td><span class="rank-badge ${rc}">${medal}</span></td>
+      <td><span class="fw7">${b.name}</span></td>
+      <td><span class="tag" style="background:#f1f5f9;color:#475569">${b.city}</span></td>
+      <td><span class="fw7 text-green">▼ ${b.pct}%</span></td>
+      <td>${b.co2} t</td>
+      <td><div class="mini-bar"><div class="mini-bar-fill" style="width:${b.pct*4.5}%"></div></div></td>
+      <td>${i<3?`<button class="btn btn-outline btn-sm" onclick="nav('chatbot',null);setTimeout(()=>sendQ('分享 ${b.name} 的減碳方法'),300)">問碳寶</button>`:'—'}</td>
+    </tr>`;
+  }).join('');
+}
+
+/* ════════ CHATBOT ════════ */
+const CHAT_KB={
+  '用電':'根據 AI 分析，貴分行本月用電偏高的主要原因：\n\n🌡️ 氣溫因素：本週均溫 28.4°C，較歷史同期高 3.1°C，空調負載增加約 15%\n⏰ 非營業用電：22:00 後偵測到持續性用電，占超標量 38%\n🔧 設備老化：空調已使用 8 年，效率衰退約 20%\n\n建議措施：\n① 申請環優專案汰換老舊空調\n② 設定空調定時關機排程\n③ 導入智慧電錶即時監控\n\n需要我幫您準備環優專案申請表嗎？',
+  '環優':'環優專案申請流程如下：\n\n📋 步驟一：填寫「節能改善工程申請表」\n📋 步驟二：送通路暨作業管理部審核\n📋 步驟三：評估投資報酬率與節能效益\n📋 步驟四：核准後由總務統一辦理採購\n\n⏱️ 一般審核時間：5-7 個工作天\n💡 若急迫性高（設備故障），可申請加急 3 天內完成\n💰 補助比率：節能設備費用最高補助 30%\n\n現在要我幫您填寫申請表嗎？',
+  '最好':'本月減碳績效最佳：\n\n🥇 台中西屯分行\n• 碳排較去年同期減少 18.7%\n• 連續 3 個月超越減碳目標\n\n🌟 成功關鍵：\n① 安裝智慧電錶即時監控\n② 汰換老舊空調（環優專案）\n③ 彈性空調時間管理排程\n④ 廢棄物分類回收優化\n⑤ 員工節能意識培訓（每季一次）\n\n💡 碳寶已將此案例推薦給 12 家具有相似建築特性的分行。如需詳細 SOP，可直接下載標竿案例報告。',
+  '範疇':'GHG Protocol 範疇分類說明：\n\n📌 範疇一（直接排放）\n公司自有設備直接燃燒排放\n• 自有車輛燃油消耗\n• 備用柴油發電機使用\n\n📌 範疇二（能源間接排放）\n購買電力、熱能、蒸汽的排放\n• 分行用電（最大宗，占 68%）\n• 辦公室冷暖氣系統\n\n📌 範疇三（其他間接排放）\n價值鏈上下游活動\n• 員工通勤\n• 商務旅行\n\n本部門負責管理範疇一與範疇二的溫室氣體排放，碳排係數依台電及環保署公告值計算。',
+  '2050':'2050 淨零排放路徑規劃：\n\n🗓️ 2026-2030 年（奠基期）\n• 全面導入 AI 碳排監控系統\n• 汰換老舊高耗能設備\n• 目標：年均減碳 5%\n\n🗓️ 2031-2040 年（加速期）\n• 建築節能改造（LED、隔熱）\n• 推動員工低碳通勤補貼\n• 導入再生能源（屋頂太陽能）\n• 目標：年均減碳 8%\n\n🗓️ 2041-2050 年（衝刺期）\n• 碳抵換與自然碳匯\n• 全行電動車隊\n• 目標：達成淨零排放\n\n目前累積進度：23%，超前進度 2.3%。',
+  'default':'感謝您的提問！我正在查詢 ESG 知識庫...\n\n以下是我可以幫助您的主要領域：\n\n🔍 異常分析：解釋用電/用水偏高原因\n💡 節能建議：針對分行特性提供方案\n📋 申請指引：環優專案、ISO 盤查\n📊 數據查詢：碳排係數、排名統計\n🌍 法規資訊：ESG 相關法規與 SOP\n\n請嘗試問我：「台北的分行如何節能？」或「廢棄物如何計算碳排？」'
+};
+
+let chatTyping=false;
+function getBotReply(msg){
+  if(msg.includes('用電')||msg.includes('電量'))return CHAT_KB['用電'];
+  if(msg.includes('環優')||msg.includes('申請'))return CHAT_KB['環優'];
+  if(msg.includes('最好')||msg.includes('第一')||msg.includes('冠軍')||msg.includes('分享'))return CHAT_KB['最好'];
+  if(msg.includes('範疇'))return CHAT_KB['範疇'];
+  if(msg.includes('2050')||msg.includes('淨零')||msg.includes('路徑'))return CHAT_KB['2050'];
+  return CHAT_KB['default'];
+}
+
+function appendMsg(role,text){
+  const c=document.getElementById('chatMsgs');
+  const d=document.createElement('div');d.className=`msg ${role}`;
+  const av=document.createElement('div');av.className='msg-av';av.textContent=role==='bot'?'🌿':'👤';
+  const b=document.createElement('div');b.className='msg-bub';b.style.whiteSpace='pre-line';
+  d.appendChild(av);d.appendChild(b);c.appendChild(d);c.scrollTop=c.scrollHeight;
+  if(role==='bot'){
+    let i=0;const full=text;b.textContent='';
+    const iv=setInterval(()=>{if(i<full.length){b.textContent+=full[i];i++;c.scrollTop=c.scrollHeight;}else{clearInterval(iv);chatTyping=false;}},12);
+  } else {b.textContent=text;}
+}
+
+function showTyping(){
+  const c=document.getElementById('chatMsgs');
+  const d=document.createElement('div');d.className='msg bot';d.id='typing-ind';
+  d.innerHTML=`<div class="msg-av">🌿</div><div class="msg-bub"><div class="typing-bub"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div></div>`;
+  c.appendChild(d);c.scrollTop=c.scrollHeight;
+}
+
+function sendChat(){
+  if(chatTyping)return;
+  const inp=document.getElementById('chatIn');
+  const msg=inp.value.trim();if(!msg)return;inp.value='';
+  appendMsg('user',msg);chatTyping=true;
+  showTyping();
+  setTimeout(()=>{document.getElementById('typing-ind')?.remove();appendMsg('bot',getBotReply(msg));},1000+Math.random()*600);
+}
+
+function sendQ(q){document.getElementById('chatIn').value=q;sendChat();}
+
+/* ════════ CALCULATOR ════════ */
+let calcPieInstance=null;
+function doCalc(){
+  const e=+document.getElementById('c-elec').value||0;
+  const wt=+document.getElementById('c-wtp').value||0;
+  const ww=+document.getElementById('c-wtw').value||0;
+  const wa=+document.getElementById('c-waste').value||0;
+  const p=+document.getElementById('c-paper').value||0;
+  const f=+document.getElementById('c-fuel').value||0;
+  const re=e*.494,rw=wt*.0948+ww*.233,rwa=wa*.36,rp=p*2.92,rf=f*2.3564;
+  const tot=re+rw+rwa+rp+rf;
+  document.getElementById('rv-e').textContent=re.toFixed(1);
+  document.getElementById('rv-w').textContent=rw.toFixed(1);
+  document.getElementById('rv-wa').textContent=rwa.toFixed(1);
+  document.getElementById('rv-p').textContent=rp.toFixed(1);
+  document.getElementById('rv-f').textContent=rf.toFixed(1);
+  document.getElementById('rv-t').textContent=tot.toFixed(1);
+  document.getElementById('calcEquiv').innerHTML=`🌳 等同於 <strong>${(tot/21.77).toFixed(0)} 棵樹</strong>一年吸收量 ｜ 🚗 相當於汽車行駛 <strong>${(tot/0.21).toFixed(0)} 公里</strong>`;
+  document.getElementById('calcResult').classList.add('show');
+  if(calcPieInstance)calcPieInstance.destroy();
+  calcPieInstance=new Chart('calcPie',{type:'doughnut',data:{labels:['用電','用水','廢棄物','用紙','汽油'],datasets:[{data:[re,rw,rwa,rp,rf].map(v=>+v.toFixed(1)),backgroundColor:['#16a34a','#0d9488','#2563eb','#d97706','#7c3aed'],borderWidth:2,borderColor:'#fff'}]},options:{responsive:true,plugins:{legend:{position:'right',labels:{font:{size:10},padding:10}}},cutout:'55%'}});
+}
+
+/* ════════ CALC TAB SWITCH ════════ */
+function switchCalcTab(tab){
+  document.getElementById('panel-calc').classList.toggle('active', tab==='calc');
+  document.getElementById('panel-roi').classList.toggle('active',  tab==='roi');
+  document.getElementById('tab-calc').classList.toggle('active',   tab==='calc');
+  document.getElementById('tab-roi').classList.toggle('active',    tab==='roi');
+}
+
+/* ════════ ROI CALCULATOR ════════ */
+let roiChartInstance=null;
+function doROI(){
+  const cost   = (+document.getElementById('roi-cost').value  || 80)   * 10000; // 轉換萬元→元
+  const kwh    = +document.getElementById('roi-kwh').value    || 18000;
+  const price  = +document.getElementById('roi-price').value  || 3.5;
+  const cPrice = +document.getElementById('roi-carbon').value || 300;
+  const derate = (+document.getElementById('roi-derate').value|| 1.5) / 100;
+  const years  = Math.min(+document.getElementById('roi-years').value || 10, 30);
+
+  // CO₂ factor: 0.494 kg/kWh → tonnes = *0.000494
+  const CO2_FACTOR = 0.000494;
+
+  let cumSave = 0, paybackYear = null;
+  const labels = [], cumData = [], costLine = [];
+  const tableRows = [];
+
+  for(let y = 1; y <= years; y++){
+    const kwhY     = kwh * Math.pow(1 + derate, y - 1);
+    const elecSave = kwhY * price;
+    const co2Save  = kwhY * CO2_FACTOR;        // tonnes
+    const carbonSave = co2Save * cPrice;
+    const yearTotal  = elecSave + carbonSave;
+    cumSave += yearTotal;
+
+    if(!paybackYear && cumSave >= cost) paybackYear = y;
+
+    labels.push(`第${y}年`);
+    cumData.push(+(cumSave/10000).toFixed(1));  // 萬元
+    costLine.push(+(cost/10000).toFixed(1));
+
+    tableRows.push({
+      y, kwhY: Math.round(kwhY),
+      elecSave: Math.round(elecSave),
+      carbonSave: Math.round(carbonSave),
+      yearTotal: Math.round(yearTotal),
+      cumSave: Math.round(cumSave)
+    });
+  }
+
+  const totalCO2 = tableRows.reduce((s,r)=>s + r.kwhY * CO2_FACTOR, 0);
+  const paybackTxt = paybackYear ? `第 ${paybackYear} 年回收` : `>${years}年以上`;
+
+  // ── KPI cards ──
+  document.getElementById('roi-kpi-grid').innerHTML = [
+    { icon:'⏱️', val: paybackYear ? `${paybackYear} 年` : `>${years}年`,  lbl:'預估投資回收年限', color:'var(--blue)'  },
+    { icon:'💰', val: `${Math.round(cumSave/10000)} 萬元`, lbl:`${years}年累積節省金額`, color:'var(--green)' },
+    { icon:'🌱', val: `${totalCO2.toFixed(1)} 噸`,        lbl:`${years}年總減碳量`, color:'var(--teal)'  },
+  ].map(k=>`
+    <div class="roi-result-item">
+      <div style="font-size:1.4rem;margin-bottom:6px">${k.icon}</div>
+      <div class="rr-val" style="color:${k.color}">${k.val}</div>
+      <div class="rr-lbl">${k.lbl}</div>
+    </div>`).join('');
+
+  // ── Payback tag ──
+  document.getElementById('roi-payback-tag').textContent = paybackTxt;
+
+  // ── Chart ──
+  if(roiChartInstance) roiChartInstance.destroy();
+  roiChartInstance = new Chart('roiChart',{
+    type:'line',
+    data:{
+      labels,
+      datasets:[
+        { label:'累積節省（萬元）', data:cumData, borderColor:'#16a34a', backgroundColor:'rgba(22,163,74,.1)', fill:true, tension:.4, borderWidth:2.5, pointRadius:3, pointBackgroundColor:'#16a34a' },
+        { label:'投資成本（萬元）', data:costLine, borderColor:'#dc2626', borderDash:[6,4], backgroundColor:'transparent', fill:false, tension:0, borderWidth:2, pointRadius:0 },
+      ]
+    },
+    options:{
+      responsive:true,
+      plugins:{
+        legend:{ labels:{ font:{size:11}, padding:14 } },
+        tooltip:{ callbacks:{ label:ctx=>` ${ctx.dataset.label}: ${ctx.parsed.y} 萬元` } },
+        annotation: {}
+      },
+      scales:{
+        y:{ grid:{color:'rgba(0,0,0,.05)'}, ticks:{font:{size:10}, callback:v=>`${v}萬`} },
+        x:{ grid:{display:false}, ticks:{font:{size:10}} }
+      }
+    }
+  });
+
+  // ── Table ──
+  document.getElementById('roi-table-body').innerHTML = tableRows.map(r=>`
+    <tr>
+      <td class="fw7">第 ${r.y} 年</td>
+      <td>${r.kwhY.toLocaleString()}</td>
+      <td class="text-green fw7">${r.elecSave.toLocaleString()}</td>
+      <td style="color:var(--teal);font-weight:700">${r.carbonSave.toLocaleString()}</td>
+      <td class="fw7">${r.yearTotal.toLocaleString()}</td>
+      <td style="font-weight:700;color:${r.cumSave>=cost?'var(--green)':'var(--amber)'}">${r.cumSave.toLocaleString()}${r.cumSave>=cost&&tableRows[r.y-2]&&tableRows[r.y-2].cumSave<cost?' 🎯':''}</td>
+    </tr>`).join('');
+
+  // ── Show result section ──
+  document.getElementById('roi-result-section').style.display='block';
+  document.getElementById('roi-placeholder').style.display='none';
+  showToast('success','ROI 試算完成', paybackYear ? `投資預計第 ${paybackYear} 年回收，${years}年累積節省 ${Math.round(cumSave/10000)} 萬元` : `試算完成，回收年限超過 ${years} 年`);
+}
+
+/* ════════ NOTIFICATION SIDEBAR ════════ */
+const NOTIF_DATA=[
+  {id:1,icon:'🔴',title:'台北信義分行 — 用電異常飆升',desc:'本日用電 4,230 度，超出基準 62%',time:'今日 10:23',unread:true},
+  {id:2,icon:'🔴',title:'桃園八德分行 — 用水量持續偏高',desc:'本週累計用水 185 度，超出均值 31%',time:'今日 09:41',unread:true},
+  {id:3,icon:'🔴',title:'台南東區分行 — 廢棄物排放超標',desc:'本月廢棄物量 342 公斤，超出目標 28%',time:'今日 08:15',unread:true},
+  {id:4,icon:'🟡',title:'桃園中壢分行 — 廢棄物數據未上傳',desc:'本月廢棄物數據尚未提交，已逾催繳期限',time:'昨日 17:00',unread:true},
+  {id:5,icon:'🟡',title:'新北三重分行 — 空調效率下降',desc:'偵測到空調設備效率較去年同期下降 22%',time:'昨日 14:32',unread:true},
+  {id:6,icon:'🟢',title:'台中西屯分行 — 連續 3 個月達標',desc:'碳排減少 18.7%，已超越目標，成為優秀案例',time:'昨日 09:00',unread:true},
+  {id:7,icon:'🤖',title:'AI 預測模型更新完成',desc:'5、6、7 月碳排預測模型已更新至最新版本',time:'2 天前',unread:false},
+  {id:8,icon:'📄',title:'月報產出完成',desc:'2026年3月全行月報及分行個別月報已產出完成',time:'3 天前',unread:false},
+  {id:9,icon:'✅',title:'OCR 批次辨識完成',desc:'本月 174 份分行單據已完成自動辨識',time:'4 天前',unread:false},
+];
+let notifData=NOTIF_DATA.map(n=>({...n}));
+
+function openNotifSidebar(){
+  document.getElementById('notifSidebar').classList.add('open');
+  document.getElementById('notifOverlay').classList.add('open');
+  renderNotifList();
+}
+function closeNotifSidebar(){
+  document.getElementById('notifSidebar').classList.remove('open');
+  document.getElementById('notifOverlay').classList.remove('open');
+}
+function renderNotifList(){
+  document.getElementById('notifList').innerHTML=notifData.map(n=>`
+    <div class="notif-item ${n.unread?'unread':''}" onclick="readNotif(${n.id})">
+      <div class="ni-icon">${n.icon}</div>
+      <div class="ni-body">
+        <div class="ni-title">${n.title}</div>
+        <div class="ni-desc">${n.desc}</div>
+        <div class="ni-time">${n.time}</div>
+      </div>
+    </div>`).join('');
+}
+function readNotif(id){
+  const n=notifData.find(x=>x.id===id);
+  if(n)n.unread=false;
+  updateNotifBadge();
+  renderNotifList();
+}
+function markAllRead(){
+  notifData.forEach(n=>n.unread=false);
+  updateNotifBadge();
+  renderNotifList();
+  showToast('success','已全部標為已讀','所有 9 則通知均已標記為已讀');
+}
+function updateNotifBadge(){
+  const cnt=notifData.filter(n=>n.unread).length;
+  const el=document.getElementById('notifCount');
+  const badge=document.getElementById('notifUnreadBadge');
+  el.textContent=cnt; badge.textContent=cnt;
+  el.style.display=cnt>0?'flex':'none';
+  badge.style.display=cnt>0?'':'none';
+}
+// Push a new notification from live simulation
+function pushNotif(icon,title,desc){
+  const id=Date.now();
+  notifData.unshift({id,icon,title,desc,time:'剛剛',unread:true});
+  updateNotifBadge();
+}
+
+/* ════════ COMPARISON MODAL ════════ */
+let cmpChartInst=null;
+function openCompare(branchId){
+  const modal=document.getElementById('compareModal');
+  modal.style.display='flex';
+  const submitted=branches.filter(b=>b.submitted&&!b.failed);
+  const opts=submitted.map(b=>`<option value="${b.id}">${b.name}</option>`).join('');
+  document.getElementById('cmpA').innerHTML=opts;
+  document.getElementById('cmpB').innerHTML=opts;
+  if(submitted.length>1) document.getElementById('cmpB').selectedIndex=1;
+  if(branchId){
+    const found=submitted.find(b=>b.id===+branchId||b.name===branchId);
+    if(found) document.getElementById('cmpA').value=found.id;
+  }
+  renderCompare();
+}
+function closeCompare(){document.getElementById('compareModal').style.display='none';}
+function renderCompare(){
+  const bA=branches.find(b=>b.id===+document.getElementById('cmpA').value);
+  const bB=branches.find(b=>b.id===+document.getElementById('cmpB').value);
+  if(!bA||!bB) return;
+  const co2=(b)=>+(b.elec*.494+b.water*.233+b.waste*.36).toFixed(0);
+  const metrics=[
+    {lbl:'⚡ 用電量',unit:'度',a:bA.elec,b:bB.elec,low:true},
+    {lbl:'💧 用水量',unit:'m³',a:bA.water,b:bB.water,low:true},
+    {lbl:'🗑️ 廢棄物',unit:'kg',a:bA.waste,b:bB.waste,low:true},
+    {lbl:'🌿 碳排估計',unit:'kg CO₂e',a:co2(bA),b:co2(bB),low:true},
+  ];
+  const aScore=metrics.filter(m=>m.low?m.a<=m.b:m.a>=m.b).length;
+  const bScore=metrics.length-aScore;
+  const col=(b,myScore,vals,side)=>`
+    <div class="cmp-col ${myScore>metrics.length-myScore?'winner':''}">
+      <div style="font-size:.7rem;font-weight:700;color:var(--muted);margin-bottom:6px">${side==='A'?'🔵 分行 A':'🔴 分行 B'}</div>
+      <div class="cmp-col-name">${b.name}</div>
+      <div class="cmp-col-sub">${b.city} ｜ 本月已提交</div>
+      ${metrics.map((m,i)=>{
+        const mine=side==='A'?m.a:m.b,other=side==='A'?m.b:m.a;
+        const win=m.low?mine<=other:mine>=other;
+        return `<div class="cmp-row">
+          <span class="cmp-row-lbl">${m.lbl}</span>
+          <span class="cmp-row-val" style="color:${win?'var(--green)':'var(--red)'}">${mine.toLocaleString()} <small style="font-weight:400;font-size:.68rem">${m.unit}</small></span>
+        </div>`;
+      }).join('')}
+      <div class="cmp-verdict" style="background:${myScore>metrics.length-myScore?'rgba(22,163,74,.1)':'var(--bg)'};color:${myScore>metrics.length-myScore?'var(--green)':'var(--muted)'}">
+        ${myScore>metrics.length-myScore?'🏆 綜合勝出':'需要改善'}（${myScore}/${metrics.length} 項較佳）
+      </div>
+    </div>`;
+  document.getElementById('cmpCols').innerHTML=col(bA,aScore,null,'A')+col(bB,bScore,null,'B');
+  // chart
+  if(cmpChartInst)cmpChartInst.destroy();
+  cmpChartInst=new Chart('cmpChart',{
+    type:'bar',
+    data:{
+      labels:metrics.map(m=>m.lbl),
+      datasets:[
+        {label:bA.name,data:metrics.map(m=>m.a),backgroundColor:'rgba(37,99,235,.75)',borderRadius:6},
+        {label:bB.name,data:metrics.map(m=>m.b),backgroundColor:'rgba(220,38,38,.65)',borderRadius:6},
+      ]
+    },
+    options:{responsive:true,plugins:{legend:{labels:{font:{size:11}}}},scales:{y:{grid:{color:'rgba(0,0,0,.05)'},ticks:{font:{size:10}}},x:{grid:{display:false},ticks:{font:{size:10}}}}}
+  });
+}
+
+/* ════════ KEYBOARD SHORTCUTS ════════ */
+function openKbd(){document.getElementById('kbdModal').style.display='flex';}
+function closeKbd(){document.getElementById('kbdModal').style.display='none';}
+
+document.addEventListener('keydown',e=>{
+  // 忽略輸入框 / 登入畫面
+  const tag=document.activeElement.tagName;
+  if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT') return;
+  if(document.getElementById('login-screen').style.display!=='none') return;
+  switch(e.key){
+    case '1': nav('dashboard',null); showToast('info','快速鍵','跳至即時儀表板'); break;
+    case '2': nav('collection',null); showToast('info','快速鍵','跳至數據收集'); break;
+    case '3': nav('anomaly',null); showToast('info','快速鍵','跳至異常分析'); break;
+    case '4': nav('leaderboard',null); showToast('info','快速鍵','跳至減碳排行榜'); break;
+    case '5': nav('chatbot',null); showToast('info','快速鍵','跳至碳寶 AI'); break;
+    case '6': nav('calculator',null); showToast('info','快速鍵','跳至碳排計算機'); break;
+    case '7': nav('reports',null); showToast('info','快速鍵','跳至月報管理'); break;
+    case '8': nav('prediction',null); showToast('info','快速鍵','跳至 AI 預測'); break;
+    case 'd': case 'D': toggleDark(); break;
+    case 'n': case 'N': openNotifSidebar(); break;
+    case 'c': case 'C': if(currentPage!=='chatbot') openCompare(); break;
+    case '?': openKbd(); break;
+    case 'Escape':
+      closeNotifSidebar();
+      closeCompare();
+      closeKbd();
+      closeModal();
+      break;
+  }
+});
+
+/* ════════ REPORTS ════════ */
+function generateReport(){
+  const card=document.getElementById('reportProgressCard');
+  const body=document.getElementById('reportProgressBody');
+  card.style.display='block';
+  const steps=['蒐集 186 家分行數據中…','AI 分析碳排趨勢…','套用官方碳排係數計算…','產出分行個別月報 (186份)…','合併全行整體月報…','Email 通知各分行主管…','完成！'];
+  let i=0;
+  body.innerHTML=`<div id="rp-steps"></div><div class="progress-bar mt8" style="margin-top:12px"><div class="progress-fill" id="rp-bar" style="width:0%"></div></div>`;
+  const iv=setInterval(()=>{
+    document.getElementById('rp-steps').innerHTML+=`<div style="font-size:.83rem;color:var(--muted);padding:3px 0">✅ ${steps[i]}</div>`;
+    document.getElementById('rp-bar').style.width=((i+1)/steps.length*100)+'%';
+    i++;
+    if(i>=steps.length){
+      clearInterval(iv);
+      showToast('success','月報產出完成','2026年4月全行月報及分行個別月報已產出完成');
+      setTimeout(()=>{card.style.display='none';},3000);
+    }
+  },700);
+}
+
+/* ════════ EMAIL MODAL ════════ */
+function showEmailModal(){document.getElementById('emailModal').style.display='flex';}
+function closeModal(){document.getElementById('emailModal').style.display='none';}
+
+/* ════════ SEARCH ════════ */
+function doSearch(q){
+  if(q.includes('分行')||q.includes('台')||q.includes('高雄')||q.includes('台中')){nav('collection',null);showToast('info','搜尋結果','已篩選分行數據');filterBranches(q);}
+  else if(q.includes('異常')||q.includes('預警')){nav('anomaly',null);}
+  else if(q.includes('排行')||q.includes('排名')){nav('leaderboard',null);}
+  else{nav('chatbot',null);setTimeout(()=>sendQ(q),300);}
+}
+
+/* ════════ LIVE DATA SIMULATION ════════ */
+function liveSimulate(){
+  // slightly change KPIs
+  const elec=document.getElementById('kpi-elec');
+  const base=1842;
+  elec.innerHTML=`${(base+Math.floor(Math.random()*4-2)).toLocaleString()}<small style="font-size:.9rem">萬度</small>`;
+  // update flow numbers
+  const fc=document.getElementById('flow-collected');
+  if(fc){const v=parseInt(fc.textContent);if(v<186)fc.textContent=v+(Math.random()>.7?1:0);}
+}
+setInterval(liveSimulate,3000);
+
+// Periodic random toast notifications
+const randomNotifs=[
+  {type:'warn',title:'新預警',body:'花蓮玉里分行用水量偏高，超出均值 24%'},
+  {type:'info',title:'OCR 完成',body:'台南永康分行本月單據已自動辨識完成'},
+  {type:'success',title:'分行提交',body:'宜蘭羅東分行已完成本月數據上傳'},
+  {type:'info',title:'碳寶分析完成',body:'本週氣溫異常分析報告已更新至知識庫'},
+];
+const notifIcons={warn:'🟡',info:'🤖',success:'🟢'};
+let notifIdx=0;
+setInterval(()=>{
+  if(Math.random()>.6){
+    const n=randomNotifs[notifIdx%randomNotifs.length];
+    showToast(n.type,n.title,n.body);
+    pushNotif(notifIcons[n.type]||'📌',n.title,n.body);
+    notifIdx++;
+  }
+},12000);
+
+/* ════════ INIT ════════ */
+function initApp(profile){
+  profile = profile || ROLE_PROFILES['mgr001'];
+  setTimeout(()=>{
+    initCharts();
+    renderBranches(branches);
+    renderAlerts();
+    renderLeaderboard();
+    doCalc();
+    initMap();
+    runKpiAnimations();
+    applyRole(profile);   // ← 套用角色權限
+  }, 300);
+}
+</script>
+</body>
+</html>

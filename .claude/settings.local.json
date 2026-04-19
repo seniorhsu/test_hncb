@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -c ':*)",
+      "Bash(pip install:*)",
+      "Bash(cd /d C:\\\\TEST)",
+      "Bash(node -e \"const fs=require\\('fs'\\);const html=fs.readFileSync\\('index.html','utf8'\\);const scriptMatch=html.match\\(/<script>\\([\\\\s\\\\S]*?\\)<\\\\/script>/g\\);if\\(scriptMatch\\){scriptMatch.forEach\\(\\(s,i\\)=>{try{new Function\\(s.replace\\(/<\\\\/?script>/g,''\\)\\);console.log\\('Script '+i+': OK'\\);}catch\\(e\\){console.log\\('Script '+i+' ERROR:',e.message\\);}}\\);}\")",
+      "Bash(node -e \"const fs=require\\('fs'\\);const html=fs.readFileSync\\('C:/TEST/index.html','utf8'\\);const m=html.match\\(/<script>\\([\\\\s\\\\S]*?\\)<\\\\/script>/g\\);m.forEach\\(\\(s,i\\)=>{try{new Function\\(s.replace\\(/<\\\\/?script>/g,''\\)\\);console.log\\('Script '+i+': OK'\\);}catch\\(e\\){console.log\\('Script '+i+' ERROR: '+e.message\\);}}\\);\")",
+      "Bash(node -e ' *)",
+      "Bash(node --input-type=module)",
+      "Bash(node --check \"C:/TEST/_tmp_check.js\")",
+      "Bash(del \"C:\\\\TEST\\\\_tmp_check.js\")",
+      "Bash(node --check \"C:/TEST/_tmp2.js\")",
+      "Bash(node -e \"const fs=require\\('fs'\\);const c=fs.readFileSync\\('C:/TEST/index.html','utf8'\\);console.log\\('Lines:',c.split\\('\\\\n'\\).length,'Chars:',c.length\\);\")",
+      "Bash(node --check \"C:/TEST/_t.js\")",
+      "Bash(python -c ' *)",
+      "Bash(python -m markitdown \"C:\\\\Users\\\\senior\\\\Downloads\\\\AI應用入口介面示意-NEW.pptx\")",
+      "Bash(mkdir -p \"C:\\\\TEST\\\\pptx_extract\")",
+      "Bash(file image1.tmp)"
+    ]
+  }
+}

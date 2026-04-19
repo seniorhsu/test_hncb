@@ -1,0 +1,1954 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>智能化人才履歷審選系統 | HR Talent Screening Platform</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  :root{
+    --primary:#0a4d8c;
+    --primary-dark:#063560;
+    --primary-light:#1e6fb8;
+    --accent:#c8102e;
+    --gold:#d4a017;
+    --bg:#f1f5f9;
+    --sidebar:#0f172a;
+    --sidebar-active:#1e293b;
+    --card:#ffffff;
+    --text:#0f172a;
+    --muted:#64748b;
+    --border:#e2e8f0;
+    --tier1:#16a34a;
+    --tier2:#eab308;
+    --tier3:#94a3b8;
+    --success:#16a34a;
+    --warning:#eab308;
+    --danger:#dc2626;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;
+    background:var(--bg);color:var(--text);font-size:14px;
+    overflow-x:hidden;
+  }
+  button{font-family:inherit;cursor:pointer;border:none;background:none}
+  input,select,textarea{font-family:inherit;font-size:14px}
+
+  /* LAYOUT */
+  .app{display:flex;min-height:100vh}
+
+  /* SIDEBAR */
+  .sidebar{
+    width:240px;background:var(--sidebar);color:#fff;
+    position:fixed;top:0;left:0;bottom:0;
+    display:flex;flex-direction:column;z-index:100;
+  }
+  .brand{
+    padding:20px;border-bottom:1px solid #1e293b;
+    display:flex;align-items:center;gap:12px;
+  }
+  .brand-logo{
+    width:38px;height:38px;background:linear-gradient(135deg,var(--primary-light),var(--accent));
+    border-radius:10px;display:flex;align-items:center;justify-content:center;
+    font-size:18px;font-weight:800;color:#fff;
+  }
+  .brand-text{font-size:14px;font-weight:700;line-height:1.3}
+  .brand-text small{font-size:11px;opacity:0.6;font-weight:400;display:block}
+
+  .nav{flex:1;padding:16px 12px;overflow-y:auto}
+  .nav-section{margin-bottom:20px}
+  .nav-section-title{font-size:11px;color:#64748b;padding:0 12px 8px;letter-spacing:1.5px;font-weight:600}
+  .nav-item{
+    display:flex;align-items:center;gap:10px;
+    padding:10px 12px;margin-bottom:2px;border-radius:8px;
+    color:#cbd5e1;cursor:pointer;transition:all .15s;
+    font-size:13.5px;
+  }
+  .nav-item:hover{background:var(--sidebar-active);color:#fff}
+  .nav-item.active{background:var(--primary);color:#fff;box-shadow:0 4px 12px rgba(10,77,140,0.4)}
+  .nav-icon{font-size:16px;width:20px;text-align:center}
+  .nav-badge{margin-left:auto;background:var(--accent);color:#fff;font-size:11px;padding:1px 7px;border-radius:10px}
+
+  .sidebar-footer{padding:16px;border-top:1px solid #1e293b}
+  .user-chip{display:flex;align-items:center;gap:10px}
+  .user-avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--accent));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+  .user-info{font-size:12px}
+  .user-info div:first-child{font-weight:600}
+  .user-info div:last-child{opacity:0.6;font-size:11px}
+
+  /* MAIN */
+  .main{flex:1;margin-left:240px;min-height:100vh}
+  .topbar{
+    background:#fff;border-bottom:1px solid var(--border);
+    padding:14px 30px;display:flex;justify-content:space-between;align-items:center;
+    position:sticky;top:0;z-index:50;
+  }
+  .breadcrumb{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+  .breadcrumb strong{color:var(--text);font-weight:700;font-size:15px}
+  .topbar-actions{display:flex;align-items:center;gap:12px}
+  .search-box{
+    display:flex;align-items:center;gap:8px;background:var(--bg);
+    padding:8px 14px;border-radius:8px;width:260px;
+  }
+  .search-box input{border:none;background:transparent;outline:none;flex:1;font-size:13px}
+  .icon-btn{
+    width:36px;height:36px;border-radius:8px;background:var(--bg);
+    display:flex;align-items:center;justify-content:center;font-size:16px;
+    position:relative;transition:background .15s;
+  }
+  .icon-btn:hover{background:#e2e8f0}
+  .icon-btn .dot{position:absolute;top:8px;right:8px;width:8px;height:8px;background:var(--accent);border-radius:50%}
+
+  .content{padding:28px 30px}
+  .page{display:none;animation:fadeIn .3s}
+  .page.active{display:block}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+  .page-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:24px}
+  .page-title{font-size:24px;font-weight:800;color:var(--primary-dark);margin-bottom:4px}
+  .page-sub{color:var(--muted);font-size:13px}
+
+  /* BUTTONS */
+  .btn{padding:9px 18px;border-radius:8px;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:6px;transition:all .15s}
+  .btn-primary{background:var(--primary);color:#fff}
+  .btn-primary:hover{background:var(--primary-dark);transform:translateY(-1px);box-shadow:0 6px 16px rgba(10,77,140,0.3)}
+  .btn-accent{background:var(--accent);color:#fff}
+  .btn-accent:hover{background:#a30d27}
+  .btn-outline{background:#fff;border:1px solid var(--border);color:var(--text)}
+  .btn-outline:hover{border-color:var(--primary);color:var(--primary)}
+  .btn-ghost{background:transparent;color:var(--muted)}
+  .btn-ghost:hover{background:var(--bg);color:var(--text)}
+
+  /* CARDS */
+  .card{background:var(--card);border-radius:12px;border:1px solid var(--border);padding:20px;box-shadow:0 1px 3px rgba(0,0,0,0.02)}
+  .card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+  .card-title{font-size:15px;font-weight:700;color:var(--primary-dark)}
+
+  /* HERO BANNER */
+  .hero-banner{
+    position:relative;background:linear-gradient(135deg,#063560 0%,#0a4d8c 50%,#1e40af 100%);
+    border-radius:18px;padding:32px 36px;color:#fff;margin-bottom:24px;overflow:hidden;
+    box-shadow:0 10px 40px rgba(10,77,140,0.25);
+  }
+  .hero-bg-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.04) 1px,transparent 1px);background-size:40px 40px;opacity:0.6}
+  .hero-blob{position:absolute;border-radius:50%;filter:blur(60px);opacity:0.4}
+  .blob1{width:260px;height:260px;background:#fbbf24;top:-80px;right:-40px;animation:float 8s ease-in-out infinite}
+  .blob2{width:200px;height:200px;background:#c8102e;bottom:-60px;left:30%;animation:float 10s ease-in-out infinite reverse}
+  @keyframes float{0%,100%{transform:translate(0,0)}50%{transform:translate(20px,-15px)}}
+  .hero-content{position:relative;display:flex;justify-content:space-between;align-items:center;gap:30px;z-index:1}
+  .hero-left{flex:1}
+  .hero-greeting{display:inline-flex;align-items:center;gap:8px;font-size:13px;background:rgba(255,255,255,0.12);padding:6px 14px;border-radius:20px;margin-bottom:14px;backdrop-filter:blur(10px)}
+  .live-dot{width:8px;height:8px;background:#4ade80;border-radius:50%;box-shadow:0 0 0 0 rgba(74,222,128,0.7);animation:livePulse 2s infinite}
+  @keyframes livePulse{0%{box-shadow:0 0 0 0 rgba(74,222,128,0.7)}70%{box-shadow:0 0 0 10px rgba(74,222,128,0)}100%{box-shadow:0 0 0 0 rgba(74,222,128,0)}}
+  .hero-title{font-size:30px;font-weight:800;margin-bottom:10px;line-height:1.3;letter-spacing:-0.5px}
+  .hero-highlight{color:#fbbf24;font-size:38px;display:inline-block;animation:pop 0.6s ease-out}
+  @keyframes pop{0%{transform:scale(0.5);opacity:0}60%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+  .hero-sub{opacity:0.85;font-size:14px;margin-bottom:20px}
+  .hero-actions{display:flex;gap:10px}
+  .btn-hero{padding:10px 20px;border-radius:8px;background:#fbbf24;color:#1a1a1a;font-weight:700;font-size:13px;cursor:pointer;transition:all .2s;border:none}
+  .btn-hero:hover{background:#f59e0b;transform:translateY(-2px);box-shadow:0 8px 20px rgba(251,191,36,0.4)}
+  .btn-hero-ghost{background:rgba(255,255,255,0.15);color:#fff;backdrop-filter:blur(10px)}
+  .btn-hero-ghost:hover{background:rgba(255,255,255,0.25);box-shadow:none}
+  .hero-right{flex-shrink:0}
+  .ring-progress{width:150px;height:150px;position:relative}
+  .ring-progress svg{width:100%;height:100%}
+  .ring-progress circle{transition:stroke-dashoffset 1.5s ease}
+  .ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+  .ring-value{font-size:32px;font-weight:800;color:#fbbf24;line-height:1}
+  .ring-label{font-size:11px;opacity:0.8;margin-top:4px;letter-spacing:1px}
+
+  /* KPI CARDS */
+  .kpi-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:4px}
+  .kpi-card{
+    background:#fff;border-radius:14px;padding:18px;border:1px solid var(--border);
+    position:relative;overflow:hidden;transition:all .25s;cursor:default;
+  }
+  .kpi-card:hover{transform:translateY(-4px);box-shadow:0 12px 28px rgba(0,0,0,0.08)}
+  .kpi-card::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:var(--primary);opacity:0.8}
+  .kpi-blue::before{background:linear-gradient(90deg,#3b82f6,#0a4d8c)}
+  .kpi-green::before{background:linear-gradient(90deg,#22c55e,#15803d)}
+  .kpi-amber::before{background:linear-gradient(90deg,#f59e0b,#d97706)}
+  .kpi-red::before{background:linear-gradient(90deg,#ef4444,#c8102e)}
+  .kpi-purple::before{background:linear-gradient(90deg,#a855f7,#7e22ce)}
+  .kpi-icon{font-size:22px;margin-bottom:10px}
+  .kpi-label{font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:500}
+  .kpi-value{font-size:30px;font-weight:800;color:var(--primary-dark);line-height:1;letter-spacing:-0.5px}
+  .kpi-unit{display:inline-block;font-size:12px;color:var(--muted);font-weight:500;margin-left:4px}
+  .kpi-trend{font-size:12px;margin-top:8px;display:flex;align-items:center;gap:4px;font-weight:600}
+  .kpi-spark{width:60px;height:18px;position:absolute;right:16px;top:18px;color:rgba(10,77,140,0.3)}
+  .kpi-green .kpi-spark{color:rgba(34,197,94,0.5)}
+  .kpi-amber .kpi-spark{color:rgba(245,158,11,0.5)}
+  .kpi-purple .kpi-spark{color:rgba(168,85,247,0.5)}
+
+  /* LIVE FEED */
+  .card-live{background:linear-gradient(135deg,#fff,#f8fafc)}
+  .pulse-dot{width:10px;height:10px;background:#ef4444;border-radius:50%;box-shadow:0 0 0 0 rgba(239,68,68,0.7);animation:livePulse 1.8s infinite}
+  .live-badge{background:#ef4444;color:#fff;font-size:10px;padding:2px 8px;border-radius:10px;font-weight:700;letter-spacing:1px;animation:livePulse 2s infinite}
+  .live-feed{display:flex;flex-direction:column;gap:10px}
+  .live-item{
+    display:grid;grid-template-columns:1fr auto 120px 40px;gap:12px;align-items:center;
+    padding:12px 14px;background:#fff;border-radius:10px;border:1px solid var(--border);
+    font-size:13px;transition:all .2s;
+  }
+  .live-item:hover{border-color:var(--primary);transform:translateX(3px)}
+  .live-item.live-done{background:#f0fdf4;border-color:#86efac}
+  .live-file{font-weight:600;color:var(--primary-dark);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .live-stage{font-size:12px;color:var(--muted);font-weight:500}
+  .live-progress{width:100%;height:6px;background:#e2e8f0;border-radius:3px;overflow:hidden}
+  .live-bar{height:100%;background:linear-gradient(90deg,var(--primary),var(--primary-light));border-radius:3px;transition:width 1s;position:relative;overflow:hidden}
+  .live-bar::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.5),transparent);animation:shimmer 1.5s infinite}
+  .live-bar.done{background:linear-gradient(90deg,#16a34a,#22c55e)}
+  .live-bar.done::after{display:none}
+  @keyframes shimmer{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+  .live-pct{font-size:12px;font-weight:700;color:var(--primary);text-align:right}
+
+  /* LEADERBOARD */
+  .leaderboard{display:flex;flex-direction:column;gap:8px}
+  .lb-item{display:grid;grid-template-columns:32px 36px 1fr auto;gap:12px;align-items:center;padding:10px 12px;border-radius:10px;cursor:pointer;transition:all .15s;border:1px solid transparent}
+  .lb-item:hover{background:#f8fafc;border-color:var(--border);transform:translateX(3px)}
+  .lb-rank{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--bg);color:var(--muted);font-weight:700;font-size:13px}
+  .lb-rank.rank-1{background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#fff;box-shadow:0 4px 12px rgba(251,191,36,0.5)}
+  .lb-rank.rank-2{background:linear-gradient(135deg,#cbd5e1,#94a3b8);color:#fff}
+  .lb-rank.rank-3{background:linear-gradient(135deg,#f97316,#ea580c);color:#fff}
+  .lb-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--primary-light));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+  .lb-info{min-width:0}
+  .lb-name{font-weight:700;font-size:13px;color:var(--primary-dark)}
+  .lb-pos{font-size:11px;color:var(--muted)}
+  .lb-score{font-size:22px;font-weight:800;color:var(--tier1);letter-spacing:-0.5px}
+
+  /* FUNNEL */
+  .funnel{display:flex;flex-direction:column;gap:10px;padding:8px 0}
+  .funnel-step{display:grid;grid-template-columns:1fr 80px;gap:16px;align-items:center}
+  .funnel-bar{
+    display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-radius:10px;color:#fff;
+    width:var(--w);transition:width 1.2s cubic-bezier(0.4,0,0.2,1);font-weight:700;
+    box-shadow:0 4px 14px rgba(0,0,0,0.08);animation:funnelIn 0.8s ease-out backwards;
+  }
+  .funnel-step:nth-child(1) .funnel-bar{animation-delay:0s}
+  .funnel-step:nth-child(2) .funnel-bar{animation-delay:0.15s}
+  .funnel-step:nth-child(3) .funnel-bar{animation-delay:0.3s}
+  .funnel-step:nth-child(4) .funnel-bar{animation-delay:0.45s}
+  .funnel-step:nth-child(5) .funnel-bar{animation-delay:0.6s}
+  @keyframes funnelIn{from{opacity:0;transform:translateX(-30px)}to{opacity:1;transform:translateX(0)}}
+  .funnel-label{font-size:14px}
+  .funnel-value{font-size:20px;font-weight:800;letter-spacing:-0.5px}
+  .funnel-conv{text-align:right;font-weight:700;color:var(--primary-dark);font-size:14px}
+
+  /* TODO LIST */
+  .todo-list{display:flex;flex-direction:column;gap:8px}
+  .todo-item{display:flex;gap:10px;padding:10px 12px;border-radius:8px;background:var(--bg);align-items:flex-start;transition:background .15s;cursor:pointer}
+  .todo-item:hover{background:#e2e8f0}
+  .todo-item.priority-high{border-left:3px solid var(--accent)}
+  .todo-item.priority-mid{border-left:3px solid var(--gold)}
+  .todo-item.priority-low{border-left:3px solid var(--tier3)}
+  .todo-item input[type=checkbox]{margin-top:3px;cursor:pointer;width:14px;height:14px}
+  .todo-text{font-size:13px;flex:1}
+  .todo-meta{font-size:11px;color:var(--muted);margin-top:2px}
+
+  /* DASHBOARD STATS */
+  .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+  .stat-card{background:#fff;border-radius:12px;padding:20px;border:1px solid var(--border);position:relative;overflow:hidden}
+  .stat-card::before{content:"";position:absolute;top:0;left:0;width:4px;height:100%;background:var(--primary)}
+  .stat-card.t1::before{background:var(--tier1)}
+  .stat-card.t2::before{background:var(--tier2)}
+  .stat-card.t3::before{background:var(--tier3)}
+  .stat-card.acc::before{background:var(--accent)}
+  .stat-label{font-size:12px;color:var(--muted);margin-bottom:6px}
+  .stat-value{font-size:28px;font-weight:800;color:var(--primary-dark);line-height:1}
+  .stat-trend{margin-top:8px;font-size:12px;display:flex;align-items:center;gap:4px}
+  .trend-up{color:var(--success)}
+  .trend-down{color:var(--danger)}
+
+  .dashboard-row{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:16px}
+  .dashboard-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+  .chart-box{height:280px;position:relative}
+  .chart-box canvas{max-height:280px}
+
+  /* ACTIVITY LIST */
+  .activity-list{}
+  .activity-item{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);font-size:13px}
+  .activity-item:last-child{border:none}
+  .activity-icon{width:32px;height:32px;border-radius:8px;background:var(--bg);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .activity-text{flex:1}
+  .activity-text strong{font-weight:600}
+  .activity-time{font-size:11px;color:var(--muted);margin-top:2px}
+
+  /* UPLOAD */
+  .upload-zone{
+    background:#fff;border:2px dashed var(--primary);border-radius:14px;
+    padding:60px 30px;text-align:center;cursor:pointer;transition:all .2s;
+  }
+  .upload-zone:hover{background:#f0f7ff;border-color:var(--accent)}
+  .upload-zone.dragover{background:#eef4fc;border-color:var(--accent);transform:scale(1.01)}
+  .upload-icon{font-size:50px;margin-bottom:12px}
+  .upload-title{font-size:18px;font-weight:700;color:var(--primary-dark);margin-bottom:6px}
+  .upload-sub{color:var(--muted);font-size:13px;margin-bottom:20px}
+
+  .queue-header{display:flex;justify-content:space-between;align-items:center;margin:24px 0 12px}
+  .queue-list{background:#fff;border-radius:12px;border:1px solid var(--border);overflow:hidden}
+  .queue-item{display:grid;grid-template-columns:40px 1fr 180px 140px 120px 80px;gap:16px;padding:14px 18px;border-bottom:1px solid var(--border);align-items:center;font-size:13px}
+  .queue-item:last-child{border:none}
+  .queue-item.header{background:#f8fafc;color:var(--muted);font-size:12px;font-weight:600;letter-spacing:0.5px}
+  .file-icon{width:34px;height:34px;background:linear-gradient(135deg,var(--primary),var(--primary-light));color:#fff;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+  .progress{width:100%;height:6px;background:var(--bg);border-radius:3px;overflow:hidden}
+  .progress-bar{height:100%;background:linear-gradient(90deg,var(--primary),var(--primary-light));border-radius:3px;transition:width .3s}
+  .status-chip{padding:3px 10px;border-radius:12px;font-size:11px;font-weight:600;display:inline-block}
+  .status-done{background:#dcfce7;color:#15803d}
+  .status-processing{background:#dbeafe;color:#1e40af}
+  .status-queue{background:#f1f5f9;color:#475569}
+
+  /* REVIEW */
+  .review-layout{display:grid;grid-template-columns:380px 1fr;gap:16px}
+  .filter-bar{background:#fff;border-radius:10px;border:1px solid var(--border);padding:12px;margin-bottom:14px;display:flex;gap:8px;flex-wrap:wrap}
+  .filter-chip{padding:6px 14px;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;background:var(--bg);color:var(--muted);transition:all .15s}
+  .filter-chip.active{background:var(--primary);color:#fff}
+  .filter-chip.t1.active{background:var(--tier1)}
+  .filter-chip.t2.active{background:var(--tier2)}
+  .filter-chip.t3.active{background:var(--tier3)}
+
+  .candidate-list{background:#fff;border-radius:12px;border:1px solid var(--border);max-height:820px;overflow-y:auto}
+  .cand-item{padding:14px 16px;border-bottom:1px solid var(--border);cursor:pointer;transition:all .15s;display:grid;grid-template-columns:1fr auto;gap:8px;align-items:start}
+  .cand-item:hover{background:#f8fafc}
+  .cand-item.active{background:#eef4fc;border-left:4px solid var(--primary)}
+  .cand-name{font-weight:700;font-size:14px;color:var(--primary-dark)}
+  .cand-pos{font-size:11px;color:var(--muted);margin-top:2px}
+  .cand-meta{font-size:11px;color:var(--muted);margin-top:4px;display:flex;gap:10px}
+  .tier-pill{padding:3px 10px;border-radius:10px;color:#fff;font-size:11px;font-weight:700}
+  .tier-1{background:var(--tier1)}
+  .tier-2{background:var(--tier2)}
+  .tier-3{background:var(--tier3)}
+  .score-num{font-size:16px;font-weight:800;color:var(--primary-dark);margin-top:2px;text-align:right}
+
+  .detail-panel{background:#fff;border-radius:12px;border:1px solid var(--border);padding:24px;min-height:600px}
+  .detail-empty{text-align:center;padding:100px 20px;color:var(--muted)}
+  .detail-empty div:first-child{font-size:50px;opacity:0.3;margin-bottom:14px}
+
+  .detail-header{display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:18px;border-bottom:1px solid var(--border);margin-bottom:18px}
+  .detail-name{font-size:22px;font-weight:800;color:var(--primary-dark)}
+  .detail-pos{color:var(--muted);font-size:13px;margin-top:4px}
+  .detail-actions{display:flex;gap:8px}
+
+  .detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+  .score-card{background:var(--bg);padding:14px;border-radius:10px}
+  .score-label{font-size:11px;color:var(--muted);margin-bottom:4px;letter-spacing:0.5px}
+  .score-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+  .score-value{font-size:20px;font-weight:800;color:var(--primary-dark)}
+  .score-bar{height:6px;background:#e2e8f0;border-radius:3px;overflow:hidden}
+  .score-fill{height:100%;background:linear-gradient(90deg,var(--primary),var(--gold));border-radius:3px}
+
+  .tag-section{margin-bottom:16px}
+  .tag-section-title{font-size:12px;font-weight:700;color:var(--muted);margin-bottom:8px;letter-spacing:0.5px;display:flex;align-items:center;gap:6px}
+  .tags{display:flex;flex-wrap:wrap;gap:6px}
+  .tag{padding:4px 10px;border-radius:12px;font-size:11px;font-weight:500;background:#e0edff;color:#1e40af;border:1px solid #bfdbfe}
+  .tag.skill{background:#dcfce7;color:#15803d;border-color:#86efac}
+  .tag.cert{background:#fce7f3;color:#be185d;border-color:#f9a8d4}
+  .tag.trait{background:#fef3c7;color:#a16207;border-color:#fcd34d}
+  .tag.edu{background:#ede9fe;color:#6d28d9;border-color:#c4b5fd}
+
+  .reason-box{background:linear-gradient(135deg,#fef9e7,#fef3c7);border-left:4px solid var(--gold);padding:14px 16px;border-radius:8px;margin-top:16px}
+  .reason-title{font-size:13px;font-weight:700;color:var(--primary-dark);margin-bottom:6px;display:flex;align-items:center;gap:6px}
+  .reason-text{font-size:13px;line-height:1.7;color:var(--text)}
+
+  /* DICTIONARY */
+  .pos-tabs{display:flex;gap:6px;margin-bottom:16px;background:#fff;padding:8px;border-radius:12px;border:1px solid var(--border);overflow-x:auto}
+  .pos-tab{padding:10px 18px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;color:var(--muted);white-space:nowrap;transition:all .15s;display:flex;align-items:center;gap:8px}
+  .pos-tab:hover{background:var(--bg);color:var(--text)}
+  .pos-tab.active{background:linear-gradient(135deg,var(--primary),var(--primary-light));color:#fff;box-shadow:0 4px 12px rgba(10,77,140,0.3)}
+  .pos-tab-count{background:rgba(0,0,0,0.08);padding:1px 8px;border-radius:10px;font-size:11px}
+  .pos-tab.active .pos-tab-count{background:rgba(255,255,255,0.25)}
+  .dict-grid{display:grid;grid-template-columns:260px 1fr;gap:16px}
+  .dict-tag.required{background:linear-gradient(135deg,#fef3c7,#fde68a);border-color:var(--gold);color:#854d0e;font-weight:600}
+  .dict-tag .req-mark{color:var(--accent);font-weight:700;margin-right:2px}
+  .dict-cat{background:#fff;border-radius:12px;border:1px solid var(--border);padding:14px}
+  .cat-item{padding:10px 12px;border-radius:8px;cursor:pointer;font-size:13px;margin-bottom:4px;display:flex;justify-content:space-between;align-items:center}
+  .cat-item:hover{background:var(--bg)}
+  .cat-item.active{background:var(--primary);color:#fff}
+  .cat-count{font-size:11px;opacity:0.7}
+  .cat-item.active .cat-count{opacity:1;background:rgba(255,255,255,0.2);padding:1px 7px;border-radius:10px}
+
+  .dict-content{background:#fff;border-radius:12px;border:1px solid var(--border);padding:20px}
+  .dict-add{display:flex;gap:8px;margin-bottom:16px}
+  .dict-input{flex:1;padding:9px 14px;border:1px solid var(--border);border-radius:8px;outline:none;transition:border .15s}
+  .dict-input:focus{border-color:var(--primary)}
+  .dict-tags{display:flex;flex-wrap:wrap;gap:8px}
+  .dict-tag{
+    padding:6px 14px;border-radius:16px;font-size:13px;
+    background:var(--bg);color:var(--text);border:1px solid var(--border);
+    display:inline-flex;align-items:center;gap:8px;
+  }
+  .dict-tag .remove{color:var(--muted);cursor:pointer;font-size:14px;font-weight:700}
+  .dict-tag .remove:hover{color:var(--danger)}
+  .syn-list{font-size:11px;color:var(--muted);margin-top:10px;padding:10px;background:var(--bg);border-radius:8px}
+
+  /* TIER CONFIG */
+  .th-input{width:60px;padding:4px 8px;border:1px solid var(--border);border-radius:6px;font-size:13px;font-weight:700;color:var(--primary);text-align:center;outline:none}
+  .th-input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(10,77,140,0.15)}
+  .weight-visual{display:flex;height:24px;border-radius:6px;overflow:hidden;margin-top:16px;box-shadow:inset 0 0 0 1px var(--border)}
+  .wv-seg{transition:flex .3s;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;min-width:30px}
+  .wv-seg.skill{background:linear-gradient(135deg,#16a34a,#15803d)}
+  .wv-seg.exp{background:linear-gradient(135deg,#0a4d8c,#1e6fb8)}
+  .wv-seg.trait{background:linear-gradient(135deg,#d4a017,#f59e0b)}
+  .wv-seg.edu{background:linear-gradient(135deg,#a855f7,#7e22ce)}
+  .preset-item{padding:12px 14px;background:var(--bg);border-radius:10px;font-size:13px;cursor:pointer;transition:all .15s;border:2px solid transparent}
+  .preset-item:hover{background:#e0edff}
+  .preset-item.active{background:linear-gradient(135deg,#eef4fc,#dbeafe);border-color:var(--primary)}
+  .preset-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+  .preset-name{font-weight:700;color:var(--primary-dark)}
+  .preset-style{font-size:11px;color:var(--accent);font-weight:600}
+  .preset-bar{display:flex;height:5px;border-radius:3px;overflow:hidden;margin-top:4px}
+  .config-section{margin-bottom:20px}
+  .config-section-title{font-size:14px;font-weight:700;color:var(--primary-dark);margin-bottom:12px}
+  .weight-row{display:grid;grid-template-columns:160px 1fr 60px;gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--border)}
+  .weight-row:last-child{border:none}
+  .weight-label{font-weight:600;font-size:13px}
+  .weight-slider{width:100%;cursor:pointer}
+  .weight-value{text-align:right;font-weight:700;color:var(--primary);font-size:14px}
+  .tier-threshold{display:grid;grid-template-columns:100px 1fr;gap:16px;align-items:center;padding:10px 0}
+  .threshold-label{display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px}
+  .threshold-range{color:var(--muted);font-size:13px}
+
+  /* TALENT POOL */
+  .pool-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+  .pool-card{background:#fff;border-radius:10px;border:1px solid var(--border);padding:16px;transition:all .2s;cursor:pointer}
+  .pool-card:hover{border-color:var(--primary);transform:translateY(-2px);box-shadow:0 8px 20px rgba(10,77,140,0.08)}
+  .pool-head{display:flex;justify-content:space-between;align-items:start;margin-bottom:10px}
+  .pool-name{font-weight:700;font-size:14px;color:var(--primary-dark)}
+  .pool-pos{font-size:11px;color:var(--muted);margin-top:2px}
+  .pool-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px}
+  .pool-tags .tag{font-size:10px;padding:2px 7px}
+  .pool-foot{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);font-size:11px;color:var(--muted);display:flex;justify-content:space-between}
+
+  /* MODAL */
+  .modal-bg{position:fixed;inset:0;background:rgba(15,23,42,0.6);display:none;align-items:center;justify-content:center;z-index:200;backdrop-filter:blur(4px)}
+  .modal-bg.active{display:flex}
+  .modal{background:#fff;border-radius:14px;max-width:560px;width:90%;padding:28px;animation:fadeIn .2s}
+  .modal-title{font-size:18px;font-weight:700;color:var(--primary-dark);margin-bottom:8px}
+  .modal-body{color:var(--text);font-size:14px;line-height:1.7;margin-bottom:20px}
+  .modal-actions{display:flex;justify-content:flex-end;gap:10px}
+
+  /* TOAST */
+  .toast{position:fixed;bottom:30px;right:30px;background:var(--primary-dark);color:#fff;padding:14px 22px;border-radius:10px;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,0.2);z-index:300;transform:translateX(400px);transition:transform .3s;display:flex;align-items:center;gap:10px}
+  .toast.show{transform:translateX(0)}
+  .toast.success{background:var(--success)}
+  .toast.error{background:var(--danger)}
+
+  /* TABLE */
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{text-align:left;padding:12px;background:#f8fafc;font-weight:600;font-size:12px;color:var(--muted);border-bottom:1px solid var(--border)}
+  td{padding:12px;border-bottom:1px solid var(--border)}
+  tr:hover td{background:#f8fafc}
+
+  @media(max-width:1024px){
+    .sidebar{transform:translateX(-100%);transition:transform .3s}
+    .sidebar.open{transform:translateX(0)}
+    .main{margin-left:0}
+    .review-layout,.dict-grid{grid-template-columns:1fr}
+    .stats-grid,.dashboard-row-3{grid-template-columns:repeat(2,1fr)}
+    .dashboard-row{grid-template-columns:1fr}
+    .detail-grid{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="brand">
+    <div class="brand-logo">HR</div>
+    <div class="brand-text">
+      智能履歷審選系統
+      <small>Talent Screening v1.0</small>
+    </div>
+  </div>
+  <nav class="nav">
+    <div class="nav-section">
+      <div class="nav-section-title">主要功能</div>
+      <div class="nav-item active" data-page="dashboard"><span class="nav-icon">📊</span>儀表板</div>
+      <div class="nav-item" data-page="upload"><span class="nav-icon">📤</span>履歷上傳</div>
+      <div class="nav-item" data-page="review"><span class="nav-icon">🔍</span>履歷審核<span class="nav-badge">12</span></div>
+      <div class="nav-item" data-page="pool"><span class="nav-icon">👥</span>人才資料庫</div>
+      <div class="nav-item" data-page="analytics"><span class="nav-icon">📈</span>分析報表</div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-section-title">系統設定</div>
+      <div class="nav-item" data-page="dictionary"><span class="nav-icon">🏷️</span>職能標籤字典</div>
+      <div class="nav-item" data-page="tier-config"><span class="nav-icon">⚙️</span>Tier 評分設定</div>
+      <div class="nav-item" data-page="audit"><span class="nav-icon">📋</span>稽核軌跡</div>
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-chip">
+      <div class="user-avatar">A</div>
+      <div class="user-info">
+        <div>測試使用者 A</div>
+        <div>人力管理科 · Admin</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="topbar">
+    <div class="breadcrumb">
+      <span>首頁</span>
+      <span>/</span>
+      <strong id="crumb">儀表板</strong>
+    </div>
+    <div class="topbar-actions">
+      <div class="search-box">
+        <span>🔍</span>
+        <input type="text" placeholder="搜尋候選人、標籤或職務...">
+      </div>
+      <button class="icon-btn" title="通知">🔔<span class="dot"></span></button>
+      <button class="icon-btn" title="說明">❓</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ============ DASHBOARD ============ -->
+    <div class="page active" id="page-dashboard">
+
+      <!-- HERO BANNER -->
+      <div class="hero-banner">
+        <div class="hero-bg-grid"></div>
+        <div class="hero-blob blob1"></div>
+        <div class="hero-blob blob2"></div>
+        <div class="hero-content">
+          <div class="hero-left">
+            <div class="hero-greeting">
+              <span class="live-dot"></span>
+              <span id="heroTime">早安，測試使用者 A · 2026-04-19</span>
+            </div>
+            <h1 class="hero-title">AI 正在協助審閱 <span class="hero-highlight" id="heroProcessing">8</span> 份履歷</h1>
+            <div class="hero-sub">今日已完成 <strong>42</strong> 份 · 發現 <strong style="color:#4ade80">7 位 Tier 1 候選人</strong> · 較昨日提升 23%</div>
+            <div class="hero-actions">
+              <button class="btn-hero" onclick="showPage('upload')">📤 上傳新履歷</button>
+              <button class="btn-hero btn-hero-ghost" onclick="showPage('review')">🔍 審查 Tier 1 ↗</button>
+            </div>
+          </div>
+          <div class="hero-right">
+            <div class="ring-progress">
+              <svg viewBox="0 0 120 120">
+                <circle cx="60" cy="60" r="52" stroke="rgba(255,255,255,0.1)" stroke-width="10" fill="none"/>
+                <circle cx="60" cy="60" r="52" stroke="url(#ringGrad)" stroke-width="10" fill="none"
+                  stroke-linecap="round" stroke-dasharray="327" stroke-dashoffset="98"
+                  style="transform:rotate(-90deg);transform-origin:center"/>
+                <defs>
+                  <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#f59e0b"/>
+                  </linearGradient>
+                </defs>
+              </svg>
+              <div class="ring-center">
+                <div class="ring-value">70%</div>
+                <div class="ring-label">本月進度</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI STATS -->
+      <div class="kpi-grid">
+        <div class="kpi-card kpi-blue">
+          <div class="kpi-icon">📄</div>
+          <div class="kpi-label">本月上傳履歷</div>
+          <div class="kpi-value" data-target="1284">0</div>
+          <div class="kpi-trend trend-up">↑ 12.3%</div>
+          <svg class="kpi-spark" viewBox="0 0 100 30" preserveAspectRatio="none">
+            <polyline points="0,24 10,20 20,22 30,16 40,18 50,12 60,14 70,8 80,10 90,4 100,6"
+              fill="none" stroke="currentColor" stroke-width="1.5"/>
+          </svg>
+        </div>
+        <div class="kpi-card kpi-green">
+          <div class="kpi-icon">⭐</div>
+          <div class="kpi-label">Tier 1 優先面試</div>
+          <div class="kpi-value" data-target="186">0</div>
+          <div class="kpi-trend trend-up">↑ 14.5% 素質提升</div>
+          <svg class="kpi-spark" viewBox="0 0 100 30" preserveAspectRatio="none">
+            <polyline points="0,22 10,18 20,20 30,14 40,12 50,10 60,8 70,6 80,4 90,6 100,4"
+              fill="none" stroke="currentColor" stroke-width="1.5"/>
+          </svg>
+        </div>
+        <div class="kpi-card kpi-amber">
+          <div class="kpi-icon">⚡</div>
+          <div class="kpi-label">平均審核耗時</div>
+          <div class="kpi-value" data-target="3.2" data-decimal="1">0</div>
+          <div class="kpi-unit">分鐘 / 份</div>
+          <div class="kpi-trend trend-down">↓ 58% vs 人工</div>
+        </div>
+        <div class="kpi-card kpi-red">
+          <div class="kpi-icon">🎯</div>
+          <div class="kpi-label">Tier 1 命中率</div>
+          <div class="kpi-value" data-target="14.5" data-decimal="1">0</div>
+          <div class="kpi-unit">%</div>
+          <div class="kpi-trend trend-up">↑ vs 上月 +2.3pp</div>
+        </div>
+        <div class="kpi-card kpi-purple">
+          <div class="kpi-icon">👥</div>
+          <div class="kpi-label">人才庫總量</div>
+          <div class="kpi-value" data-target="2847">0</div>
+          <div class="kpi-trend trend-up">↑ 持續累積</div>
+          <svg class="kpi-spark" viewBox="0 0 100 30" preserveAspectRatio="none">
+            <polyline points="0,26 20,22 40,18 60,14 80,10 100,4"
+              fill="none" stroke="currentColor" stroke-width="1.5"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- LIVE PROCESSING FEED + TOP CANDIDATES -->
+      <div class="dashboard-row" style="margin-top:16px">
+        <div class="card card-live">
+          <div class="card-header">
+            <div style="display:flex;align-items:center;gap:10px">
+              <div class="pulse-dot"></div>
+              <div class="card-title">AI 即時處理中</div>
+              <span class="live-badge">LIVE</span>
+            </div>
+            <div style="font-size:12px;color:var(--muted)">Power Automate · Copilot Studio</div>
+          </div>
+          <div class="live-feed" id="liveFeed">
+            <div class="live-item">
+              <div class="live-file">📄 resume_MA_0419_batch.pdf</div>
+              <div class="live-stage" data-stage="ocr">🔄 OCR 欄位標準化</div>
+              <div class="live-progress"><div class="live-bar" style="width:28%"></div></div>
+              <div class="live-pct">28%</div>
+            </div>
+            <div class="live-item">
+              <div class="live-file">📄 法遵專員_候選人_A-0847.pdf</div>
+              <div class="live-stage" data-stage="nlp">🧠 語意解析 · 職能標籤化</div>
+              <div class="live-progress"><div class="live-bar" style="width:62%"></div></div>
+              <div class="live-pct">62%</div>
+            </div>
+            <div class="live-item">
+              <div class="live-file">📄 資安工程師_A-0848.docx</div>
+              <div class="live-stage" data-stage="score">📊 職務適配評分</div>
+              <div class="live-progress"><div class="live-bar" style="width:84%"></div></div>
+              <div class="live-pct">84%</div>
+            </div>
+            <div class="live-item live-done">
+              <div class="live-file">✓ 候選人 A-0842 · MA 儲備幹部</div>
+              <div class="live-stage" style="color:#16a34a">Tier 1 · 評分 92</div>
+              <div class="live-progress"><div class="live-bar done" style="width:100%"></div></div>
+              <div class="live-pct">完成</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🏆 Top 5 Tier 1 候選人</div>
+            <button class="btn btn-ghost" style="font-size:12px;padding:4px 10px" onclick="showPage('review')">查看全部 →</button>
+          </div>
+          <div class="leaderboard">
+            <div class="lb-item" onclick="showPage('review');setTimeout(()=>showCand('A-0842'),100)">
+              <div class="lb-rank rank-1">1</div>
+              <div class="lb-avatar">A</div>
+              <div class="lb-info">
+                <div class="lb-name">候選人 A-0842</div>
+                <div class="lb-pos">MA 儲備幹部</div>
+              </div>
+              <div class="lb-score">92</div>
+            </div>
+            <div class="lb-item" onclick="showPage('review');setTimeout(()=>showCand('A-0841'),100)">
+              <div class="lb-rank rank-2">2</div>
+              <div class="lb-avatar">B</div>
+              <div class="lb-info">
+                <div class="lb-name">候選人 A-0841</div>
+                <div class="lb-pos">法遵專員</div>
+              </div>
+              <div class="lb-score">88</div>
+            </div>
+            <div class="lb-item" onclick="showPage('review');setTimeout(()=>showCand('A-0840'),100)">
+              <div class="lb-rank rank-3">3</div>
+              <div class="lb-avatar">C</div>
+              <div class="lb-info">
+                <div class="lb-name">候選人 A-0840</div>
+                <div class="lb-pos">資訊安全工程師</div>
+              </div>
+              <div class="lb-score">86</div>
+            </div>
+            <div class="lb-item" onclick="showPage('review');setTimeout(()=>showCand('A-0839'),100)">
+              <div class="lb-rank">4</div>
+              <div class="lb-avatar">D</div>
+              <div class="lb-info">
+                <div class="lb-name">候選人 A-0839</div>
+                <div class="lb-pos">MA 儲備幹部</div>
+              </div>
+              <div class="lb-score">85</div>
+            </div>
+            <div class="lb-item">
+              <div class="lb-rank">5</div>
+              <div class="lb-avatar">E</div>
+              <div class="lb-info">
+                <div class="lb-name">候選人 A-0838</div>
+                <div class="lb-pos">數位金融企劃</div>
+              </div>
+              <div class="lb-score">84</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RECRUITMENT FUNNEL -->
+      <div class="card" style="margin-top:16px">
+        <div class="card-header">
+          <div class="card-title">🎯 招募漏斗 · 本月轉換率</div>
+          <div style="font-size:12px;color:var(--muted)">自動串接稽核軌跡</div>
+        </div>
+        <div class="funnel">
+          <div class="funnel-step">
+            <div class="funnel-bar" style="--w:100%;background:linear-gradient(135deg,#0a4d8c,#1e6fb8)">
+              <span class="funnel-label">履歷上傳</span>
+              <span class="funnel-value">1,284</span>
+            </div>
+            <div class="funnel-conv">100%</div>
+          </div>
+          <div class="funnel-step">
+            <div class="funnel-bar" style="--w:93%;background:linear-gradient(135deg,#1e6fb8,#3b82f6)">
+              <span class="funnel-label">AI 分析完成</span>
+              <span class="funnel-value">1,196</span>
+            </div>
+            <div class="funnel-conv">93.1%</div>
+          </div>
+          <div class="funnel-step">
+            <div class="funnel-bar" style="--w:55%;background:linear-gradient(135deg,#eab308,#f59e0b)">
+              <span class="funnel-label">Tier 1 + Tier 2</span>
+              <span class="funnel-value">710</span>
+            </div>
+            <div class="funnel-conv">55.3%</div>
+          </div>
+          <div class="funnel-step">
+            <div class="funnel-bar" style="--w:28%;background:linear-gradient(135deg,#16a34a,#22c55e)">
+              <span class="funnel-label">已邀約面試</span>
+              <span class="funnel-value">362</span>
+            </div>
+            <div class="funnel-conv">28.2%</div>
+          </div>
+          <div class="funnel-step">
+            <div class="funnel-bar" style="--w:9%;background:linear-gradient(135deg,#c8102e,#dc2626)">
+              <span class="funnel-label">錄用</span>
+              <span class="funnel-value">118</span>
+            </div>
+            <div class="funnel-conv">9.2%</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHARTS ROW -->
+      <div class="dashboard-row" style="margin-top:16px">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📈 近 30 日履歷處理趨勢</div>
+            <select style="padding:6px 12px;border:1px solid var(--border);border-radius:6px;font-size:12px">
+              <option>近 30 日</option><option>近 7 日</option><option>近 90 日</option>
+            </select>
+          </div>
+          <div class="chart-box"><canvas id="chartTrend"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-title" style="margin-bottom:16px">🎯 Tier 分佈</div>
+          <div class="chart-box"><canvas id="chartTier"></canvas></div>
+          <div style="display:flex;justify-content:space-around;margin-top:8px;font-size:12px">
+            <div style="text-align:center"><div style="color:var(--tier1);font-weight:700;font-size:18px">186</div><div style="color:var(--muted)">Tier 1</div></div>
+            <div style="text-align:center"><div style="color:var(--tier2);font-weight:700;font-size:18px">524</div><div style="color:var(--muted)">Tier 2</div></div>
+            <div style="text-align:center"><div style="color:var(--tier3);font-weight:700;font-size:18px">574</div><div style="color:var(--muted)">Tier 3</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dashboard-row-3" style="margin-top:16px">
+        <div class="card">
+          <div class="card-title" style="margin-bottom:16px">🏢 各職務履歷數量</div>
+          <div class="chart-box" style="height:240px"><canvas id="chartPosition"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-title" style="margin-bottom:16px">🔥 熱門技能標籤 Top 10</div>
+          <div class="chart-box" style="height:240px"><canvas id="chartSkill"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-title" style="margin-bottom:16px">📋 今日待辦 · 系統活動</div>
+          <div class="todo-list">
+            <div class="todo-item priority-high">
+              <input type="checkbox">
+              <div class="todo-text"><strong>審查 28 位 Tier 1 候選人</strong><div class="todo-meta">📅 今日 · 高優先</div></div>
+            </div>
+            <div class="todo-item priority-mid">
+              <input type="checkbox">
+              <div class="todo-text">發送 MA 批次面試邀請<div class="todo-meta">📅 04/20 前</div></div>
+            </div>
+            <div class="todo-item priority-low">
+              <input type="checkbox" checked>
+              <div class="todo-text" style="text-decoration:line-through;color:var(--muted)">匯出月報至 Power BI<div class="todo-meta">✓ 09:00 完成</div></div>
+            </div>
+          </div>
+          <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border)">
+            <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:8px">最新活動</div>
+            <div class="activity-item" style="padding:6px 0">
+              <div class="activity-icon" style="width:24px;height:24px;font-size:11px">📤</div>
+              <div class="activity-text"><strong>測試使用者 B</strong> 上傳 58 份履歷<div class="activity-time">2 分鐘前</div></div>
+            </div>
+            <div class="activity-item" style="padding:6px 0">
+              <div class="activity-icon" style="width:24px;height:24px;font-size:11px">✅</div>
+              <div class="activity-text">A-0842 分析完成 · <span style="color:var(--tier1);font-weight:600">T1</span><div class="activity-time">8 分鐘前</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ UPLOAD ============ -->
+    <div class="page" id="page-upload">
+      <div class="page-header">
+        <div>
+          <div class="page-title">履歷上傳 Resume Upload</div>
+          <div class="page-sub">支援單筆/批次上傳 · 上傳後自動觸發 AI 分析流程 (Power Automate)</div>
+        </div>
+      </div>
+
+      <div class="upload-zone" id="uploadZone" onclick="simulateUpload()">
+        <div class="upload-icon">📤</div>
+        <div class="upload-title">點擊或拖曳履歷至此處</div>
+        <div class="upload-sub">支援 PDF / Word 格式 · 系統自動執行去識別化處理</div>
+        <button class="btn btn-primary">選擇檔案</button>
+      </div>
+
+      <div style="margin-top:20px;padding:16px;background:#f0f7ff;border-radius:10px;border:1px solid #bfdbfe;display:flex;gap:14px;align-items:center">
+        <div style="font-size:24px">🔒</div>
+        <div style="font-size:13px;color:var(--primary-dark)">
+          <strong>隱私保護提醒：</strong>系統將自動對履歷執行去識別化處理 (姓名、生日、聯絡方式脫敏)，僅保留職能相關欄位供 AI 分析，符合金融業個資法遵與內控要求。
+        </div>
+      </div>
+
+      <div class="queue-header">
+        <div style="font-weight:700;color:var(--primary-dark)">處理佇列 (8 份)</div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-outline">全部暫停</button>
+          <button class="btn btn-primary">開始全部分析</button>
+        </div>
+      </div>
+
+      <div class="queue-list">
+        <div class="queue-item header">
+          <div></div><div>檔案名稱</div><div>進度</div><div>應徵職務</div><div>狀態</div><div>動作</div>
+        </div>
+        <div class="queue-item">
+          <div class="file-icon">PDF</div>
+          <div>
+            <div style="font-weight:600">resume_MA_batch_001.pdf</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:2px">2.4 MB · 12 頁</div>
+          </div>
+          <div><div class="progress"><div class="progress-bar" style="width:100%"></div></div></div>
+          <div>MA 儲備幹部</div>
+          <div><span class="status-chip status-done">✓ 已完成</span></div>
+          <div><button class="btn-ghost" style="padding:4px 8px;font-size:12px">檢視</button></div>
+        </div>
+        <div class="queue-item">
+          <div class="file-icon">DOC</div>
+          <div>
+            <div style="font-weight:600">履歷_法遵專員_0412.docx</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:2px">380 KB · 5 頁</div>
+          </div>
+          <div><div class="progress"><div class="progress-bar" style="width:100%"></div></div></div>
+          <div>法遵專員</div>
+          <div><span class="status-chip status-done">✓ 已完成</span></div>
+          <div><button class="btn-ghost" style="padding:4px 8px;font-size:12px">檢視</button></div>
+        </div>
+        <div class="queue-item">
+          <div class="file-icon">PDF</div>
+          <div>
+            <div style="font-weight:600">資訊安全工程師_01.pdf</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:2px">1.8 MB · 8 頁</div>
+          </div>
+          <div><div class="progress"><div class="progress-bar" style="width:72%"></div></div></div>
+          <div>資訊安全工程師</div>
+          <div><span class="status-chip status-processing">⚡ 分析中 72%</span></div>
+          <div><button class="btn-ghost" style="padding:4px 8px;font-size:12px">取消</button></div>
+        </div>
+        <div class="queue-item">
+          <div class="file-icon">PDF</div>
+          <div>
+            <div style="font-weight:600">數位金融企劃_Anna.pdf</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:2px">3.1 MB · 15 頁</div>
+          </div>
+          <div><div class="progress"><div class="progress-bar" style="width:45%"></div></div></div>
+          <div>數位金融企劃</div>
+          <div><span class="status-chip status-processing">⚡ 分析中 45%</span></div>
+          <div><button class="btn-ghost" style="padding:4px 8px;font-size:12px">取消</button></div>
+        </div>
+        <div class="queue-item">
+          <div class="file-icon">DOC</div>
+          <div>
+            <div style="font-weight:600">CV_Banking_Ops_03.docx</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:2px">520 KB · 6 頁</div>
+          </div>
+          <div><div class="progress"><div class="progress-bar" style="width:0"></div></div></div>
+          <div>待分類</div>
+          <div><span class="status-chip status-queue">⏳ 等待中</span></div>
+          <div><button class="btn-ghost" style="padding:4px 8px;font-size:12px">取消</button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ REVIEW ============ -->
+    <div class="page" id="page-review">
+      <div class="page-header">
+        <div>
+          <div class="page-title">履歷審核 Resume Review</div>
+          <div class="page-sub">AI 已完成分析，請 HR 進行最終審查與面試決策</div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-outline">📊 批次比較</button>
+          <button class="btn btn-primary">✉️ 發送面試邀請</button>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <span style="padding:6px 4px;color:var(--muted);font-size:12px;font-weight:600">篩選：</span>
+        <div class="filter-chip active" data-filter="all">全部 (12)</div>
+        <div class="filter-chip t1" data-filter="1">Tier 1 (4)</div>
+        <div class="filter-chip t2" data-filter="2">Tier 2 (5)</div>
+        <div class="filter-chip t3" data-filter="3">Tier 3 (3)</div>
+        <span style="margin-left:auto;padding:6px 4px;color:var(--muted);font-size:12px">排序：</span>
+        <select style="padding:6px 12px;border:1px solid var(--border);border-radius:16px;font-size:12px;background:#fff">
+          <option>總分 (高→低)</option><option>上傳時間</option><option>職務</option>
+        </select>
+      </div>
+
+      <div class="review-layout">
+        <div class="candidate-list" id="candList"></div>
+        <div class="detail-panel" id="detailPanel">
+          <div class="detail-empty">
+            <div>👈</div>
+            <h3 style="color:var(--primary-dark);margin-bottom:6px">請從左側選擇一份履歷</h3>
+            <p style="font-size:13px">系統將顯示完整的 AI 分析結果與 Tier 分級理由</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ DICTIONARY ============ -->
+    <div class="page" id="page-dictionary">
+      <div class="page-header">
+        <div>
+          <div class="page-title">職能標籤字典 Tag Dictionary</div>
+          <div class="page-sub">各職務獨立維護標籤組合，支援語意擴充比對 (同義詞自動關聯)</div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-outline">📋 複製自其他職務</button>
+          <button class="btn btn-primary">+ 新增職務</button>
+        </div>
+      </div>
+
+      <div class="pos-tabs" id="posTabs"></div>
+
+      <div class="dict-grid">
+        <div class="dict-cat">
+          <div style="font-size:13px;font-weight:700;color:var(--muted);padding:0 12px 10px;letter-spacing:1px">標籤分類</div>
+          <div class="cat-item active" data-cat="skill"><span>🎯 專業技能</span><span class="cat-count" id="cnt-skill">0</span></div>
+          <div class="cat-item" data-cat="cert"><span>📜 專業證照</span><span class="cat-count" id="cnt-cert">0</span></div>
+          <div class="cat-item" data-cat="edu"><span>🎓 學歷背景</span><span class="cat-count" id="cnt-edu">0</span></div>
+          <div class="cat-item" data-cat="trait"><span>💡 人格特質</span><span class="cat-count" id="cnt-trait">0</span></div>
+          <div class="cat-item" data-cat="lang"><span>🌐 語言能力</span><span class="cat-count" id="cnt-lang">0</span></div>
+          <div class="cat-item" data-cat="exp"><span>💼 經驗類型</span><span class="cat-count" id="cnt-exp">0</span></div>
+
+          <div style="margin-top:16px;padding:12px;background:var(--bg);border-radius:8px;font-size:11px;color:var(--muted);line-height:1.7">
+            <strong style="color:var(--primary-dark);font-size:12px">💡 提示</strong><br>
+            「<span style="color:var(--accent);font-weight:600">★</span>」為必要標籤，缺乏將直接降級<br>
+            其他為加分標籤，影響分數權重
+          </div>
+        </div>
+        <div class="dict-content">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px">
+            <div style="font-size:15px;font-weight:700;color:var(--primary-dark)" id="dictTitle">🎯 專業技能</div>
+            <div style="font-size:12px;color:var(--muted)">職務：<strong id="currPosName" style="color:var(--primary)">MA 儲備幹部</strong></div>
+          </div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:16px" id="dictDesc">將應徵者履歷中出現的專業技能關鍵字，自動對應至標準化標籤</div>
+
+          <div class="dict-add">
+            <input class="dict-input" id="dictAdd" placeholder="新增標籤 (例：金融科技)">
+            <label style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);padding:0 6px">
+              <input type="checkbox" id="dictReq"> 標記為必要
+            </label>
+            <button class="btn btn-primary" onclick="addTag()">+ 新增</button>
+          </div>
+
+          <div class="dict-tags" id="dictTags"></div>
+
+          <div class="syn-list">
+            <strong style="color:var(--primary-dark)">🔗 語意擴充範例 (跨職務通用)：</strong><br>
+            「金融法令」 ↔ 法令遵循 · 金融法規 · Compliance · 法規遵守<br>
+            「Python」 ↔ Python 程式設計 · pandas · numpy · 資料科學 Python<br>
+            「團隊合作」 ↔ 協作 · 跨部門合作 · teamwork · 溝通協調<br>
+            <span style="color:var(--accent);font-weight:600">系統自動關聯同義詞，避免用詞差異導致人才遺漏</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ TIER CONFIG ============ -->
+    <div class="page" id="page-tier-config">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Tier 評分設定 Tier Configuration</div>
+          <div class="page-sub">各職務獨立設定評分權重與分級門檻，修改後套用於下一批新案</div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-outline" onclick="resetTier()">↺ 重設預設值</button>
+          <button class="btn btn-primary" onclick="saveTier()">💾 儲存設定</button>
+        </div>
+      </div>
+
+      <div class="pos-tabs" id="tierPosTabs"></div>
+
+      <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:16px">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px">
+            <div class="card-title">📐 評分項目權重</div>
+            <div style="font-size:12px;color:var(--muted)">職務：<strong id="tierPosName" style="color:var(--primary)">MA 儲備幹部</strong></div>
+          </div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:16px">
+            調整此職務的各項職能權重，四項合計 100%
+            <span style="margin-left:8px">目前合計：<strong id="weightSum" style="color:var(--primary)">100</strong>%</span>
+          </div>
+
+          <div class="weight-row">
+            <div class="weight-label">🎯 技能符合度</div>
+            <input type="range" class="weight-slider" id="sl-skill" min="0" max="70" oninput="updateTierWeight('skill',this.value)">
+            <div class="weight-value" id="val-skill">40%</div>
+          </div>
+          <div class="weight-row">
+            <div class="weight-label">💼 年資與經驗</div>
+            <input type="range" class="weight-slider" id="sl-exp" min="0" max="70" oninput="updateTierWeight('exp',this.value)">
+            <div class="weight-value" id="val-exp">25%</div>
+          </div>
+          <div class="weight-row">
+            <div class="weight-label">💡 人格特質匹配</div>
+            <input type="range" class="weight-slider" id="sl-trait" min="0" max="70" oninput="updateTierWeight('trait',this.value)">
+            <div class="weight-value" id="val-trait">20%</div>
+          </div>
+          <div class="weight-row">
+            <div class="weight-label">🎓 學歷與背景</div>
+            <input type="range" class="weight-slider" id="sl-edu" min="0" max="70" oninput="updateTierWeight('edu',this.value)">
+            <div class="weight-value" id="val-edu">15%</div>
+          </div>
+
+          <div class="weight-visual" id="weightVisual"></div>
+
+          <div style="margin-top:24px" class="config-section">
+            <div class="config-section-title">📊 Tier 分級門檻</div>
+
+            <div class="tier-threshold">
+              <div class="threshold-label"><span class="tier-pill tier-1">Tier 1</span></div>
+              <div class="threshold-range">
+                總分 ≥
+                <input type="number" class="th-input" id="th-t1" min="70" max="100">
+                分
+                &nbsp;+&nbsp; 關鍵人格特質匹配 ≥
+                <input type="number" class="th-input" id="th-t1trait" min="50" max="100">
+                分
+              </div>
+            </div>
+            <div class="tier-threshold">
+              <div class="threshold-label"><span class="tier-pill tier-2">Tier 2</span></div>
+              <div class="threshold-range">
+                總分
+                <input type="number" class="th-input" id="th-t2" min="50" max="90">
+                ~ <span id="th-t2-max">84</span> 分
+                &nbsp;或&nbsp; 技能符合但特質匹配不足
+              </div>
+            </div>
+            <div class="tier-threshold">
+              <div class="threshold-label"><span class="tier-pill tier-3">Tier 3</span></div>
+              <div class="threshold-range">總分 &lt; <span id="th-t3-max">70</span> 分 (低於 Tier 2 下限)</div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card" style="margin-bottom:16px">
+            <div class="card-title" style="margin-bottom:12px">🎯 各職務權重 Preset 一覽</div>
+            <div style="font-size:12px;color:var(--muted);margin-bottom:12px">點擊可快速切換職務設定</div>
+            <div id="tierPresetList" style="display:grid;gap:8px"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title" style="margin-bottom:12px">🔒 治理提醒</div>
+            <div style="font-size:12.5px;line-height:1.7;color:var(--text)">
+              · 所有權重調整將<strong>自動寫入稽核軌跡</strong><br>
+              · 修改後套用於<strong>下一批新案</strong>，既有分級不回溯<br>
+              · Tier 分級僅供參考，<strong>最終錄用決策仍由 HR 人員判定</strong><br>
+              · 符合金融業內控與法遵要求
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ TALENT POOL ============ -->
+    <div class="page" id="page-pool">
+      <div class="page-header">
+        <div>
+          <div class="page-title">人才資料庫 Talent Pool</div>
+          <div class="page-sub">Dataverse · 結構化人才資產 · 跨職務媒合與長期追蹤</div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-outline">🔍 進階搜尋</button>
+          <button class="btn btn-primary">📥 匯出 CSV</button>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <input type="text" placeholder="輸入技能、證照或姓名代號..." style="flex:1;padding:8px 14px;border:none;outline:none;background:var(--bg);border-radius:6px">
+        <select style="padding:8px 14px;border:1px solid var(--border);border-radius:16px;font-size:12px;background:#fff">
+          <option>所有職務</option><option>MA 儲備幹部</option><option>法遵專員</option><option>資訊安全</option>
+        </select>
+        <select style="padding:8px 14px;border:1px solid var(--border);border-radius:16px;font-size:12px;background:#fff">
+          <option>所有 Tier</option><option>Tier 1</option><option>Tier 2</option>
+        </select>
+      </div>
+
+      <div style="margin-bottom:14px;color:var(--muted);font-size:13px">共 <strong style="color:var(--primary-dark)">2,847</strong> 位人才在資料庫中 · 顯示前 12 位高匹配</div>
+
+      <div class="pool-grid" id="poolGrid"></div>
+    </div>
+
+    <!-- ============ ANALYTICS ============ -->
+    <div class="page" id="page-analytics">
+      <div class="page-header">
+        <div>
+          <div class="page-title">分析報表 Analytics</div>
+          <div class="page-sub">Power BI 整合 · 即時招募洞察與決策支援</div>
+        </div>
+      </div>
+
+      <div class="dashboard-row">
+        <div class="card">
+          <div class="card-title" style="margin-bottom:16px">各職務平均適配分數</div>
+          <div class="chart-box"><canvas id="chartAvgScore"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-title" style="margin-bottom:16px">關鍵技能缺口分析</div>
+          <div class="chart-box"><canvas id="chartGap"></canvas></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <div class="card-title" style="margin-bottom:16px">📈 招募漏斗分析 (近 90 日)</div>
+        <table>
+          <thead><tr>
+            <th>職務</th><th>履歷總數</th><th>Tier 1</th><th>Tier 2</th><th>Tier 3</th><th>已邀約面試</th><th>實際錄用</th><th>平均週期</th>
+          </tr></thead>
+          <tbody>
+            <tr><td><strong>MA 儲備幹部</strong></td><td>842</td><td style="color:var(--tier1);font-weight:600">124</td><td>356</td><td>362</td><td>96</td><td>32</td><td>18 天</td></tr>
+            <tr><td><strong>法遵專員</strong></td><td>156</td><td style="color:var(--tier1);font-weight:600">28</td><td>62</td><td>66</td><td>22</td><td>8</td><td>22 天</td></tr>
+            <tr><td><strong>資訊安全工程師</strong></td><td>98</td><td style="color:var(--tier1);font-weight:600">14</td><td>38</td><td>46</td><td>12</td><td>4</td><td>28 天</td></tr>
+            <tr><td><strong>數位金融企劃</strong></td><td>124</td><td style="color:var(--tier1);font-weight:600">18</td><td>52</td><td>54</td><td>16</td><td>5</td><td>20 天</td></tr>
+            <tr><td><strong>分行理專</strong></td><td>218</td><td style="color:var(--tier1);font-weight:600">32</td><td>86</td><td>100</td><td>28</td><td>12</td><td>15 天</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div style="margin-top:16px;background:linear-gradient(135deg,var(--primary-dark),var(--primary));border-radius:12px;padding:24px;color:#fff">
+        <div style="color:var(--gold);font-size:13px;letter-spacing:2px;font-weight:600;margin-bottom:8px">🤖 AI 決策洞察</div>
+        <div style="font-size:15px;line-height:1.8">
+          本月 MA 職缺 Tier 1 比例達 <strong style="color:var(--gold)">14.7%</strong>，較上月上升 2.3pp。建議：<br>
+          · 可優先安排 <strong>28 位 Tier 1 候選人</strong>進入 Assessment Center<br>
+          · 「金融法令」標籤在 Tier 1 中出現率 82%，建議納入 JD 必要條件<br>
+          · 資訊安全職缺 Tier 1 比例偏低 (14.3%)，建議擴大外部招募管道
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ AUDIT ============ -->
+    <div class="page" id="page-audit">
+      <div class="page-header">
+        <div>
+          <div class="page-title">稽核軌跡 Audit Trail</div>
+          <div class="page-sub">所有系統操作均有完整紀錄 · 符合金融業內控要求</div>
+        </div>
+        <button class="btn btn-outline">📥 匯出稽核報表</button>
+      </div>
+
+      <div class="card">
+        <table>
+          <thead><tr>
+            <th>時間</th><th>使用者</th><th>操作類型</th><th>目標</th><th>變更內容</th><th>IP</th>
+          </tr></thead>
+          <tbody>
+            <tr><td>2026-04-18 14:23</td><td>測試使用者 A</td><td><span class="tag">WEIGHT_UPDATE</span></td><td>Tier 評分權重</td><td>技能符合度 35% → 40%</td><td>10.23.1.45</td></tr>
+            <tr><td>2026-04-18 13:58</td><td>測試使用者 B</td><td><span class="tag skill">UPLOAD</span></td><td>MA 批次履歷</td><td>上傳 58 份履歷</td><td>10.23.1.67</td></tr>
+            <tr><td>2026-04-18 11:42</td><td>測試使用者 C</td><td><span class="tag trait">TAG_ADD</span></td><td>職能標籤字典</td><td>新增「ESG 永續金融」</td><td>10.23.1.82</td></tr>
+            <tr><td>2026-04-18 10:15</td><td>System</td><td><span class="tag cert">AI_ANALYSIS</span></td><td>候選人 A-0842</td><td>Tier 1 分級完成</td><td>-</td></tr>
+            <tr><td>2026-04-18 09:30</td><td>測試使用者 A</td><td><span class="tag">EXPORT</span></td><td>月度報表</td><td>匯出至 Power BI</td><td>10.23.1.45</td></tr>
+            <tr><td>2026-04-18 09:02</td><td>測試使用者 D</td><td><span class="tag edu">REVIEW</span></td><td>候選人 A-0836</td><td>面試邀請已發送</td><td>10.23.1.91</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+</div>
+
+<!-- MODAL -->
+<div class="modal-bg" id="modal">
+  <div class="modal">
+    <div class="modal-title" id="modalTitle">批次上傳履歷</div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal()">取消</button>
+      <button class="btn btn-primary" onclick="confirmUpload()">確認並啟動 AI 分析</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><span id="toastText"></span></div>
+
+<script>
+/* ============ DATA ============ */
+const candidates = [
+  {id:'A-0842',name:'候選人 A-0842',pos:'MA 儲備幹部',tier:1,score:92,
+   scores:{skill:92,exp:85,trait:94,edu:90},
+   tags:{
+     skill:['財務分析','Python','Power BI','法令遵循','風險管理','SQL'],
+     cert:['CFA Level 2','證券商業務員','TOEIC 895','內控人員'],
+     trait:['邏輯思維強','抗壓性佳','團隊合作','主動積極','細心'],
+     edu:['國立大學商學院','財務金融系','GPA 3.8/4.0']
+   },
+   reason:'候選人具備頂尖財經背景與 CFA Level 2 證照，兩段金融實習 (富邦證券、中信銀) 顯示深厚專業涵養。自傳中多次展現跨部門協作與高抗壓性描述，語意分析顯示與「關鍵人格特質」字典匹配度 94%，建議納入 Tier 1 優先面試名單。',
+   uploaded:'2026-04-18 10:15'},
+  {id:'A-0841',name:'候選人 A-0841',pos:'法遵專員',tier:1,score:88,
+   scores:{skill:88,exp:90,trait:86,edu:85},
+   tags:{
+     skill:['法令遵循','AML/KYC','稽核實務','內控制度','風險評估'],
+     cert:['法遵人員專業能力','AML 防制洗錢','信託業業務員'],
+     trait:['細心謹慎','邏輯分析佳','責任感強','抗壓性佳'],
+     edu:['法律系','金融法研究所']
+   },
+   reason:'候選人具備 3 年法遵實務經驗 (前東家：國泰世華)，持有 AML 及法遵專業證照，完全符合「金融法令」標籤要求。語意分析顯示其「細心謹慎」特質與職務需求高度契合，建議列為 Tier 1。',
+   uploaded:'2026-04-18 09:42'},
+  {id:'A-0840',name:'候選人 A-0840',pos:'資訊安全工程師',tier:1,score:86,
+   scores:{skill:90,exp:80,trait:85,edu:88},
+   tags:{
+     skill:['滲透測試','SIEM','Linux','網路架構','Python','資安稽核'],
+     cert:['CEH','ISO 27001 LA','CISSP (準)'],
+     trait:['技術鑽研','問題解決','邏輯分析'],
+     edu:['資訊工程學系','資安研究所']
+   },
+   reason:'候選人具備完整資安技能組合與國際證照 (CEH, ISO 27001 LA)，實務經驗 2 年 (前職：趨勢科技)。技能符合度 90%，超越職務基準。建議列為 Tier 1。',
+   uploaded:'2026-04-18 08:55'},
+  {id:'A-0839',name:'候選人 A-0839',pos:'MA 儲備幹部',tier:1,score:85,
+   scores:{skill:82,exp:78,trait:92,edu:88},
+   tags:{
+     skill:['投資分析','Excel VBA','Bloomberg','基本面分析'],
+     cert:['證券商業務員','投信投顧業務員','TOEIC 870'],
+     trait:['抗壓性佳','主動積極','團隊領導','溝通能力強'],
+     edu:['MBA 研究所','國際企業學系']
+   },
+   reason:'MBA 背景 + 雙證照，自傳展現優秀領導特質與抗壓性 (社團會長經驗)。人格特質分 92 為本批最高，適合 MA 跨部門輪調培育需求。',
+   uploaded:'2026-04-17 16:22'},
+  {id:'A-0838',name:'候選人 A-0838',pos:'數位金融企劃',tier:2,score:76,
+   scores:{skill:72,exp:68,trait:82,edu:82},
+   tags:{
+     skill:['行銷企劃','SQL 基礎','使用者研究','Figma','A/B Testing'],
+     cert:['Google Analytics','TOEIC 780','PMP'],
+     trait:['創意思考','溝通能力佳','學習意願高'],
+     edu:['資訊管理學系']
+   },
+   reason:'候選人具備數位行銷專長與使用者研究經驗，但金融領域實務經驗較少 (僅 1 年相關)。人格特質面表現良好。建議列入 Tier 2，於面試階段進一步評估金融產品理解。',
+   uploaded:'2026-04-17 14:30'},
+  {id:'A-0837',name:'候選人 A-0837',pos:'法遵專員',tier:2,score:74,
+   scores:{skill:78,exp:65,trait:76,edu:78},
+   tags:{
+     skill:['法律實務','合約審查','法規研究'],
+     cert:['律師 (候用)','TOEIC 820'],
+     trait:['細心','邏輯分析','獨立作業'],
+     edu:['法律系']
+   },
+   reason:'候選人具備律師候用資格與法律專業背景，但缺乏金融業實務經驗。年資面偏低 (1 年事務所經驗)。建議列入 Tier 2。',
+   uploaded:'2026-04-17 11:15'},
+  {id:'A-0836',name:'候選人 A-0836',pos:'資訊安全工程師',tier:2,score:72,
+   scores:{skill:75,exp:62,trait:78,edu:72},
+   tags:{
+     skill:['網路管理','Windows Server','資安基礎','弱點掃描'],
+     cert:['CCNA','LPIC-1'],
+     trait:['技術學習','團隊合作'],
+     edu:['資訊工程學系']
+   },
+   reason:'候選人具備基礎資安技能與網管經驗，但缺乏金融業資安深度。建議列入 Tier 2，可評估其轉型潛力。',
+   uploaded:'2026-04-17 10:02'},
+  {id:'A-0835',name:'候選人 A-0835',pos:'分行理專',tier:2,score:71,
+   scores:{skill:70,exp:72,trait:74,edu:68},
+   tags:{
+     skill:['客戶服務','財富管理基礎','理財商品'],
+     cert:['證券商業務員','人身保險','信託業務員'],
+     trait:['親和力佳','溝通能力'],
+     edu:['商學系']
+   },
+   reason:'候選人具備完整金融證照與 2 年客戶服務經驗，但高資產客戶經驗較少。建議列入 Tier 2。',
+   uploaded:'2026-04-17 09:20'},
+  {id:'A-0834',name:'候選人 A-0834',pos:'MA 儲備幹部',tier:2,score:70,
+   scores:{skill:68,exp:60,trait:80,edu:72},
+   tags:{
+     skill:['專案管理','資料分析','簡報表達'],
+     cert:['TOEIC 750','PMP (準)'],
+     trait:['學習能力強','團隊合作','創意'],
+     edu:['企管系']
+   },
+   reason:'應屆畢業，學經歷完整但缺乏金融實習。自傳顯示學習意願高、社團活躍，適合 MA 培訓。建議列入 Tier 2。',
+   uploaded:'2026-04-16 17:45'},
+  {id:'A-0833',name:'候選人 A-0833',pos:'數位金融企劃',tier:3,score:58,
+   scores:{skill:55,exp:48,trait:68,edu:62},
+   tags:{
+     skill:['行政文書','客服'],
+     cert:['TOEIC 680'],
+     trait:['溝通能力'],
+     edu:['文學院']
+   },
+   reason:'候選人學經歷與數位金融領域落差較大，技能符合度 55%，缺乏數據分析與金融基礎。建議不優先。',
+   uploaded:'2026-04-16 14:22'},
+  {id:'A-0832',name:'候選人 A-0832',pos:'MA 儲備幹部',tier:3,score:52,
+   scores:{skill:48,exp:40,trait:60,edu:65},
+   tags:{
+     skill:['基礎辦公軟體','客服經驗'],
+     cert:['TOEIC 620'],
+     trait:['親和力'],
+     edu:['一般大學']
+   },
+   reason:'候選人學經歷與 MA 職能標籤匹配度不足，缺乏相關專業證照與金融領域實習。建議列入 Tier 3，不優先排入面試。',
+   uploaded:'2026-04-16 11:10'},
+  {id:'A-0831',name:'候選人 A-0831',pos:'法遵專員',tier:3,score:48,
+   scores:{skill:42,exp:38,trait:55,edu:60},
+   tags:{
+     skill:['一般行政','文書處理'],
+     cert:['TOEIC 600'],
+     trait:['負責'],
+     edu:['非相關科系']
+   },
+   reason:'候選人不具備法律或金融相關背景，技能符合度僅 42%。建議列入 Tier 3。',
+   uploaded:'2026-04-16 09:30'}
+];
+
+/* 各職務有各自的職能標籤字典，★ 表示必要標籤 */
+const positions = [
+  {id:'ma',name:'MA 儲備幹部',icon:'🎓'},
+  {id:'compliance',name:'法遵專員',icon:'⚖️'},
+  {id:'secops',name:'資訊安全工程師',icon:'🔐'},
+  {id:'digital',name:'數位金融企劃',icon:'💡'},
+  {id:'banker',name:'分行理專',icon:'🏦'}
+];
+
+const dictData = {
+  ma:{
+    skill:[{t:'財務分析',r:true},{t:'投資分析',r:true},{t:'簡報表達',r:true},{t:'Excel VBA',r:false},{t:'Bloomberg',r:false},{t:'基本面分析',r:false},{t:'專案管理',r:false},{t:'資料分析',r:false},{t:'策略思考',r:false}],
+    cert:[{t:'證券商業務員',r:true},{t:'投信投顧業務員',r:true},{t:'CFA',r:false},{t:'TOEIC 800+',r:false},{t:'FRM',r:false}],
+    edu:[{t:'國立大學',r:false},{t:'MBA',r:false},{t:'財務金融系',r:true},{t:'商學相關科系',r:true},{t:'國際企業學系',r:false},{t:'GPA 3.5 以上',r:false}],
+    trait:[{t:'邏輯思維',r:true},{t:'抗壓性',r:true},{t:'主動積極',r:true},{t:'領導潛質',r:false},{t:'學習意願高',r:false},{t:'跨文化溝通',r:false},{t:'團隊合作',r:false}],
+    lang:[{t:'TOEIC',r:true},{t:'英語流利',r:true},{t:'日語商務',r:false},{t:'TOEFL',r:false}],
+    exp:[{t:'金融業實習',r:true},{t:'銀行業',r:false},{t:'證券業',r:false},{t:'顧問業',r:false},{t:'海外交換',r:false}]
+  },
+  compliance:{
+    skill:[{t:'法令遵循',r:true},{t:'AML/KYC',r:true},{t:'內控制度',r:true},{t:'稽核實務',r:false},{t:'風險評估',r:false},{t:'合約審查',r:false},{t:'法規研究',r:false}],
+    cert:[{t:'法遵人員專業能力',r:true},{t:'AML 防制洗錢',r:true},{t:'內部控制基本測驗',r:false},{t:'律師證書',r:false},{t:'信託業業務員',r:false}],
+    edu:[{t:'法律系',r:true},{t:'金融法研究所',r:false},{t:'財經法律',r:false},{t:'商學系',r:false}],
+    trait:[{t:'細心謹慎',r:true},{t:'邏輯分析佳',r:true},{t:'責任感強',r:true},{t:'原則性',r:false},{t:'獨立作業',r:false},{t:'壓力下決策',r:false}],
+    lang:[{t:'TOEIC 700+',r:false},{t:'法律英文',r:false}],
+    exp:[{t:'法遵實務',r:true},{t:'金融業',r:false},{t:'律師事務所',r:false},{t:'會計師事務所',r:false},{t:'主管機關',r:false}]
+  },
+  secops:{
+    skill:[{t:'資訊安全',r:true},{t:'滲透測試',r:true},{t:'SIEM',r:false},{t:'Linux',r:true},{t:'網路架構',r:true},{t:'Python',r:false},{t:'事件回應',r:false},{t:'弱點掃描',r:false},{t:'資安稽核',r:false},{t:'雲端安全',r:false}],
+    cert:[{t:'CEH',r:true},{t:'CISSP',r:false},{t:'ISO 27001 LA',r:false},{t:'CCNA',r:false},{t:'Security+',r:false},{t:'OSCP',r:false}],
+    edu:[{t:'資訊工程學系',r:true},{t:'資訊管理',r:false},{t:'資安研究所',r:false}],
+    trait:[{t:'技術鑽研',r:true},{t:'問題解決',r:true},{t:'邏輯分析',r:true},{t:'獨立作業',r:false},{t:'細節導向',r:false},{t:'持續學習',r:false}],
+    lang:[{t:'技術文件英文',r:true},{t:'TOEIC 650+',r:false}],
+    exp:[{t:'資安實務',r:true},{t:'金融業資安',r:false},{t:'科技業',r:false},{t:'紅藍隊經驗',r:false},{t:'SOC 運營',r:false}]
+  },
+  digital:{
+    skill:[{t:'產品企劃',r:true},{t:'使用者研究',r:true},{t:'A/B Testing',r:false},{t:'SQL',r:false},{t:'Figma',r:false},{t:'數據分析',r:true},{t:'敏捷開發',r:false},{t:'UX/UI 理解',r:false},{t:'行銷企劃',r:false}],
+    cert:[{t:'Google Analytics',r:false},{t:'PMP',r:false},{t:'Scrum Master',r:false},{t:'證券商業務員',r:false}],
+    edu:[{t:'資訊管理',r:false},{t:'商學系',r:false},{t:'行銷傳播',r:false},{t:'設計相關',r:false}],
+    trait:[{t:'創意思考',r:true},{t:'溝通能力佳',r:true},{t:'學習意願高',r:true},{t:'跨團隊協作',r:false},{t:'同理心',r:false},{t:'抗壓性',r:false}],
+    lang:[{t:'TOEIC 700+',r:false},{t:'英語閱讀',r:false}],
+    exp:[{t:'數位產品企劃',r:true},{t:'FinTech',r:false},{t:'網路/電商',r:false},{t:'新創公司',r:false},{t:'金融業',r:false}]
+  },
+  banker:{
+    skill:[{t:'財富管理',r:true},{t:'理財商品知識',r:true},{t:'客戶關係管理',r:true},{t:'資產配置',r:false},{t:'保險規劃',r:false},{t:'稅務規劃',r:false},{t:'業務開發',r:false}],
+    cert:[{t:'證券商業務員',r:true},{t:'信託業業務員',r:true},{t:'人身保險',r:true},{t:'財產保險',r:false},{t:'投信投顧業務員',r:false},{t:'CFP',r:false},{t:'AFP',r:false}],
+    edu:[{t:'商學系',r:false},{t:'財務金融系',r:false},{t:'保險系',r:false}],
+    trait:[{t:'親和力佳',r:true},{t:'溝通能力',r:true},{t:'業務導向',r:true},{t:'抗壓性',r:false},{t:'積極主動',r:false},{t:'同理心',r:false}],
+    lang:[{t:'國台語流利',r:true},{t:'英語溝通',r:false}],
+    exp:[{t:'金融業務',r:true},{t:'高資產客戶',r:false},{t:'分行實務',r:false},{t:'保險業',r:false}]
+  }
+};
+
+const dictLabels = {skill:'🎯 專業技能',cert:'📜 專業證照',edu:'🎓 學歷背景',trait:'💡 人格特質',lang:'🌐 語言能力',exp:'💼 經驗類型'};
+const dictDescs = {
+  skill:'將應徵者履歷中出現的專業技能關鍵字，自動對應至此職務的標準化標籤',
+  cert:'識別應徵者持有的專業證照，作為此職務的硬實力評估依據',
+  edu:'解析應徵者學歷背景，對應此職務學歷需求',
+  trait:'由自傳與經歷描述中，以 NLP 語意分析萃取符合此職務的人格特質',
+  lang:'識別語言檢定成績與多語能力，對應此職務語言需求',
+  exp:'分析過往工作經歷的產業類別與此職務相關度'
+};
+
+/* ============ NAVIGATION ============ */
+const crumbMap={dashboard:'儀表板',upload:'履歷上傳',review:'履歷審核',pool:'人才資料庫',analytics:'分析報表',dictionary:'職能標籤字典','tier-config':'Tier 評分設定',audit:'稽核軌跡'};
+
+function showPage(p){
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active',n.dataset.page===p));
+  document.querySelectorAll('.page').forEach(pg=>pg.classList.toggle('active',pg.id==='page-'+p));
+  document.getElementById('crumb').textContent=crumbMap[p]||p;
+  window.scrollTo(0,0);
+
+  if(p==='dashboard'){setTimeout(()=>{initDashCharts();animateCounters();startLiveFeed();},50);}
+  if(p==='analytics') setTimeout(initAnalyticsCharts,50);
+  if(p==='review') renderCandidates('all');
+  if(p==='pool') renderPool();
+  if(p==='dictionary'){renderPosTabs();renderDict('skill');}
+  if(p==='tier-config'){renderTierPosTabs();loadTierPos();}
+}
+document.querySelectorAll('.nav-item').forEach(n=>{
+  n.addEventListener('click',()=>showPage(n.dataset.page));
+});
+
+/* ============ CANDIDATES ============ */
+let currentFilter='all';
+function renderCandidates(f){
+  currentFilter=f;
+  const list=document.getElementById('candList');
+  const filtered=f==='all'?candidates:candidates.filter(c=>c.tier==parseInt(f));
+  list.innerHTML=filtered.map((c,i)=>`
+    <div class="cand-item" onclick="showCand('${c.id}')">
+      <div>
+        <div class="cand-name">${c.name}</div>
+        <div class="cand-pos">${c.pos}</div>
+        <div class="cand-meta">
+          <span>📅 ${c.uploaded.slice(5,10)}</span>
+          <span>🏷️ ${c.tags.skill.length + c.tags.cert.length} 標籤</span>
+        </div>
+      </div>
+      <div style="text-align:right">
+        <span class="tier-pill tier-${c.tier}">T${c.tier}</span>
+        <div class="score-num">${c.score}</div>
+      </div>
+    </div>
+  `).join('');
+}
+document.querySelectorAll('.filter-chip').forEach(chip=>{
+  chip.addEventListener('click',()=>{
+    document.querySelectorAll('.filter-chip').forEach(c=>c.classList.remove('active'));
+    chip.classList.add('active');
+    renderCandidates(chip.dataset.filter);
+  });
+});
+
+let radarChart=null;
+function showCand(id){
+  const c=candidates.find(x=>x.id===id);
+  if(!c) return;
+  document.querySelectorAll('.cand-item').forEach(el=>el.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  const p=document.getElementById('detailPanel');
+  p.innerHTML=`
+    <div class="detail-header">
+      <div>
+        <div class="detail-name">${c.name}</div>
+        <div class="detail-pos">應徵職務：${c.pos} · 上傳 ${c.uploaded}</div>
+      </div>
+      <div class="detail-actions">
+        <span class="tier-pill tier-${c.tier}" style="padding:8px 16px;font-size:13px">Tier ${c.tier}</span>
+        <button class="btn btn-outline" style="margin-left:8px">📄 原始履歷</button>
+        <button class="btn btn-accent">✉️ 邀請面試</button>
+      </div>
+    </div>
+
+    <div class="detail-grid">
+      <div class="score-card">
+        <div class="score-label">🎯 技能符合度</div>
+        <div class="score-row"><div class="score-value">${c.scores.skill}</div><div style="font-size:11px;color:var(--muted)">基準 75</div></div>
+        <div class="score-bar"><div class="score-fill" style="width:${c.scores.skill}%"></div></div>
+      </div>
+      <div class="score-card">
+        <div class="score-label">💼 年資與經驗</div>
+        <div class="score-row"><div class="score-value">${c.scores.exp}</div><div style="font-size:11px;color:var(--muted)">基準 70</div></div>
+        <div class="score-bar"><div class="score-fill" style="width:${c.scores.exp}%"></div></div>
+      </div>
+      <div class="score-card">
+        <div class="score-label">💡 人格特質匹配</div>
+        <div class="score-row"><div class="score-value">${c.scores.trait}</div><div style="font-size:11px;color:var(--muted)">基準 80</div></div>
+        <div class="score-bar"><div class="score-fill" style="width:${c.scores.trait}%"></div></div>
+      </div>
+      <div class="score-card">
+        <div class="score-label">🎓 學歷與背景</div>
+        <div class="score-row"><div class="score-value">${c.scores.edu}</div><div style="font-size:11px;color:var(--muted)">基準 75</div></div>
+        <div class="score-bar"><div class="score-fill" style="width:${c.scores.edu}%"></div></div>
+      </div>
+    </div>
+
+    <div class="tag-section">
+      <div class="tag-section-title">🎯 專業技能標籤 (${c.tags.skill.length})</div>
+      <div class="tags">${c.tags.skill.map(t=>`<span class="tag skill">#${t}</span>`).join('')}</div>
+    </div>
+    <div class="tag-section">
+      <div class="tag-section-title">📜 證照與檢定 (${c.tags.cert.length})</div>
+      <div class="tags">${c.tags.cert.map(t=>`<span class="tag cert">#${t}</span>`).join('')}</div>
+    </div>
+    <div class="tag-section">
+      <div class="tag-section-title">💡 人格特質標籤 (${c.tags.trait.length})</div>
+      <div class="tags">${c.tags.trait.map(t=>`<span class="tag trait">#${t}</span>`).join('')}</div>
+    </div>
+    <div class="tag-section">
+      <div class="tag-section-title">🎓 學歷背景</div>
+      <div class="tags">${c.tags.edu.map(t=>`<span class="tag edu">#${t}</span>`).join('')}</div>
+    </div>
+
+    <div style="margin-top:20px;height:260px"><canvas id="radarCand"></canvas></div>
+
+    <div class="reason-box">
+      <div class="reason-title">🤖 AI 推薦理由書 (Explainable Response)</div>
+      <div class="reason-text">${c.reason}</div>
+    </div>
+  `;
+
+  if(radarChart) radarChart.destroy();
+  const ctx=document.getElementById('radarCand').getContext('2d');
+  radarChart=new Chart(ctx,{
+    type:'radar',
+    data:{
+      labels:['技能符合度','年資與經驗','人格特質','學歷背景','學習能力','團隊協作'],
+      datasets:[{
+        label:'候選人職能輪廓',
+        data:[c.scores.skill,c.scores.exp,c.scores.trait,c.scores.edu,
+              Math.min(95,c.scores.trait+2),Math.min(95,(c.scores.trait+c.scores.exp)/2+3)],
+        backgroundColor:'rgba(10,77,140,0.2)',
+        borderColor:'#0a4d8c',borderWidth:2,
+        pointBackgroundColor:'#d4a017',pointRadius:4
+      },{
+        label:'職務需求基準',
+        data:[75,70,80,75,75,75],
+        backgroundColor:'rgba(200,16,46,0.08)',
+        borderColor:'#c8102e',borderWidth:2,borderDash:[5,5],
+        pointBackgroundColor:'#c8102e',pointRadius:3
+      }]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'bottom',labels:{font:{size:12}}}},
+      scales:{r:{beginAtZero:true,max:100,ticks:{stepSize:20,font:{size:10}}}}
+    }
+  });
+}
+
+/* ============ DICTIONARY ============ */
+let currentPos='ma';
+let currentCat='skill';
+
+function renderPosTabs(){
+  const el=document.getElementById('posTabs');
+  if(!el) return;
+  el.innerHTML=positions.map(p=>{
+    const total=Object.values(dictData[p.id]).reduce((a,b)=>a+b.length,0);
+    return `<div class="pos-tab ${p.id===currentPos?'active':''}" onclick="selectPos('${p.id}')">${p.icon} ${p.name}<span class="pos-tab-count">${total}</span></div>`;
+  }).join('');
+}
+
+function selectPos(p){
+  currentPos=p;
+  renderPosTabs();
+  renderDict(currentCat);
+  const posObj=positions.find(x=>x.id===p);
+  document.getElementById('currPosName').textContent=posObj.name;
+}
+
+function renderDict(cat){
+  currentCat=cat;
+  document.querySelectorAll('.cat-item').forEach(c=>c.classList.toggle('active',c.dataset.cat===cat));
+  document.getElementById('dictTitle').textContent=dictLabels[cat];
+  document.getElementById('dictDesc').textContent=dictDescs[cat];
+
+  /* 更新各分類計數 */
+  Object.keys(dictLabels).forEach(k=>{
+    const el=document.getElementById('cnt-'+k);
+    if(el) el.textContent=dictData[currentPos][k].length;
+  });
+
+  const tags=document.getElementById('dictTags');
+  const arr=dictData[currentPos][cat];
+  if(arr.length===0){
+    tags.innerHTML='<div style="color:var(--muted);font-size:13px;padding:20px 0">尚未設定此分類的標籤</div>';
+    return;
+  }
+  tags.innerHTML=arr.map((t,i)=>`
+    <span class="dict-tag ${t.r?'required':''}" title="${t.r?'必要標籤':'加分標籤'}">
+      ${t.r?'<span class="req-mark">★</span>':''}${t.t}
+      <span class="remove" onclick="removeTag('${cat}',${i})">×</span>
+    </span>
+  `).join('');
+}
+document.querySelectorAll('.cat-item').forEach(c=>{
+  c.addEventListener('click',()=>renderDict(c.dataset.cat));
+});
+function addTag(){
+  const input=document.getElementById('dictAdd');
+  const req=document.getElementById('dictReq');
+  const v=input.value.trim();
+  if(!v){toast('請輸入標籤名稱','error');return}
+  dictData[currentPos][currentCat].push({t:v,r:req.checked});
+  input.value='';
+  req.checked=false;
+  renderDict(currentCat);
+  renderPosTabs();
+  toast('✓ 已新增至 '+positions.find(p=>p.id===currentPos).name+'：'+v,'success');
+}
+function removeTag(cat,i){
+  const t=dictData[currentPos][cat][i];
+  dictData[currentPos][cat].splice(i,1);
+  renderDict(cat);
+  renderPosTabs();
+  toast('已移除：'+t.t,'success');
+}
+
+/* ============ POOL ============ */
+function renderPool(){
+  const grid=document.getElementById('poolGrid');
+  grid.innerHTML=candidates.map(c=>`
+    <div class="pool-card" onclick="showPage('review');setTimeout(()=>showCand('${c.id}'),100)">
+      <div class="pool-head">
+        <div>
+          <div class="pool-name">${c.name}</div>
+          <div class="pool-pos">${c.pos}</div>
+        </div>
+        <span class="tier-pill tier-${c.tier}">T${c.tier} · ${c.score}</span>
+      </div>
+      <div class="pool-tags">
+        ${c.tags.skill.slice(0,3).map(t=>`<span class="tag skill">${t}</span>`).join('')}
+        ${c.tags.cert.slice(0,2).map(t=>`<span class="tag cert">${t}</span>`).join('')}
+      </div>
+      <div class="pool-foot">
+        <span>📅 ${c.uploaded.slice(0,10)}</span>
+        <span>✨ 可跨職務媒合</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+/* ============ TIER CONFIG (各職務獨立) ============ */
+const tierDefaults = {
+  ma:        {w:{skill:30,exp:20,trait:30,edu:20},th:{t1:82,t1trait:80,t2:68},style:'潛力導向'},
+  compliance:{w:{skill:35,exp:25,trait:25,edu:15},th:{t1:85,t1trait:75,t2:70},style:'證照導向'},
+  secops:    {w:{skill:50,exp:25,trait:15,edu:10},th:{t1:85,t1trait:70,t2:70},style:'技能導向'},
+  digital:   {w:{skill:35,exp:20,trait:30,edu:15},th:{t1:80,t1trait:78,t2:65},style:'創新導向'},
+  banker:    {w:{skill:25,exp:40,trait:25,edu:10},th:{t1:80,t1trait:75,t2:68},style:'經驗導向'}
+};
+/* 可變動的當前設定 (從預設複製) */
+const tierConfig = JSON.parse(JSON.stringify(tierDefaults));
+let currentTierPos='ma';
+
+function renderTierPosTabs(){
+  const el=document.getElementById('tierPosTabs');
+  if(!el) return;
+  el.innerHTML=positions.map(p=>{
+    const cfg=tierConfig[p.id];
+    const sum=Object.values(cfg.w).reduce((a,b)=>a+b,0);
+    return `<div class="pos-tab ${p.id===currentTierPos?'active':''}" onclick="selectTierPos('${p.id}')">${p.icon} ${p.name}<span class="pos-tab-count">${sum}%</span></div>`;
+  }).join('');
+}
+
+function selectTierPos(p){
+  currentTierPos=p;
+  renderTierPosTabs();
+  loadTierPos();
+}
+
+function loadTierPos(){
+  const cfg=tierConfig[currentTierPos];
+  const posObj=positions.find(x=>x.id===currentTierPos);
+  document.getElementById('tierPosName').textContent=posObj.name;
+
+  ['skill','exp','trait','edu'].forEach(k=>{
+    document.getElementById('sl-'+k).value=cfg.w[k];
+    document.getElementById('val-'+k).textContent=cfg.w[k]+'%';
+  });
+  document.getElementById('th-t1').value=cfg.th.t1;
+  document.getElementById('th-t1trait').value=cfg.th.t1trait;
+  document.getElementById('th-t2').value=cfg.th.t2;
+  document.getElementById('th-t2-max').textContent=cfg.th.t1-1;
+  document.getElementById('th-t3-max').textContent=cfg.th.t2;
+
+  updateWeightVisual();
+  renderPresetList();
+}
+
+function updateTierWeight(k,v){
+  tierConfig[currentTierPos].w[k]=parseInt(v);
+  document.getElementById('val-'+k).textContent=v+'%';
+  updateWeightVisual();
+  renderTierPosTabs();
+  renderPresetList();
+}
+
+function updateWeightVisual(){
+  const cfg=tierConfig[currentTierPos].w;
+  const sum=cfg.skill+cfg.exp+cfg.trait+cfg.edu;
+  const sumEl=document.getElementById('weightSum');
+  sumEl.textContent=sum;
+  sumEl.style.color=sum===100?'var(--success)':(sum>100?'var(--danger)':'var(--warning)');
+
+  const vis=document.getElementById('weightVisual');
+  vis.innerHTML=['skill','exp','trait','edu'].map(k=>
+    `<div class="wv-seg ${k}" style="flex:${cfg[k]||0.001}">${cfg[k]>6?cfg[k]+'%':''}</div>`
+  ).join('');
+}
+
+function renderPresetList(){
+  const el=document.getElementById('tierPresetList');
+  if(!el) return;
+  el.innerHTML=positions.map(p=>{
+    const cfg=tierConfig[p.id];
+    const def=tierDefaults[p.id];
+    return `
+      <div class="preset-item ${p.id===currentTierPos?'active':''}" onclick="selectTierPos('${p.id}')">
+        <div class="preset-head">
+          <span class="preset-name">${p.icon} ${p.name}</span>
+          <span class="preset-style">${def.style}</span>
+        </div>
+        <div style="font-size:11px;color:var(--muted)">
+          技能 ${cfg.w.skill}% · 年資 ${cfg.w.exp}% · 特質 ${cfg.w.trait}% · 學歷 ${cfg.w.edu}%
+        </div>
+        <div class="preset-bar">
+          <div style="background:#16a34a;flex:${cfg.w.skill}"></div>
+          <div style="background:#0a4d8c;flex:${cfg.w.exp}"></div>
+          <div style="background:#d4a017;flex:${cfg.w.trait}"></div>
+          <div style="background:#a855f7;flex:${cfg.w.edu}"></div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function saveTier(){
+  const sum=Object.values(tierConfig[currentTierPos].w).reduce((a,b)=>a+b,0);
+  if(sum!==100){toast('⚠️ 權重合計為 '+sum+'%，建議調整為 100%','error');return}
+  ['t1','t1trait','t2'].forEach(k=>{
+    const v=parseInt(document.getElementById('th-'+k).value);
+    tierConfig[currentTierPos].th[k]=v;
+  });
+  const posObj=positions.find(x=>x.id===currentTierPos);
+  toast('✓ '+posObj.name+' 設定已儲存並寫入稽核軌跡','success');
+  loadTierPos();
+}
+
+function resetTier(){
+  tierConfig[currentTierPos]=JSON.parse(JSON.stringify(tierDefaults[currentTierPos]));
+  loadTierPos();
+  renderTierPosTabs();
+  toast('已重設為預設值','success');
+}
+
+/* 保留 (沿用舊呼叫的相容 stub) */
+function updateWeight(slider,id){
+  document.getElementById(id).textContent=slider.value+'%';
+}
+
+/* ============ UPLOAD ============ */
+function simulateUpload(){
+  const n=Math.floor(Math.random()*80)+15;
+  document.getElementById('modalBody').innerHTML=`
+    <p>將批次上傳 <strong style="color:var(--primary)">${n} 份</strong>履歷，系統將自動執行：</p>
+    <div style="margin:16px 0;padding:14px;background:var(--bg);border-radius:8px;font-size:13px;line-height:2">
+      <div>✓ 去識別化處理 (姓名/聯絡方式脫敏)</div>
+      <div>✓ OCR 與履歷欄位標準化</div>
+      <div>✓ 語意解析與職能標籤化</div>
+      <div>✓ 職務適配評分</div>
+      <div>✓ Tier 分級 (1/2/3)</div>
+      <div>✓ 結果寫入 Dataverse</div>
+    </div>
+    <p style="font-size:12px;color:var(--muted)">預計完成時間：<strong>約 ${Math.ceil(n/15)} 分鐘</strong> · 可於處理佇列中檢視進度</p>
+  `;
+  document.getElementById('modal').classList.add('active');
+}
+function closeModal(){document.getElementById('modal').classList.remove('active')}
+function confirmUpload(){
+  closeModal();
+  toast('✓ 已排入處理佇列，AI 分析已啟動','success');
+}
+
+/* ============ TOAST ============ */
+function toast(msg,type){
+  const t=document.getElementById('toast');
+  t.className='toast show '+(type||'');
+  document.getElementById('toastText').textContent=msg;
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+/* ============ CHARTS ============ */
+/* Count-up animation for KPI values */
+function animateCounters(){
+  document.querySelectorAll('.kpi-value').forEach(el=>{
+    const target=parseFloat(el.dataset.target);
+    const dec=parseInt(el.dataset.decimal||0);
+    const duration=1400;
+    const start=performance.now();
+    function step(now){
+      const p=Math.min((now-start)/duration,1);
+      const eased=1-Math.pow(1-p,3);
+      const val=target*eased;
+      el.textContent=dec>0?val.toFixed(dec):Math.floor(val).toLocaleString();
+      if(p<1) requestAnimationFrame(step);
+      else el.textContent=dec>0?target.toFixed(dec):target.toLocaleString();
+    }
+    requestAnimationFrame(step);
+  });
+}
+
+/* Live feed progress updates */
+let liveTimer=null;
+function startLiveFeed(){
+  if(liveTimer) clearInterval(liveTimer);
+  liveTimer=setInterval(()=>{
+    document.querySelectorAll('.live-item:not(.live-done)').forEach(item=>{
+      const bar=item.querySelector('.live-bar');
+      const pct=item.querySelector('.live-pct');
+      if(!bar||!pct) return;
+      let w=parseInt(bar.style.width)||0;
+      w+=Math.floor(Math.random()*5)+1;
+      if(w>=100){
+        w=100;
+        bar.classList.add('done');
+        item.classList.add('live-done');
+        const tier=['1','1','2'][Math.floor(Math.random()*3)];
+        const score=tier==='1'?Math.floor(Math.random()*10)+85:Math.floor(Math.random()*15)+70;
+        const stage=item.querySelector('.live-stage');
+        if(stage){stage.style.color=tier==='1'?'#16a34a':'#eab308';stage.textContent=`Tier ${tier} · 評分 ${score}`}
+        pct.textContent='完成';
+      } else {
+        pct.textContent=w+'%';
+      }
+      bar.style.width=w+'%';
+    });
+  },1500);
+}
+
+let dashCharts={};
+function initDashCharts(){
+  Object.values(dashCharts).forEach(c=>c&&c.destroy());
+  dashCharts={};
+
+  const gradient=(ctx,c1,c2)=>{
+    const g=ctx.createLinearGradient(0,0,0,280);
+    g.addColorStop(0,c1);g.addColorStop(1,c2);return g;
+  };
+
+  const ctx1=document.getElementById('chartTrend')?.getContext('2d');
+  if(ctx1){
+    dashCharts.trend=new Chart(ctx1,{
+      type:'line',
+      data:{
+        labels:['4/1','4/3','4/5','4/7','4/9','4/11','4/13','4/15','4/17'],
+        datasets:[
+          {label:'上傳履歷',data:[32,45,58,62,78,92,85,108,124],borderColor:'#0a4d8c',backgroundColor:gradient(ctx1,'rgba(10,77,140,0.3)','rgba(10,77,140,0)'),fill:true,tension:0.4,borderWidth:2},
+          {label:'完成分析',data:[28,42,55,60,75,88,82,105,120],borderColor:'#d4a017',backgroundColor:'transparent',tension:0.4,borderWidth:2,borderDash:[4,4]}
+        ]
+      },
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'}},scales:{y:{beginAtZero:true}}}
+    });
+  }
+
+  const ctx2=document.getElementById('chartTier')?.getContext('2d');
+  if(ctx2){
+    dashCharts.tier=new Chart(ctx2,{
+      type:'doughnut',
+      data:{labels:['Tier 1 優先','Tier 2 可考慮','Tier 3 不符'],
+        datasets:[{data:[186,524,574],backgroundColor:['#16a34a','#eab308','#94a3b8'],borderWidth:0}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'}},cutout:'65%'}
+    });
+  }
+
+  const ctx3=document.getElementById('chartPosition')?.getContext('2d');
+  if(ctx3){
+    dashCharts.position=new Chart(ctx3,{
+      type:'bar',
+      data:{labels:['MA','法遵','資安','數金','理專','其他'],
+        datasets:[{data:[420,156,98,124,218,268],backgroundColor:'#0a4d8c',borderRadius:6}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}}}
+    });
+  }
+
+  const ctx4=document.getElementById('chartSkill')?.getContext('2d');
+  if(ctx4){
+    dashCharts.skill=new Chart(ctx4,{
+      type:'bar',
+      data:{labels:['法令遵循','Python','財務分析','AML','風險管理','SQL','英語','PMP','CFA','資安'],
+        datasets:[{data:[428,356,312,298,274,256,238,198,176,148],backgroundColor:'#c8102e',borderRadius:4}]},
+      options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}}}
+    });
+  }
+}
+
+let analyCharts={};
+function initAnalyticsCharts(){
+  Object.values(analyCharts).forEach(c=>c&&c.destroy());
+  analyCharts={};
+
+  const ctx1=document.getElementById('chartAvgScore')?.getContext('2d');
+  if(ctx1){
+    analyCharts.avg=new Chart(ctx1,{
+      type:'bar',
+      data:{labels:['MA','法遵','資安','數金','理專'],
+        datasets:[
+          {label:'Tier 1 平均分',data:[88,87,86,84,82],backgroundColor:'#16a34a',borderRadius:4},
+          {label:'整體平均分',data:[72,74,68,70,71],backgroundColor:'#0a4d8c',borderRadius:4}
+        ]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'}},scales:{y:{beginAtZero:true,max:100}}}
+    });
+  }
+
+  const ctx2=document.getElementById('chartGap')?.getContext('2d');
+  if(ctx2){
+    analyCharts.gap=new Chart(ctx2,{
+      type:'radar',
+      data:{labels:['資安實務','金融科技','數據分析','ESG','區塊鏈','英語能力'],
+        datasets:[
+          {label:'職務需求',data:[90,85,82,75,70,85],backgroundColor:'rgba(200,16,46,0.15)',borderColor:'#c8102e',borderWidth:2},
+          {label:'人才庫現況',data:[62,58,72,45,38,78],backgroundColor:'rgba(10,77,140,0.15)',borderColor:'#0a4d8c',borderWidth:2}
+        ]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'}},scales:{r:{beginAtZero:true,max:100}}}
+    });
+  }
+}
+
+/* ============ INIT ============ */
+initDashCharts();
+animateCounters();
+startLiveFeed();
+renderPool();
+
+/* Dynamic greeting */
+(function(){
+  const el=document.getElementById('heroTime');
+  if(!el) return;
+  const h=new Date().getHours();
+  const greet=h<12?'早安':h<18?'午安':'晚安';
+  const d=new Date();
+  const date=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  el.textContent=`${greet}，測試使用者 A · ${date}`;
+})();
+
+/* Drag and drop */
+const uz=document.getElementById('uploadZone');
+if(uz){
+  ['dragenter','dragover'].forEach(e=>uz.addEventListener(e,ev=>{ev.preventDefault();uz.classList.add('dragover')}));
+  ['dragleave','drop'].forEach(e=>uz.addEventListener(e,ev=>{ev.preventDefault();uz.classList.remove('dragover');if(e==='drop')simulateUpload()}));
+}
+</script>
+</body>
+</html>

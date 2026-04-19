@@ -1,0 +1,2146 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>客服PLUS智能平台 | 華南銀行 客戶服務部</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --red:#C8102E; --red-d:#9a0b22; --coral:#E06B7B; --peach:#F8DCD6; --bg:#F5F6F8;
+  --panel:#fff; --ink:#1f2937; --ink-s:#4b5563; --ink-l:#9ca3af; --border:#e5e7eb;
+  --nav:#1a1d29; --nav-hover:#252936; --nav-active:#C8102E;
+  --ok:#10b981; --warn:#f59e0b; --err:#ef4444; --info:#3b82f6;
+  --shadow:0 1px 3px rgba(0,0,0,.06); --shadow-m:0 4px 12px rgba(0,0,0,.08);
+}
+html,body{height:100%}
+body{font-family:"Microsoft JhengHei","Segoe UI","PingFang TC",sans-serif;background:var(--bg);color:var(--ink);font-size:13px;overflow:hidden}
+
+/* ====== APP SHELL ====== */
+.app{display:grid;grid-template-columns:240px 1fr;grid-template-rows:52px 1fr;height:100vh;grid-template-areas:"brand top" "nav main"}
+.brand{grid-area:brand;background:var(--nav);color:#fff;display:flex;align-items:center;padding:0 16px;gap:10px;border-right:1px solid #2a2e3c}
+.brand-logo{width:28px;height:28px;border-radius:6px;background:var(--red);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px}
+.brand-title{font-size:13px;font-weight:600;letter-spacing:.5px}
+.brand-sub{font-size:10px;color:#9ca3af;letter-spacing:1px}
+
+.topbar{grid-area:top;background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 20px;gap:16px}
+.crumb{color:var(--ink-s);font-size:13px;flex:1;display:flex;align-items:center;gap:6px}
+.crumb .sep{color:var(--ink-l)}
+.crumb strong{color:var(--ink)}
+.search{display:flex;align-items:center;background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:6px 10px;gap:8px;width:320px}
+.search input{border:none;background:transparent;outline:none;flex:1;font-size:13px;font-family:inherit}
+.top-ic{width:32px;height:32px;border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ink-s);position:relative}
+.top-ic:hover{background:var(--bg)}
+.top-ic .dot{position:absolute;top:6px;right:6px;width:7px;height:7px;background:var(--red);border-radius:50%;border:1.5px solid #fff}
+.user-chip{display:flex;align-items:center;gap:10px;padding:4px 8px;border-radius:6px;cursor:pointer}
+.user-chip:hover{background:var(--bg)}
+.avatar{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--coral),var(--red));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:12px}
+.user-info{line-height:1.2;font-size:12px}
+.user-info .name{font-weight:600}
+.user-info .role{color:var(--ink-l);font-size:10px}
+
+/* ====== NAV ====== */
+.nav{grid-area:nav;background:var(--nav);overflow-y:auto;padding:14px 0}
+.nav-group{margin-bottom:14px}
+.nav-gt{padding:0 20px 6px;font-size:10px;color:#6b7280;letter-spacing:2px;text-transform:uppercase}
+.nav-i{display:flex;align-items:center;gap:12px;padding:9px 20px;cursor:pointer;color:#cbd5e1;font-size:13px;position:relative;transition:all .15s}
+.nav-i:hover{background:var(--nav-hover);color:#fff}
+.nav-i.on{background:var(--nav-hover);color:#fff}
+.nav-i.on::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--red)}
+.nav-i svg{width:16px;height:16px;flex-shrink:0;opacity:.85}
+.nav-i .pill{margin-left:auto;background:var(--red);color:#fff;padding:1px 7px;border-radius:10px;font-size:10px;font-weight:600}
+.nav-foot{padding:12px 20px;border-top:1px solid #2a2e3c;margin-top:auto;font-size:11px;color:#6b7280}
+.nav-foot .env{display:inline-flex;align-items:center;gap:6px;background:#2a2e3c;padding:3px 8px;border-radius:4px;margin-top:6px}
+.nav-foot .env::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ok);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+
+/* ====== MAIN ====== */
+.main{grid-area:main;overflow-y:auto;padding:20px 24px 40px}
+.page{display:none;animation:fade .25s}
+.page.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:18px;gap:16px;flex-wrap:wrap}
+.page-head h1{font-size:22px;color:var(--ink);font-weight:600;margin-bottom:4px}
+.page-head .ph-sub{color:var(--ink-s);font-size:12px}
+.page-head-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+/* ====== BUTTONS ====== */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:6px;border:1px solid var(--border);background:#fff;cursor:pointer;font-size:12px;font-family:inherit;color:var(--ink-s);transition:all .15s}
+.btn:hover{border-color:var(--ink-l);color:var(--ink)}
+.btn.primary{background:var(--red);border-color:var(--red);color:#fff}
+.btn.primary:hover{background:var(--red-d);border-color:var(--red-d);color:#fff}
+.btn.ghost{background:transparent;border-color:transparent}
+.btn.ghost:hover{background:var(--bg)}
+.btn svg{width:14px;height:14px}
+
+/* ====== KPI ====== */
+.kpi-row{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:20px}
+@media(max-width:1300px){.kpi-row{grid-template-columns:repeat(3,1fr)}}
+.kpi{background:#fff;border:1px solid var(--border);border-radius:8px;padding:16px 18px;position:relative;overflow:hidden}
+.kpi-label{font-size:11px;color:var(--ink-s);display:flex;align-items:center;gap:6px}
+.kpi-num{font-size:28px;font-weight:700;color:var(--ink);line-height:1.1;margin:6px 0 4px;font-variant-numeric:tabular-nums}
+.kpi-delta{font-size:11px;display:flex;align-items:center;gap:4px}
+.kpi-delta.up{color:var(--ok)}
+.kpi-delta.down{color:var(--err)}
+.kpi-delta.flat{color:var(--ink-l)}
+.kpi-spark{position:absolute;bottom:0;right:0;width:80px;height:30px;opacity:.6}
+.kpi-ic{position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:6px;background:var(--peach);color:var(--red);display:flex;align-items:center;justify-content:center}
+.kpi-ic svg{width:16px;height:16px}
+
+/* ====== CARD ====== */
+.card{background:#fff;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.card-h{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--border);background:#fafbfc}
+.card-t{font-size:13px;font-weight:600;color:var(--ink);display:flex;align-items:center;gap:8px}
+.card-t .ind{width:3px;height:14px;background:var(--red);border-radius:2px}
+.card-sub{color:var(--ink-l);font-size:11px}
+.card-b{padding:16px}
+.card-b.np{padding:0}
+
+/* ====== GRID ====== */
+.g{display:grid;gap:14px}
+.g-2{grid-template-columns:2fr 1fr}
+.g-3{grid-template-columns:1fr 1fr 1fr}
+.g-21{grid-template-columns:1fr 1fr}
+@media(max-width:1200px){.g-2,.g-21{grid-template-columns:1fr}.g-3{grid-template-columns:1fr 1fr}}
+
+/* ====== LIVE FEED ====== */
+.feed{max-height:440px;overflow-y:auto}
+.feed-item{display:grid;grid-template-columns:80px 1fr auto;gap:12px;padding:12px 16px;border-bottom:1px solid var(--border);align-items:start;transition:background .15s}
+.feed-item:hover{background:var(--bg)}
+.feed-item.new{animation:flashNew 2s}
+@keyframes flashNew{0%{background:#fef3c7}100%{background:transparent}}
+.feed-time{font-size:11px;color:var(--ink-l);font-variant-numeric:tabular-nums}
+.feed-body .fb-top{display:flex;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap}
+.feed-body .fb-id{font-size:11px;color:var(--ink-l);font-family:"JetBrains Mono","Consolas",monospace}
+.feed-body .fb-cust{font-weight:600;font-size:12px}
+.feed-body .fb-sum{font-size:12px;color:var(--ink-s);line-height:1.5}
+.feed-tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}
+.chip{display:inline-flex;align-items:center;font-size:10px;padding:2px 7px;border-radius:10px;border:1px solid transparent;white-space:nowrap}
+.chip.blue{background:#dbeafe;color:#1e40af}
+.chip.red{background:#fee2e2;color:#991b1b}
+.chip.green{background:#d1fae5;color:#065f46}
+.chip.yellow{background:#fef3c7;color:#92400e}
+.chip.grey{background:#f3f4f6;color:#374151}
+.chip.pink{background:#fce7f3;color:#9f1239}
+.chip.ok{background:#d1fae5;color:#065f46;border-color:#10b981}
+.chip.risk{background:#fee2e2;color:#991b1b;border-color:#ef4444}
+.chip.warn{background:#fef3c7;color:#92400e;border-color:#f59e0b}
+.chip.proc{background:#dbeafe;color:#1e40af;border-color:#3b82f6}
+.chip.dot::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor;margin-right:5px}
+.feed-chan{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--ink-s)}
+.ic-chan{width:22px;height:22px;border-radius:5px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px}
+.ic-chan.voice{background:#3b82f6}
+.ic-chan.text{background:#10b981}
+.ic-chan.msg{background:#f59e0b}
+.ic-chan.email{background:#8b5cf6}
+
+/* ====== AGENT STATUS ====== */
+.agent-stat{padding:12px 14px;border:1px solid var(--border);border-radius:6px;margin-bottom:8px;display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center}
+.agent-ic{width:34px;height:34px;border-radius:6px;background:linear-gradient(135deg,#C9A968,#a88c4f);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+.agent-name{font-size:12px;font-weight:600}
+.agent-desc{font-size:11px;color:var(--ink-l)}
+.agent-meter{width:120px;height:4px;background:#e5e7eb;border-radius:2px;overflow:hidden;margin-top:6px}
+.agent-meter-fill{height:100%;background:var(--ok);transition:width .5s}
+.agent-meter-fill.run{background:linear-gradient(90deg,var(--red),var(--coral));animation:meterRun 2s ease-in-out infinite}
+@keyframes meterRun{0%,100%{opacity:.7}50%{opacity:1}}
+.agent-val{font-size:11px;color:var(--ink-s);text-align:right;font-variant-numeric:tabular-nums}
+.agent-val strong{color:var(--ink);font-size:13px;display:block}
+
+/* ====== TABLE ====== */
+.tbl{width:100%;border-collapse:collapse;font-size:12px}
+.tbl thead th{text-align:left;padding:10px 12px;font-weight:600;color:var(--ink-s);background:#fafbfc;border-bottom:1px solid var(--border);font-size:11px;letter-spacing:.3px}
+.tbl tbody td{padding:12px;border-bottom:1px solid var(--border);vertical-align:middle}
+.tbl tbody tr:hover td{background:#fafbfc}
+.tbl tbody tr.sel td{background:#fef3f3}
+.tbl tbody tr{cursor:pointer}
+.mono{font-family:"JetBrains Mono","Consolas",monospace;font-size:11px;color:var(--ink-s)}
+
+/* ====== TOOLBAR ====== */
+.toolbar{display:flex;gap:8px;padding:10px 16px;border-bottom:1px solid var(--border);background:#fafbfc;align-items:center;flex-wrap:wrap}
+.tb-filter{display:flex;align-items:center;gap:6px;padding:5px 10px;border:1px solid var(--border);background:#fff;border-radius:5px;font-size:12px;cursor:pointer}
+.tb-filter:hover{border-color:var(--ink-l)}
+.tb-filter.on{border-color:var(--red);color:var(--red);background:var(--peach)}
+.tb-spacer{flex:1}
+
+/* ====== CHART ====== */
+.chart{width:100%}
+.chart-line{stroke:var(--red);stroke-width:2;fill:none}
+.chart-area{fill:url(#ga);opacity:.5}
+.chart-axis{stroke:#e5e7eb;stroke-width:1}
+.chart-label{font-size:10px;fill:var(--ink-l)}
+.donut-legend{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.donut-legend-i{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;padding:4px 0}
+.donut-legend-i .sw{width:10px;height:10px;border-radius:2px}
+.donut-legend-i .val{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+
+/* ====== MODAL / DRAWER ====== */
+.mask{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:90;display:none;align-items:center;justify-content:flex-end}
+.mask.on{display:flex}
+.drawer{background:#fff;width:640px;height:100%;overflow-y:auto;box-shadow:-8px 0 40px rgba(0,0,0,.15);display:flex;flex-direction:column}
+.drawer-h{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.drawer-h h3{font-size:15px;font-weight:600}
+.drawer-b{flex:1;overflow-y:auto;padding:20px}
+.drawer-f{padding:12px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px}
+
+.meta-grid{display:grid;grid-template-columns:100px 1fr;gap:6px 16px;font-size:12px;margin-bottom:16px;padding:14px;background:var(--bg);border-radius:6px}
+.meta-grid dt{color:var(--ink-s)}
+.meta-grid dd{color:var(--ink);font-weight:500}
+
+.section-t{font-size:12px;font-weight:600;color:var(--ink);margin:16px 0 8px;padding-bottom:6px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:6px}
+.section-t::before{content:"";width:3px;height:12px;background:var(--red);border-radius:2px}
+
+.transcript{background:#fafbfc;border:1px solid var(--border);border-radius:6px;padding:12px;font-size:12px;line-height:1.9;max-height:220px;overflow-y:auto}
+.transcript p{margin-bottom:6px}
+.transcript .who{color:var(--red);font-weight:600}
+.transcript mark{background:#fef3c7;padding:1px 3px;border-radius:2px}
+
+/* ====== TOAST ====== */
+.toasts{position:fixed;top:70px;right:20px;z-index:200;display:flex;flex-direction:column;gap:8px}
+.toast{background:#fff;border:1px solid var(--border);border-left:3px solid var(--ok);border-radius:6px;padding:12px 16px;min-width:280px;box-shadow:var(--shadow-m);font-size:12px;display:flex;align-items:start;gap:10px;animation:toastIn .3s}
+.toast.err{border-left-color:var(--err)}
+.toast.info{border-left-color:var(--info)}
+.toast.warn{border-left-color:var(--warn)}
+.toast strong{display:block;margin-bottom:2px}
+@keyframes toastIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+
+/* ====== COPILOT CHAT ====== */
+.chat-wrap{display:grid;grid-template-columns:1fr 280px;gap:14px;height:calc(100vh - 140px)}
+@media(max-width:1200px){.chat-wrap{grid-template-columns:1fr}}
+.chat-box{background:#fff;border:1px solid var(--border);border-radius:8px;display:flex;flex-direction:column;overflow:hidden}
+.chat-h{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,#0078D4 0%,#106EBE 100%);color:#fff}
+.chat-h .copi{width:28px;height:28px;border-radius:6px;background:#fff;color:#0078D4;display:flex;align-items:center;justify-content:center;font-weight:700}
+.chat-h h3{font-size:13px;font-weight:600}
+.chat-h .ststat{font-size:10px;opacity:.85}
+.chat-body{flex:1;overflow-y:auto;padding:18px;background:#f8fafc}
+.msg{display:flex;gap:10px;margin-bottom:14px;animation:fade .3s}
+.msg-av{width:30px;height:30px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:11px}
+.msg.bot .msg-av{background:#0078D4;color:#fff}
+.msg.user{flex-direction:row-reverse}
+.msg.user .msg-av{background:var(--red);color:#fff}
+.bubble{max-width:78%;padding:10px 14px;border-radius:12px;font-size:12.5px;line-height:1.65;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.msg.bot .bubble{background:#fff;border:1px solid var(--border);border-top-left-radius:4px}
+.msg.user .bubble{background:var(--red);color:#fff;border-top-right-radius:4px}
+.bubble ul{margin:4px 0;padding-left:16px}
+.bubble li{margin-bottom:2px}
+.bubble strong{color:var(--red)}
+.msg.user .bubble strong{color:#ffe3a0}
+.bubble table{width:100%;border-collapse:collapse;font-size:11px;margin-top:6px}
+.bubble table td,.bubble table th{padding:4px 8px;border:1px solid var(--border)}
+.bubble table th{background:var(--peach);color:var(--red)}
+.bubble .action-row{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.bubble .action-btn{font-size:11px;padding:4px 10px;border-radius:12px;background:#fff;border:1px solid var(--border);cursor:pointer;color:var(--ink)}
+.bubble .action-btn:hover{background:var(--peach);border-color:var(--red);color:var(--red)}
+.typing{display:flex;gap:4px;padding:6px}
+.typing span{width:6px;height:6px;background:#9ca3af;border-radius:50%;animation:typing 1.4s infinite}
+.typing span:nth-child(2){animation-delay:.2s}
+.typing span:nth-child(3){animation-delay:.4s}
+@keyframes typing{0%,60%,100%{opacity:.3;transform:translateY(0)}30%{opacity:1;transform:translateY(-4px)}}
+.chat-input{padding:12px 16px;border-top:1px solid var(--border);background:#fff;display:flex;gap:8px;align-items:center}
+.chat-input input{flex:1;border:1px solid var(--border);border-radius:18px;padding:8px 14px;font-size:13px;outline:none;font-family:inherit}
+.chat-input input:focus{border-color:#0078D4}
+.chat-input button{background:#0078D4;color:#fff;border:none;padding:0 16px;height:34px;border-radius:18px;cursor:pointer;font-size:12px;font-weight:600}
+.quick-bar{padding:8px 16px;border-top:1px solid var(--border);background:#fafbfc;display:flex;gap:6px;flex-wrap:wrap}
+.quick-bar .q{background:#fff;border:1px solid var(--border);border-radius:14px;padding:5px 11px;font-size:11px;cursor:pointer;color:var(--ink-s)}
+.quick-bar .q:hover{border-color:#0078D4;color:#0078D4}
+
+.chat-side{display:flex;flex-direction:column;gap:14px}
+.chat-hist{background:#fff;border:1px solid var(--border);border-radius:8px;padding:12px;flex:1;overflow-y:auto}
+.hist-item{padding:9px 10px;border-radius:5px;font-size:12px;cursor:pointer;margin-bottom:3px}
+.hist-item:hover{background:var(--bg)}
+.hist-item.on{background:var(--peach);color:var(--red);font-weight:600}
+.hist-item .tm{display:block;font-size:10px;color:var(--ink-l);margin-top:2px;font-weight:normal}
+
+/* ====== AGENT PIPELINE ====== */
+.pipe-stage{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:10px;align-items:stretch;margin-bottom:14px}
+@media(max-width:1100px){.pipe-stage{grid-template-columns:1fr}}
+.pipe-card{background:linear-gradient(135deg,#C9A968,#a88c4f);color:#fff;border-radius:8px;padding:16px}
+.pipe-card.run{box-shadow:0 0 0 3px rgba(201,169,104,.3);animation:pulseRun 1.5s infinite}
+@keyframes pulseRun{0%,100%{box-shadow:0 0 0 3px rgba(201,169,104,.3)}50%{box-shadow:0 0 0 6px rgba(201,169,104,.5)}}
+.pipe-card .pc-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.pipe-card .pc-num{font-size:10px;opacity:.75;letter-spacing:1.5px}
+.pipe-card .pc-st{background:rgba(255,255,255,.22);padding:2px 8px;border-radius:10px;font-size:10px}
+.pipe-card .pc-name{font-size:14px;font-weight:600;margin-bottom:6px}
+.pipe-card .pc-stat{font-size:11px;opacity:.9}
+.pipe-arrow{display:flex;align-items:center;justify-content:center;color:#C9A968;font-size:18px}
+@media(max-width:1100px){.pipe-arrow{transform:rotate(90deg)}}
+
+.log-box{background:#0f172a;color:#10b981;font-family:"JetBrains Mono","Consolas",monospace;font-size:11px;padding:14px;border-radius:6px;max-height:280px;overflow-y:auto;line-height:1.7}
+.log-box .ts{color:#64748b;margin-right:8px}
+.log-box .lvl-info{color:#60a5fa}
+.log-box .lvl-ok{color:#10b981}
+.log-box .lvl-warn{color:#f59e0b}
+.log-box .lvl-err{color:#ef4444}
+
+/* ====== TAG LIB ====== */
+.tag-lib{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:1000px){.tag-lib{grid-template-columns:1fr}}
+.tag-group-card{background:#fff;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.tag-group-h{padding:10px 14px;display:flex;align-items:center;justify-content:space-between;font-weight:600;font-size:13px;border-bottom:1px solid var(--border)}
+.tag-group-h.blue{background:#eff6ff;color:#1e40af}
+.tag-group-h.red{background:#fef2f2;color:#991b1b}
+.tag-group-h.green{background:#f0fdf4;color:#065f46}
+.tag-group-h.yellow{background:#fefce8;color:#92400e}
+.tag-group-h .gct{display:flex;align-items:center;gap:8px}
+.tag-group-h .gccnt{font-size:11px;opacity:.7;font-weight:normal}
+.tag-list{padding:14px;display:flex;flex-wrap:wrap;gap:6px}
+.tag-list .tag{padding:4px 10px;border-radius:12px;font-size:11px;cursor:pointer;background:var(--bg);border:1px solid var(--border);transition:all .15s}
+.tag-list .tag:hover{background:var(--peach);border-color:var(--coral)}
+.tag-list .tag .cnt{opacity:.55;margin-left:4px;font-variant-numeric:tabular-nums}
+
+/* ====== REPORT ====== */
+.report-doc{background:#fff;border:1px solid var(--border);border-radius:8px;padding:28px 32px;max-width:900px;margin:0 auto;box-shadow:var(--shadow)}
+.report-doc h2{color:var(--red);font-size:20px;margin-bottom:4px}
+.report-doc .rdate{color:var(--ink-s);font-size:12px;margin-bottom:20px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+.report-doc h3{color:var(--red);font-size:14px;margin:20px 0 10px;padding-left:8px;border-left:3px solid var(--red)}
+.report-doc p{font-size:13px;line-height:1.8;color:var(--ink);margin-bottom:8px}
+.report-doc ul{padding-left:20px;font-size:13px;line-height:1.9}
+.report-doc table{width:100%;border-collapse:collapse;font-size:12px;margin:10px 0}
+.report-doc table th{background:var(--peach);color:var(--red);padding:8px;text-align:left;border:1px solid var(--border)}
+.report-doc table td{padding:8px;border:1px solid var(--border)}
+.metric-row{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+.metric-chip{background:var(--bg);border-left:3px solid var(--red);padding:6px 12px;border-radius:4px;font-size:12px}
+.metric-chip strong{color:var(--red);font-size:14px;margin-left:4px}
+
+/* ====== MARKETING ====== */
+.mkt-form{background:#fff;border:1px solid var(--border);border-radius:8px;padding:20px;margin-bottom:14px}
+.mkt-form-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:12px}
+@media(max-width:1000px){.mkt-form-row{grid-template-columns:repeat(2,1fr)}}
+.fld{display:flex;flex-direction:column;gap:4px}
+.fld label{font-size:11px;color:var(--ink-s);font-weight:600}
+.fld select,.fld input{padding:7px 10px;border:1px solid var(--border);border-radius:5px;font-size:12px;font-family:inherit;background:#fff;outline:none}
+.fld select:focus,.fld input:focus{border-color:var(--red)}
+.chk-group{display:flex;flex-wrap:wrap;gap:6px}
+.chk{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border:1px solid var(--border);border-radius:14px;font-size:11px;cursor:pointer}
+.chk.on{background:var(--peach);border-color:var(--red);color:var(--red)}
+.chk input{display:none}
+
+/* ====== UTILITY ====== */
+.hint{background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;padding:10px 14px;border-radius:6px;font-size:12px;display:flex;gap:8px;align-items:start}
+.ok-badge{color:var(--ok)}
+.err-badge{color:var(--err)}
+.warn-badge{color:var(--warn)}
+
+.pg-foot{padding:10px 16px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--border);background:#fafbfc;font-size:12px;color:var(--ink-s)}
+.pager{display:flex;gap:4px}
+.pager button{width:28px;height:28px;border:1px solid var(--border);background:#fff;border-radius:4px;cursor:pointer;font-size:12px}
+.pager button.on{background:var(--red);color:#fff;border-color:var(--red)}
+.pager button:hover:not(.on){background:var(--bg)}
+
+.scroll::-webkit-scrollbar{width:6px;height:6px}
+.scroll::-webkit-scrollbar-thumb{background:#d1d5db;border-radius:3px}
+.scroll::-webkit-scrollbar-thumb:hover{background:#9ca3af}
+
+/* ====== TRY-AI CARD ====== */
+.try-ai{background:linear-gradient(135deg,#fff 0%,#fff5f3 100%);border:1px solid var(--coral);border-radius:10px;padding:18px;margin-bottom:18px;position:relative;overflow:hidden}
+.try-ai::before{content:"";position:absolute;top:-40px;right:-40px;width:180px;height:180px;background:radial-gradient(circle,rgba(224,107,123,.18) 0%,transparent 70%)}
+.try-ai-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;position:relative}
+.try-ai-head h3{font-size:15px;font-weight:600;color:var(--red);display:flex;align-items:center;gap:8px}
+.try-ai-head .spark{background:linear-gradient(90deg,var(--red),var(--coral));color:#fff;font-size:10px;padding:2px 8px;border-radius:10px;letter-spacing:1px}
+.try-ai-body{display:grid;grid-template-columns:1fr 1fr;gap:14px;position:relative}
+@media(max-width:1000px){.try-ai-body{grid-template-columns:1fr}}
+.try-input-wrap{display:flex;flex-direction:column;gap:8px}
+.try-input{width:100%;min-height:130px;padding:11px;border:1px solid var(--border);border-radius:6px;font-family:inherit;font-size:12px;resize:vertical;background:#fff;line-height:1.7}
+.try-input:focus{outline:none;border-color:var(--red)}
+.try-samples{display:flex;gap:6px;flex-wrap:wrap}
+.try-sample{font-size:11px;padding:4px 10px;border:1px dashed var(--coral);border-radius:12px;background:#fff;cursor:pointer;color:var(--red)}
+.try-sample:hover{background:var(--peach)}
+.try-output{background:#fff;border:1px solid var(--border);border-radius:6px;padding:14px;min-height:148px;position:relative;font-size:12px;line-height:1.7}
+.try-stages{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+.try-stage{padding:8px;border-radius:5px;background:var(--bg);font-size:11px;text-align:center;color:var(--ink-l);transition:all .3s;position:relative}
+.try-stage .emoji{font-size:18px;display:block;margin-bottom:2px}
+.try-stage.run{background:var(--peach);color:var(--red);font-weight:600;animation:pulseMini 1s infinite}
+.try-stage.done{background:#d1fae5;color:#065f46;font-weight:600}
+@keyframes pulseMini{0%,100%{opacity:1}50%{opacity:.6}}
+.try-result{animation:fadeUp .4s}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.try-placeholder{color:var(--ink-l);text-align:center;padding:24px 0;font-size:12px}
+.typewriter::after{content:"▋";animation:blink 1s infinite;color:var(--red)}
+@keyframes blink{0%,50%{opacity:1}51%,100%{opacity:0}}
+
+/* ====== WELCOME / TOUR ====== */
+.welcome-mask{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:300;display:none;align-items:center;justify-content:center;backdrop-filter:blur(3px)}
+.welcome-mask.on{display:flex;animation:fadeIn .3s}
+.welcome-card{background:#fff;border-radius:12px;max-width:560px;width:92%;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.3);animation:popIn .4s}
+@keyframes popIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
+.welcome-hero{background:linear-gradient(135deg,var(--red),var(--coral));color:#fff;padding:32px;text-align:center;position:relative;overflow:hidden}
+.welcome-hero::before{content:"";position:absolute;top:-60px;right:-60px;width:200px;height:200px;background:radial-gradient(circle,rgba(255,255,255,.2) 0%,transparent 70%)}
+.welcome-hero h2{font-size:22px;margin-bottom:6px;position:relative}
+.welcome-hero p{font-size:13px;opacity:.9;position:relative}
+.welcome-logo{width:56px;height:56px;background:#fff;color:var(--red);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;margin:0 auto 14px;position:relative}
+.welcome-body{padding:24px 28px}
+.welcome-feat{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.welcome-f{padding:10px;border-radius:6px;background:var(--bg);font-size:12px;display:flex;gap:8px}
+.welcome-f .we{font-size:20px}
+.welcome-f strong{display:block;color:var(--red);font-size:12px;margin-bottom:2px}
+.welcome-f span{color:var(--ink-s);font-size:11px;line-height:1.5}
+.welcome-foot{display:flex;gap:10px;justify-content:flex-end;align-items:center}
+
+/* tour spotlight */
+.tour-mask{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:250;display:none;pointer-events:none}
+.tour-mask.on{display:block}
+.tour-spot{position:absolute;border:2px solid var(--red);border-radius:8px;box-shadow:0 0 0 9999px rgba(0,0,0,.6),0 0 20px rgba(200,16,46,.5);transition:all .35s;pointer-events:none}
+.tour-bubble{position:absolute;background:#fff;border-radius:8px;padding:14px 18px;max-width:320px;box-shadow:0 8px 30px rgba(0,0,0,.25);pointer-events:auto;z-index:260;animation:popIn .3s}
+.tour-bubble h4{color:var(--red);font-size:14px;margin-bottom:6px}
+.tour-bubble p{font-size:12px;color:var(--ink);line-height:1.6}
+.tour-bubble .tb-foot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:8px}
+.tour-prog{display:flex;gap:4px}
+.tour-prog span{width:6px;height:6px;border-radius:50%;background:var(--border)}
+.tour-prog span.on{background:var(--red);width:18px;border-radius:3px}
+
+/* ====== DEMO BAR ====== */
+.demo-bar{display:none;align-items:center;gap:12px;background:linear-gradient(90deg,var(--red),var(--coral));color:#fff;padding:8px 20px;position:fixed;top:0;left:240px;right:0;z-index:150;font-size:12px;animation:slideDown .3s}
+.demo-bar.on{display:flex}
+@keyframes slideDown{from{transform:translateY(-100%)}to{transform:translateY(0)}}
+.demo-bar .dm-t{flex:1;display:flex;align-items:center;gap:8px}
+.demo-bar button{background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.4);color:#fff;padding:3px 10px;border-radius:4px;cursor:pointer;font-size:11px}
+.demo-bar button:hover{background:rgba(255,255,255,.3)}
+.dm-dot{width:8px;height:8px;border-radius:50%;background:#fff;animation:pulse 1.2s infinite}
+
+.demo-btn-go{background:linear-gradient(90deg,var(--red),var(--coral));color:#fff;border:none;padding:6px 12px;border-radius:5px;cursor:pointer;font-size:11px;font-weight:600;display:inline-flex;align-items:center;gap:5px;box-shadow:0 2px 6px rgba(200,16,46,.3)}
+.demo-btn-go:hover{transform:translateY(-1px);box-shadow:0 4px 10px rgba(200,16,46,.4)}
+
+/* ====== KEYBOARD OVERLAY ====== */
+.kb-mask{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:310;display:none;align-items:center;justify-content:center}
+.kb-mask.on{display:flex;animation:fadeIn .2s}
+.kb-panel{background:#fff;border-radius:10px;max-width:560px;width:92%;padding:24px 28px;animation:popIn .3s}
+.kb-panel h3{color:var(--red);margin-bottom:14px;font-size:16px}
+.kb-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 20px;font-size:12px}
+.kb-row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--border)}
+.kb-row kbd{background:var(--bg);border:1px solid var(--border);padding:2px 7px;border-radius:4px;font-family:monospace;font-size:11px}
+
+/* ====== RISK FLASH ====== */
+.feed-item.high-risk{border-left:3px solid var(--err);background:linear-gradient(90deg,#fee2e2 0%,transparent 20%);animation:riskFlash 2s infinite}
+@keyframes riskFlash{0%,100%{box-shadow:inset 4px 0 0 transparent}50%{box-shadow:inset 4px 0 0 var(--err)}}
+
+/* ====== CHART TOOLTIP ====== */
+.chart-tip{position:fixed;background:#1a1d29;color:#fff;padding:7px 10px;border-radius:5px;font-size:11px;pointer-events:none;z-index:400;display:none;box-shadow:0 4px 12px rgba(0,0,0,.3);white-space:nowrap}
+.chart-tip.on{display:block}
+.chart-tip::after{content:"";position:absolute;top:100%;left:50%;transform:translateX(-50%);border:5px solid transparent;border-top-color:#1a1d29}
+
+/* ====== CONFETTI (mini) ====== */
+.confetti{position:fixed;width:8px;height:8px;pointer-events:none;z-index:500;border-radius:2px;animation:confFall 1.5s ease-out forwards}
+@keyframes confFall{0%{transform:translateY(-20px) rotate(0);opacity:1}100%{transform:translateY(400px) rotate(720deg);opacity:0}}
+
+/* ====== ALERT POPUP ====== */
+.alert-pop{position:fixed;top:70px;right:20px;background:#fff;border-left:4px solid var(--err);border-radius:8px;padding:14px 18px;max-width:340px;box-shadow:0 8px 30px rgba(0,0,0,.2);z-index:200;animation:slideInRight .4s;cursor:pointer}
+@keyframes slideInRight{from{transform:translateX(110%);opacity:0}to{transform:translateX(0);opacity:1}}
+.alert-pop h4{color:var(--err);font-size:13px;margin-bottom:4px;display:flex;align-items:center;gap:6px}
+.alert-pop p{font-size:12px;color:var(--ink-s);line-height:1.5}
+.alert-pop .alert-hint{font-size:10px;color:var(--ink-l);margin-top:6px}
+
+/* ====== FLOATING TIP (for FAB) ====== */
+.fab{position:fixed;bottom:24px;right:24px;width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--red),var(--coral));color:#fff;border:none;box-shadow:0 6px 20px rgba(200,16,46,.4);cursor:pointer;z-index:100;display:flex;align-items:center;justify-content:center;font-size:22px;transition:all .2s}
+.fab:hover{transform:scale(1.08)}
+.fab-menu{position:fixed;bottom:90px;right:24px;background:#fff;border-radius:8px;box-shadow:0 8px 30px rgba(0,0,0,.2);display:none;flex-direction:column;z-index:100;overflow:hidden;min-width:200px}
+.fab-menu.on{display:flex;animation:popIn .25s}
+.fab-menu button{background:none;border:none;padding:10px 16px;text-align:left;cursor:pointer;font-size:12px;display:flex;align-items:center;gap:10px;font-family:inherit;color:var(--ink);border-bottom:1px solid var(--border)}
+.fab-menu button:last-child{border-bottom:none}
+.fab-menu button:hover{background:var(--peach);color:var(--red)}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+<!-- BRAND -->
+<div class="brand">
+  <div class="brand-logo">H</div>
+  <div>
+    <div class="brand-title">客服PLUS</div>
+    <div class="brand-sub">HNCB · CS Platform</div>
+  </div>
+</div>
+
+<!-- TOP -->
+<div class="topbar">
+  <div class="crumb" id="crumb"><strong>儀表板</strong></div>
+  <div class="search">
+    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input placeholder="搜尋互動紀錄、客戶、貼標..." id="searchInput">
+    <span style="font-size:10px;color:var(--ink-l);background:var(--bg);padding:2px 6px;border-radius:3px">Ctrl+K</span>
+  </div>
+  <div class="top-ic" title="通知"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="dot"></span></div>
+  <button class="demo-btn-go" onclick="startDemo()" title="啟動自動導覽">▶ 自動導覽</button>
+  <div class="top-ic" title="鍵盤快捷鍵 (?)" onclick="showKb()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M6 12h.01M10 12h.01M14 12h.01M18 12h.01M7 16h10"/></svg></div>
+  <div class="top-ic" title="幫助" onclick="showWelcome()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></div>
+  <div class="user-chip">
+    <div class="avatar">王</div>
+    <div class="user-info"><div class="name">王大明</div><div class="role">客服組長 · 先鋒隊</div></div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav class="nav scroll">
+  <div class="nav-group">
+    <div class="nav-gt">工作區</div>
+    <div class="nav-i on" data-p="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>儀表板</div>
+    <div class="nav-i" data-p="logs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>互動紀錄<span class="pill">3,128</span></div>
+    <div class="nav-i" data-p="tags"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>智慧貼標庫</div>
+    <div class="nav-i" data-p="agent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/><line x1="8" y1="16" x2="8" y2="16"/><line x1="16" y1="16" x2="16" y2="16"/></svg>AI Agent 監控</div>
+    <div class="nav-i" data-p="copilot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Copilot 助理</div>
+  </div>
+  <div class="nav-group">
+    <div class="nav-gt">洞察與報表</div>
+    <div class="nav-i" data-p="report"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>營運日報</div>
+    <div class="nav-i" data-p="analytics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>話務分析</div>
+    <div class="nav-i" data-p="marketing"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h18v18H3z"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>精準行銷</div>
+  </div>
+  <div class="nav-group">
+    <div class="nav-gt">系統</div>
+    <div class="nav-i" data-p="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>系統設定</div>
+  </div>
+  <div class="nav-foot">
+    © 華南銀行 客戶服務部<br>
+    客服AI先鋒隊 · v1.0.8
+    <div class="env">PROD · 正式環境</div>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main class="main scroll">
+
+<!-- =================== DASHBOARD =================== -->
+<section class="page on" id="p-dashboard">
+  <div class="page-head">
+    <div>
+      <h1>儀表板</h1>
+      <div class="ph-sub">即時監控客服互動處理情況 · 最後更新 <span id="lastUpdate">--</span></div>
+    </div>
+    <div class="page-head-actions">
+      <span style="font-size:11px;color:var(--ink-l)">📅</span>
+      <select class="btn" style="padding:6px 10px">
+        <option>今日 (2026/04/18)</option>
+        <option>昨日</option>
+        <option>本週</option>
+        <option>本月</option>
+      </select>
+      <button class="btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>重新整理</button>
+      <button class="btn primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>匯出報表</button>
+    </div>
+  </div>
+
+  <div class="kpi-row">
+    <div class="kpi">
+      <div class="kpi-label">📞 今日進線量</div>
+      <div class="kpi-num" id="k-total">3,128</div>
+      <div class="kpi-delta up">▲ 4.2% vs 昨日</div>
+      <svg class="kpi-spark" viewBox="0 0 80 30"><polyline fill="none" stroke="#C8102E" stroke-width="1.5" points="0,22 10,18 20,20 30,12 40,15 50,8 60,10 70,5 80,8"/></svg>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">✅ 已完成貼標</div>
+      <div class="kpi-num" id="k-tagged">2,950</div>
+      <div class="kpi-delta up">▲ 覆蓋率 94.3%</div>
+      <svg class="kpi-spark" viewBox="0 0 80 30"><polyline fill="none" stroke="#10b981" stroke-width="1.5" points="0,25 10,22 20,18 30,15 40,12 50,8 60,5 70,6 80,4"/></svg>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">⏳ AI 處理中</div>
+      <div class="kpi-num" id="k-proc">42</div>
+      <div class="kpi-delta flat">平均耗時 6.8 秒</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">🚨 風險貼標案件</div>
+      <div class="kpi-num" style="color:var(--err)" id="k-risk">18</div>
+      <div class="kpi-delta down">▲ 3 件 vs 昨日</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">📊 整體接通率</div>
+      <div class="kpi-num" style="color:var(--ok)">97.9%</div>
+      <div class="kpi-delta up">SL(20秒) 92.3%</div>
+    </div>
+  </div>
+
+  <!-- TRY AI NOW -->
+  <div class="try-ai" data-tour="try-ai">
+    <div class="try-ai-head">
+      <h3>✨ 體驗 AI 多代理人分析 <span class="spark">LIVE DEMO</span></h3>
+      <div style="font-size:11px;color:var(--ink-l)">貼上客戶互動內容 → AI 3 秒內產出摘要、貼標與行動建議</div>
+    </div>
+    <div class="try-ai-body">
+      <div class="try-input-wrap">
+        <textarea class="try-input" id="tryInput" placeholder="請輸入或貼上客戶互動內容（如通話逐字稿、客訴留言）...">客戶來電表示：我的信用卡昨天突然被停用，我嘗試線上補發卡片，但 OTP 簡訊一直沒收到，試了好幾次都失敗。我剛才到 ATM 想領錢也被擋下來，很急要用錢。你們是不是把我的卡設成黑名單？我要申訴！</textarea>
+        <div class="try-samples">
+          <span style="font-size:11px;color:var(--ink-l);align-self:center">範例：</span>
+          <div class="try-sample" data-s="1">📞 卡片停用爭議</div>
+          <div class="try-sample" data-s="2">💬 APP 操作困擾</div>
+          <div class="try-sample" data-s="3">📝 非本人消費</div>
+          <div class="try-sample" data-s="4">🎯 分期活動詢問</div>
+        </div>
+        <button class="btn primary" id="tryAnalyze" style="align-self:flex-start">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          啟動 AI 分析
+        </button>
+      </div>
+      <div class="try-output" id="tryOutput">
+        <div class="try-stages">
+          <div class="try-stage" id="ts1"><span class="emoji">🎯</span>Agent-1<br>摘要擷取</div>
+          <div class="try-stage" id="ts2"><span class="emoji">🏷</span>Agent-2<br>智慧貼標</div>
+          <div class="try-stage" id="ts3"><span class="emoji">📈</span>Agent-3<br>洞察建議</div>
+        </div>
+        <div class="try-placeholder" id="tryPh">點擊「啟動 AI 分析」開始體驗 · 過程會呼叫 GPT-4o</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="g g-2" style="margin-bottom:14px">
+    <div class="card">
+      <div class="card-h">
+        <div class="card-t"><span class="ind"></span>即時處理佇列 <span class="card-sub">· 自動串流</span></div>
+        <div class="card-sub"><span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ok);animation:pulse 2s infinite"></span> 即時連線中</div>
+      </div>
+      <div class="card-b np">
+        <div class="feed scroll" id="liveFeed"></div>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="card">
+        <div class="card-h">
+          <div class="card-t"><span class="ind"></span>AI Agent 執行狀態</div>
+          <div class="card-sub" id="agentTs">--</div>
+        </div>
+        <div class="card-b">
+          <div class="agent-stat">
+            <div class="agent-ic">A1</div>
+            <div>
+              <div class="agent-name">語意理解與摘要</div>
+              <div class="agent-desc">擷取客戶意圖 · 產出結構化摘要</div>
+              <div class="agent-meter"><div class="agent-meter-fill" style="width:94%"></div></div>
+            </div>
+            <div class="agent-val"><strong>2,950</strong>今日處理</div>
+          </div>
+          <div class="agent-stat">
+            <div class="agent-ic">A2</div>
+            <div>
+              <div class="agent-name">智慧貼標專家</div>
+              <div class="agent-desc">語意分析 · 知識庫規則比對</div>
+              <div class="agent-meter"><div class="agent-meter-fill run" style="width:82%"></div></div>
+            </div>
+            <div class="agent-val"><strong>2,908</strong>已貼標</div>
+          </div>
+          <div class="agent-stat">
+            <div class="agent-ic">A3</div>
+            <div>
+              <div class="agent-name">趨勢洞察專家</div>
+              <div class="agent-desc">彙整分析 · 產出行動建議</div>
+              <div class="agent-meter"><div class="agent-meter-fill" style="width:70%"></div></div>
+            </div>
+            <div class="agent-val"><strong>3</strong>份日報</div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-h"><div class="card-t"><span class="ind"></span>AI 洞察與預警</div></div>
+        <div class="card-b" style="padding:0">
+          <div style="padding:10px 14px;border-bottom:1px solid var(--border);font-size:12px"><span class="chip red dot">高</span> <strong>疑義社交工程</strong> 風險貼標連續 3 日↑，建議加強反詐宣導</div>
+          <div style="padding:10px 14px;border-bottom:1px solid var(--border);font-size:12px"><span class="chip yellow dot">中</span> 17:00-18:00 掛斷率達 2.34%，建議增派人力</div>
+          <div style="padding:10px 14px;font-size:12px"><span class="chip blue dot">資訊</span> 華得來密碼重置詢問量 +32%，建議 APP 站內通知</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="g g-21">
+    <div class="card">
+      <div class="card-h">
+        <div class="card-t"><span class="ind"></span>24 小時進線趨勢</div>
+        <div class="card-sub">尖峰 10:00-11:00 · 3,128 通</div>
+      </div>
+      <div class="card-b">
+        <svg class="chart" viewBox="0 0 600 180" preserveAspectRatio="none">
+          <defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C8102E" stop-opacity=".35"/><stop offset="1" stop-color="#C8102E" stop-opacity="0"/></linearGradient></defs>
+          <g>
+            <line class="chart-axis" x1="30" y1="20" x2="30" y2="160"/>
+            <line class="chart-axis" x1="30" y1="160" x2="590" y2="160"/>
+            <line class="chart-axis" x1="30" y1="60" x2="590" y2="60" stroke-dasharray="2,3"/>
+            <line class="chart-axis" x1="30" y1="110" x2="590" y2="110" stroke-dasharray="2,3"/>
+            <text class="chart-label" x="5" y="25">300</text>
+            <text class="chart-label" x="5" y="65">200</text>
+            <text class="chart-label" x="5" y="115">100</text>
+            <text class="chart-label" x="8" y="164">0</text>
+          </g>
+          <path class="chart-area" d="M30,160 L30,155 L53,150 L77,145 L100,140 L123,120 L147,85 L170,55 L193,40 L217,45 L240,60 L263,75 L287,80 L310,65 L333,55 L357,70 L380,85 L403,95 L427,70 L450,60 L473,75 L497,95 L520,110 L543,130 L567,145 L590,150 L590,160 Z"/>
+          <polyline class="chart-line" points="30,155 53,150 77,145 100,140 123,120 147,85 170,55 193,40 217,45 240,60 263,75 287,80 310,65 333,55 357,70 380,85 403,95 427,70 450,60 473,75 497,95 520,110 543,130 567,145 590,150"/>
+          <g fill="#C8102E">
+            <circle cx="193" cy="40" r="3"/>
+            <circle cx="450" cy="60" r="3"/>
+          </g>
+          <g class="chart-label">
+            <text x="30" y="175">0時</text><text x="170" y="175">6時</text><text x="310" y="175">12時</text>
+            <text x="450" y="175">18時</text><text x="585" y="175" text-anchor="end">24時</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h">
+        <div class="card-t"><span class="ind"></span>主問題類別分佈</div>
+        <div class="card-sub">今日 Top 5</div>
+      </div>
+      <div class="card-b">
+        <div style="display:flex;align-items:center;gap:20px">
+          <svg width="140" height="140" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="38" fill="none" stroke="#e5e7eb" stroke-width="18"/>
+            <circle cx="50" cy="50" r="38" fill="none" stroke="#C8102E" stroke-width="18" stroke-dasharray="143 239" transform="rotate(-90 50 50)"/>
+            <circle cx="50" cy="50" r="38" fill="none" stroke="#E06B7B" stroke-width="18" stroke-dasharray="48 239" stroke-dashoffset="-143" transform="rotate(-90 50 50)"/>
+            <circle cx="50" cy="50" r="38" fill="none" stroke="#f59e0b" stroke-width="18" stroke-dasharray="33 239" stroke-dashoffset="-191" transform="rotate(-90 50 50)"/>
+            <circle cx="50" cy="50" r="38" fill="none" stroke="#3b82f6" stroke-width="18" stroke-dasharray="15 239" stroke-dashoffset="-224" transform="rotate(-90 50 50)"/>
+            <text x="50" y="48" text-anchor="middle" font-size="11" font-weight="600" fill="#1f2937">3,128</text>
+            <text x="50" y="58" text-anchor="middle" font-size="6" fill="#9ca3af">總進線</text>
+          </svg>
+          <div class="donut-legend" style="flex:1">
+            <div class="donut-legend-i"><span style="display:flex;gap:6px;align-items:center"><span class="sw" style="background:#C8102E"></span>信用卡業務</span><span class="val">1,880 · 60.1%</span></div>
+            <div class="donut-legend-i"><span style="display:flex;gap:6px;align-items:center"><span class="sw" style="background:#E06B7B"></span>點數平台</span><span class="val">625 · 20.0%</span></div>
+            <div class="donut-legend-i"><span style="display:flex;gap:6px;align-items:center"><span class="sw" style="background:#f59e0b"></span>數位通路</span><span class="val">435 · 13.9%</span></div>
+            <div class="donut-legend-i"><span style="display:flex;gap:6px;align-items:center"><span class="sw" style="background:#3b82f6"></span>資料異動</span><span class="val">188 · 6.0%</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =================== LOGS =================== -->
+<section class="page" id="p-logs">
+  <div class="page-head">
+    <div>
+      <h1>客戶互動紀錄</h1>
+      <div class="ph-sub">語音通話、文字客服、意見訊息平台整合檢視</div>
+    </div>
+    <div class="page-head-actions">
+      <button class="btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>重新貼標</button>
+      <button class="btn primary">匯出 Excel</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="toolbar">
+      <div class="tb-filter on">全部 · 3,128</div>
+      <div class="tb-filter">🚨 風險 · 18</div>
+      <div class="tb-filter">⏳ 處理中 · 42</div>
+      <div class="tb-filter">✅ 已完成 · 2,950</div>
+      <div class="tb-filter">⚠ 待複核 · 118</div>
+      <span style="color:var(--ink-l);font-size:11px">|</span>
+      <div class="tb-filter">📞 語音</div>
+      <div class="tb-filter">💬 文字</div>
+      <div class="tb-filter">📝 訊息平台</div>
+      <div class="tb-spacer"></div>
+      <input class="search" style="width:200px;padding:6px 10px;border:1px solid var(--border);border-radius:5px" placeholder="🔍 搜尋...">
+    </div>
+    <table class="tbl" id="logTbl">
+      <thead>
+        <tr>
+          <th style="width:60px">管道</th>
+          <th style="width:100px">互動ID</th>
+          <th style="width:80px">時間</th>
+          <th style="width:130px">客戶</th>
+          <th>摘要 (AI Agent-1)</th>
+          <th style="width:280px">智慧貼標 (AI Agent-2)</th>
+          <th style="width:80px">狀態</th>
+        </tr>
+      </thead>
+      <tbody id="logTbody"></tbody>
+    </table>
+    <div class="pg-foot">
+      <span>顯示 1-10 筆，共 3,128 筆</span>
+      <div class="pager">
+        <button>‹</button><button class="on">1</button><button>2</button><button>3</button>
+        <button>...</button><button>313</button><button>›</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =================== TAGS =================== -->
+<section class="page" id="p-tags">
+  <div class="page-head">
+    <div>
+      <h1>智慧貼標庫</h1>
+      <div class="ph-sub">四大分類標籤體系 · 點擊標籤查看命中案件</div>
+    </div>
+    <div class="page-head-actions">
+      <button class="btn">📥 匯入知識庫</button>
+      <button class="btn primary">+ 新增標籤</button>
+    </div>
+  </div>
+
+  <div class="kpi-row" style="grid-template-columns:repeat(4,1fr);margin-bottom:14px">
+    <div class="kpi">
+      <div class="kpi-label">💬 主問題標籤</div>
+      <div class="kpi-num" style="font-size:24px">12<span style="font-size:14px;color:var(--ink-l)">類</span></div>
+      <div class="kpi-delta up">本月命中 2,950 次</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">⚠ 客戶痛點標籤</div>
+      <div class="kpi-num" style="font-size:24px">12<span style="font-size:14px;color:var(--ink-l)">類</span></div>
+      <div class="kpi-delta up">本月命中 1,240 次</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">🚨 風險標籤</div>
+      <div class="kpi-num" style="font-size:24px">12<span style="font-size:14px;color:var(--ink-l)">類</span></div>
+      <div class="kpi-delta down">本月命中 128 次</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">💡 改善建議標籤</div>
+      <div class="kpi-num" style="font-size:24px">12<span style="font-size:14px;color:var(--ink-l)">類</span></div>
+      <div class="kpi-delta up">本月命中 310 次</div>
+    </div>
+  </div>
+
+  <div class="tag-lib">
+    <div class="tag-group-card">
+      <div class="tag-group-h blue"><div class="gct">💬 主問題貼標 <span class="gccnt">· 2,950 次命中</span></div><button class="btn ghost" style="padding:3px 8px">管理</button></div>
+      <div class="tag-list">
+        <span class="tag">帳戶餘額查詢 <span class="cnt">412</span></span>
+        <span class="tag">扣款紀錄查詢 <span class="cnt">378</span></span>
+        <span class="tag">轉帳失敗 <span class="cnt">289</span></span>
+        <span class="tag">入帳未成功 <span class="cnt">243</span></span>
+        <span class="tag">信用卡刷卡失敗 <span class="cnt">221</span></span>
+        <span class="tag">非本人消費 <span class="cnt">187</span></span>
+        <span class="tag">卡片停用 <span class="cnt">178</span></span>
+        <span class="tag">OTP驗證失敗 <span class="cnt">165</span></span>
+        <span class="tag">裝置綁定失敗 <span class="cnt">142</span></span>
+        <span class="tag">密碼錯誤 <span class="cnt">128</span></span>
+        <span class="tag">申請進度查詢 <span class="cnt">98</span></span>
+        <span class="tag">商品權益說明 <span class="cnt">76</span></span>
+      </div>
+    </div>
+    <div class="tag-group-card">
+      <div class="tag-group-h red"><div class="gct">⚠ 客戶痛點貼標 <span class="gccnt">· 1,240 次命中</span></div><button class="btn ghost" style="padding:3px 8px">管理</button></div>
+      <div class="tag-list">
+        <span class="tag">條款說明不清 <span class="cnt">165</span></span>
+        <span class="tag">專有名詞難理解 <span class="cnt">142</span></span>
+        <span class="tag">操作流程步驟多 <span class="cnt">138</span></span>
+        <span class="tag">畫面指引不明 <span class="cnt">125</span></span>
+        <span class="tag">驗證流程繁瑣 <span class="cnt">118</span></span>
+        <span class="tag">多次轉接重複 <span class="cnt">98</span></span>
+        <span class="tag">無法即時查進度 <span class="cnt">89</span></span>
+        <span class="tag">系統與實際不同 <span class="cnt">76</span></span>
+        <span class="tag">情緒不滿或焦躁 <span class="cnt">72</span></span>
+        <span class="tag">權益比同業差 <span class="cnt">58</span></span>
+        <span class="tag">處理結果不滿意 <span class="cnt">44</span></span>
+        <span class="tag">櫃台等候時間長 <span class="cnt">15</span></span>
+      </div>
+    </div>
+    <div class="tag-group-card">
+      <div class="tag-group-h green"><div class="gct">🚨 風險貼標 <span class="gccnt">· 128 次命中</span></div><button class="btn ghost" style="padding:3px 8px">管理</button></div>
+      <div class="tag-list">
+        <span class="tag">疑義社交工程 <span class="cnt">28</span></span>
+        <span class="tag">非本人操作疑慮 <span class="cnt">24</span></span>
+        <span class="tag">客戶要求不核身 <span class="cnt">18</span></span>
+        <span class="tag">情緒或激烈抱怨 <span class="cnt">15</span></span>
+        <span class="tag">表示申訴投訴 <span class="cnt">12</span></span>
+        <span class="tag">涉及大額交易 <span class="cnt">10</span></span>
+        <span class="tag">客訴案件再來電 <span class="cnt">8</span></span>
+        <span class="tag">未依SOP作業 <span class="cnt">6</span></span>
+        <span class="tag">人工判斷風險 <span class="cnt">4</span></span>
+        <span class="tag">資料填寫不完整 <span class="cnt">2</span></span>
+        <span class="tag">前後回覆不一致 <span class="cnt">1</span></span>
+        <span class="tag">權益認知落差 <span class="cnt">0</span></span>
+      </div>
+    </div>
+    <div class="tag-group-card">
+      <div class="tag-group-h yellow"><div class="gct">💡 改善建議貼標 <span class="gccnt">· 310 次命中</span></div><button class="btn ghost" style="padding:3px 8px">管理</button></div>
+      <div class="tag-list">
+        <span class="tag">簡化驗證流程 <span class="cnt">52</span></span>
+        <span class="tag">減少重複輸入 <span class="cnt">44</span></span>
+        <span class="tag">增加自助查詢 <span class="cnt">38</span></span>
+        <span class="tag">強化APP引導 <span class="cnt">32</span></span>
+        <span class="tag">優化錯誤訊息 <span class="cnt">28</span></span>
+        <span class="tag">話術內容標準化 <span class="cnt">26</span></span>
+        <span class="tag">條款說明易讀 <span class="cnt">22</span></span>
+        <span class="tag">高頻問題自動化 <span class="cnt">20</span></span>
+        <span class="tag">FAQ內容補齊 <span class="cnt">18</span></span>
+        <span class="tag">教育訓練加強 <span class="cnt">12</span></span>
+        <span class="tag">重複案件追蹤 <span class="cnt">10</span></span>
+        <span class="tag">審核流程簡化 <span class="cnt">8</span></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =================== AGENT =================== -->
+<section class="page" id="p-agent">
+  <div class="page-head">
+    <div>
+      <h1>AI Agent 監控</h1>
+      <div class="ph-sub">Copilot Studio 多代理人流程執行狀況 · Power Automate 自動化排程</div>
+    </div>
+    <div class="page-head-actions">
+      <button class="btn" id="stopPipe">⏸ 暫停</button>
+      <button class="btn primary" id="runPipe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>手動觸發</button>
+    </div>
+  </div>
+
+  <div class="kpi-row" style="grid-template-columns:repeat(4,1fr);margin-bottom:14px">
+    <div class="kpi"><div class="kpi-label">⚡ 今日執行次數</div><div class="kpi-num" style="font-size:24px">2,950</div><div class="kpi-delta flat">每日平均 3,000</div></div>
+    <div class="kpi"><div class="kpi-label">⏱ 平均處理時間</div><div class="kpi-num" style="font-size:24px">6.8<span style="font-size:14px;color:var(--ink-l)">秒</span></div><div class="kpi-delta up">▼ 0.4s</div></div>
+    <div class="kpi"><div class="kpi-label">✅ 成功率</div><div class="kpi-num" style="font-size:24px;color:var(--ok)">99.4%</div><div class="kpi-delta flat">3 筆失敗已重試</div></div>
+    <div class="kpi"><div class="kpi-label">📊 Token 消耗 (今日)</div><div class="kpi-num" style="font-size:24px">4.2<span style="font-size:14px;color:var(--ink-l)">M</span></div><div class="kpi-delta flat">預算使用 21%</div></div>
+  </div>
+
+  <div class="card" style="margin-bottom:14px">
+    <div class="card-h"><div class="card-t"><span class="ind"></span>Pipeline 流程</div><div class="card-sub" id="pipeStat">待命中</div></div>
+    <div class="card-b">
+      <!-- Data sources -->
+      <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+        <div style="flex:1;min-width:140px;background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:10px;font-size:12px">
+          <div style="font-weight:600;margin-bottom:4px">📞 語音通話</div><div style="color:var(--ink-l);font-size:11px">1,820 筆 · 已接收</div>
+        </div>
+        <div style="flex:1;min-width:140px;background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:10px;font-size:12px">
+          <div style="font-weight:600;margin-bottom:4px">💬 文字客服</div><div style="color:var(--ink-l);font-size:11px">850 筆 · 已接收</div>
+        </div>
+        <div style="flex:1;min-width:140px;background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:10px;font-size:12px">
+          <div style="font-weight:600;margin-bottom:4px">📝 意見訊息</div><div style="color:var(--ink-l);font-size:11px">280 筆 · 已接收</div>
+        </div>
+        <div style="flex:1;min-width:140px;background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:10px;font-size:12px">
+          <div style="font-weight:600;margin-bottom:4px">📊 話務報表</div><div style="color:var(--ink-l);font-size:11px">已同步</div>
+        </div>
+      </div>
+      <div style="text-align:center;color:var(--red);font-size:18px;margin-bottom:10px">⬇ Power Automate 觸發</div>
+      <div class="pipe-stage">
+        <div class="pipe-card" id="pc1">
+          <div class="pc-head"><span class="pc-num">AGENT 1</span><span class="pc-st">待命</span></div>
+          <div class="pc-name">語意理解與摘要專家</div>
+          <div class="pc-stat">吞吐量: -- 筆/秒</div>
+        </div>
+        <div class="pipe-arrow">➤</div>
+        <div class="pipe-card" id="pc2">
+          <div class="pc-head"><span class="pc-num">AGENT 2</span><span class="pc-st">待命</span></div>
+          <div class="pc-name">語意分析與智慧貼標專家</div>
+          <div class="pc-stat">吞吐量: -- 筆/秒</div>
+        </div>
+        <div class="pipe-arrow">➤</div>
+        <div class="pipe-card" id="pc3">
+          <div class="pc-head"><span class="pc-num">AGENT 3</span><span class="pc-st">待命</span></div>
+          <div class="pc-name">趨勢分析與決策洞察專家</div>
+          <div class="pc-stat">吞吐量: -- 筆/秒</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h">
+      <div class="card-t"><span class="ind"></span>即時執行日誌</div>
+      <button class="btn ghost" style="padding:3px 8px" onclick="document.getElementById('pipeLog').innerHTML=''">清除</button>
+    </div>
+    <div class="card-b">
+      <div class="log-box scroll" id="pipeLog">
+<div><span class="ts">08:00:12</span><span class="lvl-info">[Scheduler]</span> 排程啟動 · Pipeline=customer_insight_daily</div>
+<div><span class="ts">08:00:13</span><span class="lvl-ok">[Power Automate]</span> 資料收集完成 · 共 2,950 筆</div>
+<div><span class="ts">08:00:14</span><span class="lvl-ok">[Agent-1]</span> 啟動 · batch_id=b20260418_001</div>
+<div><span class="ts">08:00:22</span><span class="lvl-ok">[Agent-1]</span> 完成 batch 1/3 (990 筆) · 耗時 8.1s</div>
+<div><span class="ts">08:00:30</span><span class="lvl-ok">[Agent-1]</span> 完成 batch 2/3 (985 筆) · 耗時 7.9s</div>
+<div><span class="ts">08:00:38</span><span class="lvl-ok">[Agent-1]</span> 完成 batch 3/3 (975 筆) · 耗時 8.2s</div>
+<div><span class="ts">08:00:39</span><span class="lvl-ok">[Agent-2]</span> 啟動 · 知識庫版本 v2.4.1</div>
+<div><span class="ts">08:00:42</span><span class="lvl-warn">[Agent-2]</span> 3 筆標籤信心值 &lt; 0.7，已標記「待人工複核」</div>
+<div><span class="ts">08:00:58</span><span class="lvl-ok">[Agent-2]</span> 貼標完成 · 主問題 2,950 · 痛點 1,240 · 風險 128 · 改善 310</div>
+<div><span class="ts">08:00:59</span><span class="lvl-ok">[Agent-3]</span> 啟動 · 生成營運日報</div>
+<div><span class="ts">08:01:05</span><span class="lvl-ok">[Agent-3]</span> 日報完成 · 覆蓋率 94.3%</div>
+<div><span class="ts">08:01:06</span><span class="lvl-ok">[Power Automate]</span> 推送至 Dataverse · 通知主管群組</div>
+<div><span class="ts">08:01:06</span><span class="lvl-ok">[Pipeline]</span> ✓ 執行成功 · 總耗時 54s</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =================== COPILOT =================== -->
+<section class="page" id="p-copilot">
+  <div class="page-head">
+    <div>
+      <h1>Copilot 助理</h1>
+      <div class="ph-sub">透過自然語言查詢客服資料 · 即時產出洞察與行動建議</div>
+    </div>
+    <div class="page-head-actions">
+      <span style="font-size:11px;color:var(--ink-l)">模型：</span>
+      <select class="btn" style="padding:6px 10px"><option>GPT-4o (Copilot Studio)</option><option>GPT-4o-mini</option></select>
+      <button class="btn" onclick="newChat()">+ 新對話</button>
+    </div>
+  </div>
+
+  <div class="chat-wrap">
+    <div class="chat-box">
+      <div class="chat-h">
+        <div class="copi">C</div>
+        <div>
+          <h3>客服智能助理</h3>
+          <div class="ststat">🟢 線上 · 知識庫版本 v2.4.1</div>
+        </div>
+      </div>
+      <div class="chat-body scroll" id="chatBody">
+        <div class="msg bot"><div class="msg-av">C</div><div class="bubble">您好 王組長 👋<br>我是客服 Copilot 智能助理，可以協助您查詢客服資料、分析趨勢、產出行銷名單。<br>請問您要詢問什麼服務內容？
+          <div class="action-row">
+            <span class="action-btn" onclick="askPrompt('想了解12月普發現金議題客戶進線概況?')">💰 普發現金進線</span>
+            <span class="action-btn" onclick="askPrompt('今日掛斷率是否異常?')">📊 今日掛斷率</span>
+            <span class="action-btn" onclick="askPrompt('最近客訴熱點為何?')">🔥 客訴熱點</span>
+          </div>
+        </div></div>
+      </div>
+      <div class="quick-bar">
+        <div class="q" onclick="askPrompt('想了解12月客戶進線概況?')">12月客戶進線</div>
+        <div class="q" onclick="askPrompt('提供12月行銷名單')">12月行銷名單</div>
+        <div class="q" onclick="askPrompt('風險案件有哪些?')">今日風險案件</div>
+        <div class="q" onclick="askPrompt('卡片停用相關的客戶痛點?')">卡片停用痛點</div>
+      </div>
+      <div class="chat-input">
+        <input id="chatInput" placeholder="請輸入您的問題..." onkeydown="if(event.key==='Enter')sendChat()">
+        <button onclick="sendChat()">送出</button>
+      </div>
+    </div>
+
+    <div class="chat-side">
+      <div class="card">
+        <div class="card-h"><div class="card-t"><span class="ind"></span>歷史對話</div></div>
+        <div class="card-b" style="padding:8px">
+          <div class="hist-item on">12月普發現金查詢<span class="tm">今日 10:24</span></div>
+          <div class="hist-item">客訴熱點分析<span class="tm">今日 09:50</span></div>
+          <div class="hist-item">APP 裝置綁定趨勢<span class="tm">昨日 16:32</span></div>
+          <div class="hist-item">信用卡催繳影響<span class="tm">昨日 11:08</span></div>
+          <div class="hist-item">小夜班排班建議<span class="tm">04/16</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-h"><div class="card-t"><span class="ind"></span>資料來源狀態</div></div>
+        <div class="card-b" style="padding:12px;font-size:12px;line-height:1.8">
+          <div><span class="ok-badge">●</span> 語音通話紀錄 · 最近更新 2 分前</div>
+          <div><span class="ok-badge">●</span> 文字客服紀錄 · 即時同步</div>
+          <div><span class="ok-badge">●</span> 意見訊息平台 · 最近更新 5 分前</div>
+          <div><span class="ok-badge">●</span> 話務報表 · 每小時同步</div>
+          <div><span class="warn-badge">●</span> CRM 客戶分群 · 每日 00:00 更新</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =================== REPORT =================== -->
+<section class="page" id="p-report">
+  <div class="page-head">
+    <div>
+      <h1>營運日報</h1>
+      <div class="ph-sub">AI 自動生成 · 資料覆蓋率 94.3% · 取代人工製作值班工作記要</div>
+    </div>
+    <div class="page-head-actions">
+      <select class="btn" style="padding:6px 10px"><option>2026/04/18 (今日)</option><option>2026/04/17</option><option>2026/04/16</option></select>
+      <button class="btn">📧 寄送主管</button>
+      <button class="btn primary">📄 匯出 PDF</button>
+    </div>
+  </div>
+
+  <div class="hint" style="margin-bottom:14px">
+    <span>💡</span>
+    <div>此日報由 <strong>AI Agent-3</strong> 於 08:01:05 自動生成，取代過往需由客服組長手動整理的值班工作記要。覆蓋率 94.3%，節省約 2.5 小時/日。</div>
+  </div>
+
+  <div class="report-doc">
+    <h2>華南銀行 客戶服務部 · 營運日報</h2>
+    <div class="rdate">📅 2026 年 4 月 18 日 (週六) · 由 AI Agent-3 自動生成 · 分析基期：00:00-08:00</div>
+
+    <h3>一、營運概況結論</h3>
+    <ul>
+      <li>量能及通話服務水準維持穩定，未發生系統性異常。</li>
+      <li>主要來電集中於信用卡服務與點數平台兌換問題，屬於預期常態業務。</li>
+      <li><strong>10:00</strong> 發送信用卡催繳簡訊 <strong>(1,068 封)</strong>；<strong>11:30</strong> 發送信用卡扣帳失敗簡訊 <strong>(4,497 封)</strong>。</li>
+      <li>大夜警示件數 收到：<strong>9 件</strong>，完成件數：<strong>7 件</strong>；未完成 2 件已轉交日班追蹤。</li>
+    </ul>
+
+    <h3>二、來電類型概況</h3>
+    <table>
+      <tr><th>問題類別</th><th>重點內容摘要</th><th>件數</th><th>高峰區間</th></tr>
+      <tr><td>信用卡服務</td><td>補發信用卡帳單、年費諮詢、利息與違約金減免</td><td>1,880</td><td>全日</td></tr>
+      <tr><td>點數平台</td><td>華得來代客兌換、密碼重置問題</td><td>625</td><td>日班/小夜</td></tr>
+      <tr><td>數位通路</td><td>行動支付申請、APP 裝置綁定</td><td>435</td><td>全日</td></tr>
+      <tr><td>資料異動</td><td>續卡寄送地址變更、信用卡資料更新</td><td>188</td><td>全日</td></tr>
+    </table>
+
+    <h3>三、服務品質指標分析</h3>
+    <ul>
+      <li><strong>掛斷率監控：</strong>今日整體掛斷率維持穩定，但在 17:00-18:00 出現當日最高峰 <strong>(2.34%)</strong>。</li>
+      <li><strong>原因分析：</strong>小夜班交接及晚餐輪值時段，進線達客戶下班時間，連線較為集中。</li>
+      <li><strong>應變措施：</strong>後續若發生類似情況，將由現場值班經理適時調整排班及休息時間，以確保尖峰時段接聽率。</li>
+    </ul>
+    <div class="metric-row">
+      <div class="metric-chip">總進線量 <strong>3,128</strong> 通</div>
+      <div class="metric-chip">接通率 <strong>97.9%</strong></div>
+      <div class="metric-chip">平均等候 <strong>18</strong> 秒</div>
+      <div class="metric-chip">SL (20秒內) <strong>92.3%</strong></div>
+      <div class="metric-chip">平均通話 <strong>3:42</strong></div>
+    </div>
+
+    <h3>四、AI 智慧洞察與建議</h3>
+    <ul>
+      <li>🔍 偵測到「<strong>華得來密碼重置</strong>」問題持續三天上升趨勢 (+32%)，建議發佈 APP 內站通知說明。</li>
+      <li>🔍 信用卡催繳簡訊發送後 30 分鐘內，相關詢問來電增加 <strong>42%</strong>，建議簡訊加入 FAQ 連結。</li>
+      <li>🔍 17:00-18:00 掛斷率偏高，建議增派 1-2 位人力值守此時段。</li>
+      <li>🔍 風險貼標「<strong>疑義社交工程</strong>」連續 3 日上升，已同步反詐防制小組。</li>
+    </ul>
+
+    <h3>五、重點案件追蹤</h3>
+    <table>
+      <tr><th>案件編號</th><th>類型</th><th>狀態</th><th>負責人</th></tr>
+      <tr><td class="mono">C20260418-0087</td><td>大額交易爭議</td><td><span class="chip warn dot">追蹤中</span></td><td>林雅婷</td></tr>
+      <tr><td class="mono">C20260418-0132</td><td>客訴再來電</td><td><span class="chip ok dot">已結案</span></td><td>張志豪</td></tr>
+      <tr><td class="mono">C20260418-0205</td><td>社交工程疑義</td><td><span class="chip risk dot">緊急</span></td><td>王大明</td></tr>
+    </table>
+
+    <p style="margin-top:24px;padding-top:14px;border-top:1px solid var(--border);font-size:11px;color:var(--ink-l);text-align:center">
+      本日報由 Copilot Studio AI Agent-3 自動生成 · 資料覆蓋率 94.3% · 若有疑問請聯繫客服AI先鋒隊
+    </p>
+  </div>
+</section>
+
+<!-- =================== ANALYTICS =================== -->
+<section class="page" id="p-analytics">
+  <div class="page-head">
+    <div><h1>話務分析</h1><div class="ph-sub">深度分析話務指標與客戶互動行為</div></div>
+    <div class="page-head-actions">
+      <select class="btn" style="padding:6px 10px"><option>本月</option><option>本季</option><option>本年</option></select>
+      <button class="btn primary">匯出分析</button>
+    </div>
+  </div>
+
+  <div class="kpi-row" style="grid-template-columns:repeat(4,1fr);margin-bottom:14px">
+    <div class="kpi"><div class="kpi-label">本月總進線量</div><div class="kpi-num" style="font-size:24px">94,128</div><div class="kpi-delta up">▲ 6.8%</div></div>
+    <div class="kpi"><div class="kpi-label">平均掛斷率</div><div class="kpi-num" style="font-size:24px">0.68%</div><div class="kpi-delta up">▼ 0.12%</div></div>
+    <div class="kpi"><div class="kpi-label">客戶滿意度 NPS</div><div class="kpi-num" style="font-size:24px">8.7</div><div class="kpi-delta up">▲ 0.3</div></div>
+    <div class="kpi"><div class="kpi-label">首次解決率 FCR</div><div class="kpi-num" style="font-size:24px">83.2%</div><div class="kpi-delta up">▲ 2.1%</div></div>
+  </div>
+
+  <div class="g g-21" style="margin-bottom:14px">
+    <div class="card">
+      <div class="card-h"><div class="card-t"><span class="ind"></span>本月進線趨勢</div></div>
+      <div class="card-b">
+        <svg class="chart" viewBox="0 0 600 200">
+          <defs><linearGradient id="ga2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C8102E" stop-opacity=".3"/><stop offset="1" stop-color="#C8102E" stop-opacity="0"/></linearGradient></defs>
+          <line class="chart-axis" x1="30" y1="20" x2="30" y2="180"/>
+          <line class="chart-axis" x1="30" y1="180" x2="590" y2="180"/>
+          <line class="chart-axis" x1="30" y1="70" x2="590" y2="70" stroke-dasharray="2,3"/>
+          <line class="chart-axis" x1="30" y1="125" x2="590" y2="125" stroke-dasharray="2,3"/>
+          <polyline class="chart-line" points="30,140 78,135 126,120 174,90 222,80 270,65 318,85 366,55 414,45 462,60 510,75 558,50 590,40"/>
+          <path fill="url(#ga2)" d="M30,140 L78,135 L126,120 L174,90 L222,80 L270,65 L318,85 L366,55 L414,45 L462,60 L510,75 L558,50 590,40 L590,180 L30,180 Z"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><div class="card-t"><span class="ind"></span>掛斷率時段分佈</div></div>
+      <div class="card-b">
+        <div style="display:grid;grid-template-columns:repeat(12,1fr);gap:2px;align-items:end;height:150px">
+          <div style="background:#C8102E;height:2%;border-radius:2px 2px 0 0" title="0時 0%"></div>
+          <div style="background:#C8102E;height:2%;border-radius:2px 2px 0 0" title="2時 0%"></div>
+          <div style="background:#C8102E;height:2%;border-radius:2px 2px 0 0" title="4時 0%"></div>
+          <div style="background:#C8102E;height:2%;border-radius:2px 2px 0 0" title="6時 0%"></div>
+          <div style="background:#C8102E;height:2%;border-radius:2px 2px 0 0" title="8時 0%"></div>
+          <div style="background:#E06B7B;height:45%;border-radius:2px 2px 0 0" title="10時 1.37%"></div>
+          <div style="background:#E06B7B;height:55%;border-radius:2px 2px 0 0" title="12時 1.74%"></div>
+          <div style="background:#E06B7B;height:43%;border-radius:2px 2px 0 0" title="14時 1.33%"></div>
+          <div style="background:#C8102E;height:15%;border-radius:2px 2px 0 0" title="16時 0.43%"></div>
+          <div style="background:#ef4444;height:85%;border-radius:2px 2px 0 0" title="18時 2.34% ⚠"></div>
+          <div style="background:#E06B7B;height:30%;border-radius:2px 2px 0 0" title="20時 0.91%"></div>
+          <div style="background:#ef4444;height:85%;border-radius:2px 2px 0 0" title="23時 2.34%"></div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(12,1fr);gap:2px;margin-top:6px;font-size:9px;color:var(--ink-l);text-align:center">
+          <span>0</span><span>2</span><span>4</span><span>6</span><span>8</span><span>10</span><span>12</span><span>14</span><span>16</span><span>18</span><span>20</span><span>23</span>
+        </div>
+        <div style="margin-top:10px;font-size:11px;color:var(--ink-s)">⚠ 18時、23時掛斷率偏高 (2.34%)</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="g g-3">
+    <div class="card">
+      <div class="card-h"><div class="card-t"><span class="ind"></span>Top 10 客戶痛點</div></div>
+      <div class="card-b" style="padding:0">
+        <table class="tbl">
+          <tr><td>條款說明不清</td><td style="text-align:right"><span class="chip red">165</span></td></tr>
+          <tr><td>專有名詞難理解</td><td style="text-align:right"><span class="chip red">142</span></td></tr>
+          <tr><td>操作流程步驟多</td><td style="text-align:right"><span class="chip red">138</span></td></tr>
+          <tr><td>畫面指引不明</td><td style="text-align:right"><span class="chip yellow">125</span></td></tr>
+          <tr><td>驗證流程繁瑣</td><td style="text-align:right"><span class="chip yellow">118</span></td></tr>
+          <tr><td>多次轉接重複</td><td style="text-align:right"><span class="chip yellow">98</span></td></tr>
+          <tr><td>無法即時查進度</td><td style="text-align:right"><span class="chip grey">89</span></td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-h"><div class="card-t"><span class="ind"></span>Top 10 主問題</div></div>
+      <div class="card-b" style="padding:0">
+        <table class="tbl">
+          <tr><td>帳戶餘額查詢</td><td style="text-align:right"><span class="chip blue">412</span></td></tr>
+          <tr><td>扣款紀錄查詢</td><td style="text-align:right"><span class="chip blue">378</span></td></tr>
+          <tr><td>轉帳失敗</td><td style="text-align:right"><span class="chip blue">289</span></td></tr>
+          <tr><td>入帳未成功</td><td style="text-align:right"><span class="chip blue">243</span></td></tr>
+          <tr><td>信用卡刷卡失敗</td><td style="text-align:right"><span class="chip blue">221</span></td></tr>
+          <tr><td>非本人消費</td><td style="text-align:right"><span class="chip red">187</span></td></tr>
+          <tr><td>卡片停用</td><td style="text-align:right"><span class="chip blue">178</span></td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-h"><div class="card-t"><span class="ind"></span>Top 10 改善建議</div></div>
+      <div class="card-b" style="padding:0">
+        <table class="tbl">
+          <tr><td>簡化驗證流程</td><td style="text-align:right"><span class="chip yellow">52</span></td></tr>
+          <tr><td>減少重複輸入</td><td style="text-align:right"><span class="chip yellow">44</span></td></tr>
+          <tr><td>增加自助查詢</td><td style="text-align:right"><span class="chip yellow">38</span></td></tr>
+          <tr><td>強化APP引導</td><td style="text-align:right"><span class="chip yellow">32</span></td></tr>
+          <tr><td>優化錯誤訊息</td><td style="text-align:right"><span class="chip yellow">28</span></td></tr>
+          <tr><td>話術內容標準化</td><td style="text-align:right"><span class="chip yellow">26</span></td></tr>
+          <tr><td>條款說明易讀</td><td style="text-align:right"><span class="chip yellow">22</span></td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =================== MARKETING =================== -->
+<section class="page" id="p-marketing">
+  <div class="page-head">
+    <div><h1>精準行銷</h1><div class="ph-sub">客戶互動洞察驅動之名單產製 · 從客服資料輸出到 CRM</div></div>
+    <div class="page-head-actions">
+      <button class="btn">📋 名單歷史</button>
+      <button class="btn primary" onclick="generateMktList()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>產生名單</button>
+    </div>
+  </div>
+
+  <div class="card mkt-form">
+    <div class="section-t">名單條件設定</div>
+    <div class="mkt-form-row">
+      <div class="fld"><label>分析區間</label><select><option>2026/04 (本月)</option><option>2026/03</option><option>自訂區間</option></select></div>
+      <div class="fld"><label>資料來源</label><select><option>全部互動紀錄</option><option>語音通話</option><option>文字客服</option><option>意見訊息</option></select></div>
+      <div class="fld"><label>客群篩選</label><select><option>全部客戶</option><option>潛在客戶</option><option>既有客戶</option><option>高價值客戶</option></select></div>
+      <div class="fld"><label>預估轉換率</label><select><option>全部</option><option>&gt; 30%</option><option>&gt; 20%</option><option>&gt; 10%</option></select></div>
+    </div>
+
+    <div class="section-t">行銷主題</div>
+    <div class="chk-group">
+      <label class="chk on"><input type="checkbox" checked>💳 信用卡優惠</label>
+      <label class="chk on"><input type="checkbox" checked>💰 貸款需求</label>
+      <label class="chk on"><input type="checkbox" checked>📱 SnY帳戶</label>
+      <label class="chk"><input type="checkbox">💎 財富管理</label>
+      <label class="chk"><input type="checkbox">🏠 房貸轉介</label>
+      <label class="chk"><input type="checkbox">🌐 外匯服務</label>
+    </div>
+
+    <div class="section-t">觸發情境</div>
+    <div class="chk-group">
+      <label class="chk on"><input type="checkbox" checked>新戶</label>
+      <label class="chk on"><input type="checkbox" checked>行銷活動詢問</label>
+      <label class="chk on"><input type="checkbox" checked>分期詢問</label>
+      <label class="chk"><input type="checkbox">額度調升</label>
+      <label class="chk"><input type="checkbox">APP 操作諮詢</label>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h">
+      <div class="card-t"><span class="ind"></span>產出名單 <span class="card-sub" id="mktCount">· 待產生</span></div>
+      <div style="display:flex;gap:6px">
+        <button class="btn" id="mktExcel" disabled>📄 匯出 Excel</button>
+        <button class="btn" id="mktCRM" disabled>🔗 推送 CRM</button>
+        <button class="btn primary" id="mktMail" disabled>📧 寄送至信箱</button>
+      </div>
+    </div>
+    <div class="card-b np">
+      <table class="tbl" id="mktTable">
+        <thead>
+          <tr>
+            <th style="width:40px"><input type="checkbox"></th>
+            <th>UID</th><th>客戶分群</th><th>特徵</th><th>需求</th>
+            <th>行銷建議</th><th>預估轉換率</th><th>觸發管道</th>
+          </tr>
+        </thead>
+        <tbody id="mktBody">
+          <tr><td colspan="8" style="text-align:center;padding:40px;color:var(--ink-l)">點擊「產生名單」開始分析，AI 會從客戶互動紀錄中識別出符合條件的潛在客戶</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- =================== SETTINGS =================== -->
+<section class="page" id="p-settings">
+  <div class="page-head"><div><h1>系統設定</h1><div class="ph-sub">使用者權限、知識庫版本、自動化排程設定</div></div></div>
+
+  <div class="g g-21" style="margin-bottom:14px">
+    <div class="card">
+      <div class="card-h"><div class="card-t"><span class="ind"></span>使用者權限</div></div>
+      <table class="tbl">
+        <thead><tr><th>姓名</th><th>職務</th><th>權限等級</th><th>狀態</th></tr></thead>
+        <tbody>
+          <tr><td><strong>王大明</strong></td><td>客服組長</td><td><span class="chip red">管理員</span></td><td><span class="chip ok dot">啟用</span></td></tr>
+          <tr><td><strong>陳小華</strong></td><td>行銷規劃</td><td><span class="chip blue">編輯者</span></td><td><span class="chip ok dot">啟用</span></td></tr>
+          <tr><td><strong>李志明</strong></td><td>數位客服</td><td><span class="chip blue">編輯者</span></td><td><span class="chip ok dot">啟用</span></td></tr>
+          <tr><td><strong>林雅婷</strong></td><td>業務規劃</td><td><span class="chip blue">編輯者</span></td><td><span class="chip ok dot">啟用</span></td></tr>
+          <tr><td><strong>張志豪</strong></td><td>客訴處理</td><td><span class="chip grey">檢視者</span></td><td><span class="chip ok dot">啟用</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-h"><div class="card-t"><span class="ind"></span>知識庫管理</div></div>
+      <div class="card-b">
+        <div style="font-size:13px;line-height:2">
+          <div><strong>當前版本：</strong>v2.4.1 <span class="chip ok">已發佈</span></div>
+          <div><strong>更新時間：</strong>2026/04/15</div>
+          <div><strong>標籤總數：</strong>48 個 (4 大類)</div>
+          <div><strong>規則數：</strong>127 條</div>
+          <div><strong>訓練樣本：</strong>12,480 筆</div>
+          <div style="margin-top:10px"><button class="btn primary">管理知識庫</button> <button class="btn">版本歷史</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><div class="card-t"><span class="ind"></span>自動化排程 (Power Automate)</div></div>
+    <table class="tbl">
+      <thead><tr><th>流程名稱</th><th>排程</th><th>上次執行</th><th>下次執行</th><th>狀態</th></tr></thead>
+      <tbody>
+        <tr><td>客戶互動資料彙整</td><td>每日 08:00</td><td>08:01:06</td><td>明日 08:00</td><td><span class="chip ok dot">正常</span></td></tr>
+        <tr><td>AI 貼標流程</td><td>每 15 分鐘</td><td>10:45:12</td><td>11:00:00</td><td><span class="chip ok dot">正常</span></td></tr>
+        <tr><td>營運日報生成</td><td>每日 08:00 / 20:00</td><td>08:01:05</td><td>20:00:00</td><td><span class="chip ok dot">正常</span></td></tr>
+        <tr><td>風險案件通知</td><td>即時觸發</td><td>10:32:48</td><td>即時</td><td><span class="chip ok dot">正常</span></td></tr>
+        <tr><td>行銷名單同步 CRM</td><td>每週一 09:00</td><td>04/14 09:02</td><td>04/21 09:00</td><td><span class="chip ok dot">正常</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+</main>
+
+</div>
+
+<!-- DRAWER -->
+<div class="mask" id="mask">
+  <aside class="drawer scroll" id="drawer"></aside>
+</div>
+
+<!-- TOASTS -->
+<div class="toasts" id="toasts"></div>
+
+<!-- DEMO BAR -->
+<div class="demo-bar" id="demoBar">
+  <div class="dm-t"><span class="dm-dot"></span> <strong>自動導覽進行中</strong> · <span id="demoStep">準備開始...</span></div>
+  <button onclick="stopDemo()">⏹ 結束</button>
+</div>
+
+<!-- CHART TOOLTIP -->
+<div class="chart-tip" id="chartTip"></div>
+
+<!-- WELCOME / TOUR -->
+<div class="welcome-mask" id="welcomeMask">
+  <div class="welcome-card">
+    <div class="welcome-hero">
+      <div class="welcome-logo">H</div>
+      <h2>歡迎使用 客服PLUS 智能平台</h2>
+      <p>Huanan Bank · 客服AI先鋒隊 · 共享智能，迎向客服PLUS</p>
+    </div>
+    <div class="welcome-body">
+      <p style="font-size:13px;color:var(--ink-s);line-height:1.7;margin-bottom:14px">
+        本平台整合每日 <strong style="color:var(--red)">3,000+</strong> 筆客戶互動，透過 <strong style="color:var(--red)">3 個 AI Agent</strong> 自動摘要、貼標、產出洞察，取代人工作業，預計每年節省 <strong style="color:var(--red)">1,235 萬元</strong>。
+      </p>
+      <div class="welcome-feat">
+        <div class="welcome-f"><span class="we">🎯</span><div><strong>AI 即時體驗</strong><span>貼上客戶對話，看 AI 如何貼標</span></div></div>
+        <div class="welcome-f"><span class="we">📊</span><div><strong>即時營運儀表</strong><span>KPI 自動更新、風險案件預警</span></div></div>
+        <div class="welcome-f"><span class="we">💬</span><div><strong>Copilot 問答</strong><span>用自然語言查詢客服資料</span></div></div>
+        <div class="welcome-f"><span class="we">📧</span><div><strong>精準行銷輸出</strong><span>客服洞察直達行銷名單</span></div></div>
+      </div>
+      <div class="welcome-foot">
+        <button class="btn ghost" onclick="closeWelcome()">略過</button>
+        <button class="btn" onclick="closeWelcome();startTour()">🎓 導覽教學</button>
+        <button class="btn primary" onclick="closeWelcome();startDemo()">▶ 自動播放 Demo</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOUR SPOTLIGHT -->
+<div class="tour-mask" id="tourMask">
+  <div class="tour-spot" id="tourSpot"></div>
+  <div class="tour-bubble" id="tourBubble">
+    <h4 id="tourTitle"></h4>
+    <p id="tourDesc"></p>
+    <div class="tb-foot">
+      <div class="tour-prog" id="tourProg"></div>
+      <div>
+        <button class="btn ghost" onclick="endTour()">略過</button>
+        <button class="btn primary" onclick="nextTour()" id="tourNextBtn">下一步 →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- KEYBOARD SHORTCUTS -->
+<div class="kb-mask" id="kbMask" onclick="if(event.target.id==='kbMask')closeKb()">
+  <div class="kb-panel">
+    <h3>⌨ 鍵盤快捷鍵</h3>
+    <div class="kb-grid">
+      <div class="kb-row"><span>開啟搜尋</span><kbd>Ctrl + K</kbd></div>
+      <div class="kb-row"><span>關閉彈窗</span><kbd>Esc</kbd></div>
+      <div class="kb-row"><span>顯示快捷鍵</span><kbd>?</kbd></div>
+      <div class="kb-row"><span>啟動 Demo</span><kbd>D</kbd></div>
+      <div class="kb-row"><span>儀表板</span><kbd>G</kbd> <kbd>1</kbd></div>
+      <div class="kb-row"><span>互動紀錄</span><kbd>G</kbd> <kbd>2</kbd></div>
+      <div class="kb-row"><span>智慧貼標庫</span><kbd>G</kbd> <kbd>3</kbd></div>
+      <div class="kb-row"><span>AI Agent 監控</span><kbd>G</kbd> <kbd>4</kbd></div>
+      <div class="kb-row"><span>Copilot 助理</span><kbd>G</kbd> <kbd>5</kbd></div>
+      <div class="kb-row"><span>營運日報</span><kbd>G</kbd> <kbd>6</kbd></div>
+      <div class="kb-row"><span>話務分析</span><kbd>G</kbd> <kbd>7</kbd></div>
+      <div class="kb-row"><span>精準行銷</span><kbd>G</kbd> <kbd>8</kbd></div>
+    </div>
+    <div style="text-align:right;margin-top:14px"><button class="btn primary" onclick="closeKb()">關閉</button></div>
+  </div>
+</div>
+
+<!-- FAB -->
+<button class="fab" id="fab" onclick="toggleFab()" title="快速選單">⚡</button>
+<div class="fab-menu" id="fabMenu">
+  <button onclick="document.getElementById('fabMenu').classList.remove('on');goTo('dashboard');setTimeout(()=>document.getElementById('tryInput').focus(),300)">✨ AI 即時體驗</button>
+  <button onclick="document.getElementById('fabMenu').classList.remove('on');goTo('copilot')">💬 問 Copilot</button>
+  <button onclick="document.getElementById('fabMenu').classList.remove('on');goTo('agent');setTimeout(()=>document.getElementById('runPipe').click(),300)">🤖 觸發 Pipeline</button>
+  <button onclick="document.getElementById('fabMenu').classList.remove('on');goTo('marketing');setTimeout(()=>generateMktList(),300)">🎯 產行銷名單</button>
+  <button onclick="document.getElementById('fabMenu').classList.remove('on');startDemo()">▶ 自動導覽</button>
+  <button onclick="document.getElementById('fabMenu').classList.remove('on');showKb()">⌨ 鍵盤快捷鍵</button>
+</div>
+
+<script>
+// ============ NAV ============
+const titles={dashboard:'儀表板',logs:'客戶互動紀錄',tags:'智慧貼標庫',agent:'AI Agent 監控',copilot:'Copilot 助理',report:'營運日報',analytics:'話務分析',marketing:'精準行銷',settings:'系統設定'};
+document.querySelectorAll('.nav-i').forEach(n=>n.onclick=()=>goTo(n.dataset.p));
+function goTo(id){
+  document.querySelectorAll('.nav-i').forEach(x=>x.classList.toggle('on',x.dataset.p===id));
+  document.querySelectorAll('.page').forEach(x=>x.classList.toggle('on',x.id==='p-'+id));
+  document.getElementById('crumb').innerHTML=`客服PLUS <span class="sep">›</span> <strong>${titles[id]||id}</strong>`;
+  document.querySelector('.main').scrollTop=0;
+}
+
+// ============ CLOCK ============
+function updTime(){
+  const d=new Date();const p=n=>String(n).padStart(2,'0');
+  document.getElementById('lastUpdate').textContent=`${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+  document.getElementById('agentTs').textContent=`更新於 ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+}
+setInterval(updTime,1000);updTime();
+
+// ============ TOAST ============
+function toast(msg,type='ok',title){
+  const d=document.createElement('div');
+  d.className='toast '+(type==='ok'?'':type);
+  d.innerHTML=`<div style="flex:1"><strong>${title||({ok:'成功',err:'失敗',warn:'提醒',info:'資訊'})[type]}</strong>${msg}</div>`;
+  document.getElementById('toasts').appendChild(d);
+  setTimeout(()=>{d.style.opacity='0';d.style.transform='translateX(100%)';d.style.transition='.3s';setTimeout(()=>d.remove(),300)},3500);
+}
+
+// ============ FAKE DATA ============
+const channels=['voice','text','msg'];
+const chLabel={voice:'📞 語音',text:'💬 文字',msg:'📝 訊息'};
+const chColor={voice:'voice',text:'text',msg:'msg'};
+const custFake=['林○慈','陳○源','王○明','張○怡','李○倫','黃○婷','吳○翰','許○慧','蔡○豪','鄭○芳','劉○峰','楊○君','林○傑','羅○安','周○玉','潘○紋','馬○祥','曾○蓉','謝○瑞','洪○惠'];
+const mainTags=['帳戶餘額查詢','扣款紀錄查詢','轉帳失敗','入帳未成功','信用卡刷卡失敗','非本人消費','卡片停用','OTP驗證失敗','裝置綁定失敗','密碼錯誤','申請進度查詢','商品權益說明'];
+const painTags=['條款說明不清','專有名詞難理解','操作流程步驟多','畫面指引不明','驗證流程繁瑣','多次轉接重複','無法即時查進度','情緒不滿或焦躁','權益比同業差','處理結果不滿意'];
+const riskTags=['疑義社交工程','非本人操作疑慮','客戶要求不核身','情緒或激烈抱怨','表示申訴投訴','涉及大額交易','客訴案件再來電'];
+const impTags=['簡化驗證流程','減少重複輸入','增加自助查詢','強化APP引導','優化錯誤訊息','話術內容標準化','條款說明易讀','高頻問題自動化','FAQ內容補齊'];
+const sumFake=[
+  '客戶詢問信用卡年費減免條件及申請流程，客服已說明需符合當年度消費門檻。',
+  '客戶反映 APP 裝置綁定 3 次皆失敗，OTP 簡訊未收到，情緒焦躁。',
+  '客戶詢問華得來點數代客兌換流程，對操作畫面感到困惑。',
+  '客戶表示收到催繳簡訊但已完成繳款，要求確認帳務及協助取消簡訊。',
+  '客戶反映信用卡被停用，線上補發申請失敗，疑似社交工程受害。',
+  '客戶查詢上月扣款明細，對其中一筆 2,200 元消費有疑問。',
+  '客戶申請補發信用卡帳單並詢問寄送時程，確認地址變更狀態。',
+  '客戶就分期活動年化利率認知落差提出說明需求，態度和善。',
+  '客戶因非本人消費提出爭議，要求立即凍結卡片並啟動調查。',
+  '客戶詢問行動支付設定流程，APP 引導不明確多次詢問。',
+  '客戶反映轉帳失敗，ATM 已扣款但對方未收到，要求即時查詢。',
+  '客戶諮詢 SnY 帳戶優惠利率適用範圍及申辦資格。'
+];
+const statusMix=[['ok','已完成'],['ok','已完成'],['ok','已完成'],['proc','處理中'],['warn','待複核'],['risk','風險']];
+
+function rndPick(a){return a[Math.floor(Math.random()*a.length)]}
+function rnd(min,max){return Math.floor(Math.random()*(max-min+1))+min}
+function pad(n){return String(n).padStart(2,'0')}
+function genId(){
+  const d=new Date();
+  return `C${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}-${pad(rnd(1,999)).padStart(4,'0')}`.replace(/(\d{4})-(\d{3})/,'$1-$2');
+}
+
+function genInteraction(mins_ago){
+  const ch=rndPick(channels);
+  const st=rndPick(statusMix);
+  const tags=[];
+  tags.push({type:'blue',txt:rndPick(mainTags)});
+  if(Math.random()<0.55) tags.push({type:'red',txt:rndPick(painTags)});
+  if(Math.random()<0.12) tags.push({type:'green',txt:rndPick(riskTags)});
+  if(Math.random()<0.35) tags.push({type:'yellow',txt:rndPick(impTags)});
+  const d=new Date();d.setMinutes(d.getMinutes()-mins_ago);
+  return {
+    id:`C20260418-${pad(rnd(1,9999)).padStart(4,'0')}`,
+    ch, time:`${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`,
+    cust:rndPick(custFake),
+    summary:rndPick(sumFake),
+    tags, status:st
+  };
+}
+
+// ============ LIVE FEED ============
+const feedEl=document.getElementById('liveFeed');
+function renderFeed(interaction,isNew){
+  const d=document.createElement('div');
+  d.className='feed-item'+(isNew?' new':'');
+  d.innerHTML=`
+    <div>
+      <div class="feed-time">${interaction.time}</div>
+      <div class="feed-chan" style="margin-top:4px"><div class="ic-chan ${chColor[interaction.ch]}">${interaction.ch==='voice'?'📞':interaction.ch==='text'?'💬':'📝'}</div></div>
+    </div>
+    <div class="feed-body">
+      <div class="fb-top">
+        <span class="fb-cust">${interaction.cust}</span>
+        <span class="fb-id">${interaction.id}</span>
+        <span class="chip ${interaction.status[0]} dot">${interaction.status[1]}</span>
+      </div>
+      <div class="fb-sum">${interaction.summary}</div>
+      <div class="feed-tags">${interaction.tags.map(t=>`<span class="chip ${t.type}">${t.txt}</span>`).join('')}</div>
+    </div>
+    <div></div>
+  `;
+  d.onclick=()=>openDrawer(interaction);
+  feedEl.insertBefore(d,feedEl.firstChild);
+  while(feedEl.children.length>15) feedEl.removeChild(feedEl.lastChild);
+}
+// seed feed
+for(let i=12;i>=0;i--) renderFeed(genInteraction(i*2));
+// live updates
+setInterval(()=>{
+  renderFeed(genInteraction(0),true);
+  // bump counters
+  const t=document.getElementById('k-total'),tg=document.getElementById('k-tagged');
+  t.textContent=(parseInt(t.textContent.replace(/,/g,''))+1).toLocaleString();
+  tg.textContent=(parseInt(tg.textContent.replace(/,/g,''))+1).toLocaleString();
+},7000);
+
+// ============ LOG TABLE ============
+const logBody=document.getElementById('logTbody');
+const logRows=[];
+for(let i=0;i<10;i++) logRows.push(genInteraction(rnd(0,120)));
+logRows.forEach(r=>{
+  const tr=document.createElement('tr');
+  tr.onclick=()=>{document.querySelectorAll('#logTbl tr').forEach(x=>x.classList.remove('sel'));tr.classList.add('sel');openDrawer(r)};
+  tr.innerHTML=`
+    <td><div class="ic-chan ${chColor[r.ch]}">${r.ch==='voice'?'📞':r.ch==='text'?'💬':'📝'}</div></td>
+    <td class="mono">${r.id}</td>
+    <td>${r.time}</td>
+    <td><strong>${r.cust}</strong></td>
+    <td style="color:var(--ink-s)">${r.summary}</td>
+    <td><div style="display:flex;gap:3px;flex-wrap:wrap">${r.tags.map(t=>`<span class="chip ${t.type}">${t.txt}</span>`).join('')}</div></td>
+    <td><span class="chip ${r.status[0]} dot">${r.status[1]}</span></td>
+  `;
+  logBody.appendChild(tr);
+});
+
+// ============ DRAWER ============
+function openDrawer(row){
+  const d=document.getElementById('drawer');
+  const transcript=genTranscript(row);
+  d.innerHTML=`
+    <div class="drawer-h">
+      <div>
+        <h3>互動詳情 <span class="mono" style="color:var(--ink-l);font-size:12px">${row.id}</span></h3>
+        <div style="font-size:11px;color:var(--ink-l);margin-top:2px">由 AI Agent-1 & Agent-2 完成分析</div>
+      </div>
+      <button class="btn ghost" onclick="closeDrawer()">✕</button>
+    </div>
+    <div class="drawer-b">
+      <dl class="meta-grid">
+        <dt>互動管道</dt><dd>${chLabel[row.ch]}</dd>
+        <dt>客戶</dt><dd><strong>${row.cust}</strong></dd>
+        <dt>發生時間</dt><dd>2026/04/18 ${row.time}</dd>
+        <dt>受理客服</dt><dd>李○明 (ID: 12847)</dd>
+        <dt>通話時長</dt><dd>03:42</dd>
+        <dt>狀態</dt><dd><span class="chip ${row.status[0]} dot">${row.status[1]}</span></dd>
+      </dl>
+
+      <div class="section-t">🎯 AI Agent-1 · 通話重點摘要</div>
+      <p style="font-size:13px;line-height:1.8;background:var(--peach);padding:12px;border-radius:6px">${row.summary}</p>
+
+      <div class="section-t">🏷 AI Agent-2 · 智慧貼標</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px">
+        ${row.tags.map(t=>`<span class="chip ${t.type}">${t.txt}</span>`).join('')}
+      </div>
+      <div style="font-size:11px;color:var(--ink-l);margin-bottom:12px">
+        信心值：<strong style="color:var(--ok)">0.94</strong> · 參考知識庫 v2.4.1 · 處理耗時 2.1 秒
+      </div>
+
+      <div class="section-t">📜 錄音轉文字逐字稿</div>
+      <div class="transcript scroll">${transcript}</div>
+
+      <div class="section-t">💡 AI Agent-3 · 行動建議</div>
+      <ul style="font-size:12px;line-height:1.9;padding-left:18px">
+        <li>同類問題本週已出現 <strong>${rnd(8,42)}</strong> 次，建議列入 FAQ</li>
+        <li>客戶痛點已自動彙整至「話務分析」</li>
+        <li>若命中風險標籤，已同步反詐防制小組</li>
+      </ul>
+    </div>
+    <div class="drawer-f">
+      <button class="btn" onclick="closeDrawer()">關閉</button>
+      <button class="btn">重新貼標</button>
+      <button class="btn primary">加入知識庫</button>
+    </div>
+  `;
+  document.getElementById('mask').classList.add('on');
+}
+function closeDrawer(){document.getElementById('mask').classList.remove('on')}
+document.getElementById('mask').onclick=e=>{if(e.target.id==='mask')closeDrawer()};
+
+function genTranscript(row){
+  return `<p><span class="who">[客服]</span> 華南銀行您好，很高興為您服務，請問是 ${row.cust} 先生/小姐嗎？</p>
+  <p><span class="who">[客戶]</span> 是的，我想詢問一下 <mark>${row.tags[0].txt}</mark>的相關問題。</p>
+  <p><span class="who">[客服]</span> 好的，為了確認您的身分，請問可以告訴我您的身分證字號後四碼嗎？</p>
+  <p><span class="who">[客戶]</span> 是 ${rnd(1000,9999)}。</p>
+  <p><span class="who">[客服]</span> 身分驗證成功，目前看到您的帳戶資料如下，${row.summary}</p>
+  <p><span class="who">[客戶]</span> 這個流程感覺有點複雜 (<mark>${(row.tags.find(t=>t.type==='red')||{txt:'驗證流程繁瑣'}).txt}</mark>)，能不能幫我再確認一次？</p>
+  <p><span class="who">[客服]</span> 沒問題，我這邊再協助您確認...</p>`;
+}
+
+// ============ AGENT PIPELINE ============
+document.getElementById('runPipe').onclick=async()=>{
+  const logEl=document.getElementById('pipeLog');
+  const st=document.getElementById('pipeStat');
+  st.innerHTML='<span style="color:var(--red)">● 執行中</span>';
+  document.querySelectorAll('.pipe-card').forEach(c=>c.classList.remove('run'));
+  const steps=[
+    ['info','Pipeline','🔌 手動觸發 · customer_insight_manual_'+Date.now()],
+    ['ok','Power Automate','📥 資料收集中...'],
+    ['ok','Power Automate','✓ 收集完成 · 共 2,950 筆'],
+    ['info','Agent-1','🤖 啟動 · batch_id='+Date.now(),'pc1'],
+    ['ok','Agent-1','   ↳ batch 1/3 完成 (990 筆) · 耗時 8.1s'],
+    ['ok','Agent-1','   ↳ batch 2/3 完成 (985 筆) · 耗時 7.9s'],
+    ['ok','Agent-1','   ↳ batch 3/3 完成 (975 筆) · 耗時 8.2s'],
+    ['info','Agent-2','🏷 啟動 · 知識庫 v2.4.1','pc2'],
+    ['warn','Agent-2','   ⚠ 3 筆信心值 < 0.7，已標記「待人工複核」'],
+    ['ok','Agent-2','✓ 貼標完成 · 主問題 2,950 · 痛點 1,240 · 風險 128 · 改善 310'],
+    ['info','Agent-3','📈 啟動 · 生成洞察報告','pc3'],
+    ['ok','Agent-3','✓ 日報完成 · 覆蓋率 94.3%'],
+    ['ok','Pipeline','✓ 執行成功 · 總耗時 52s'],
+  ];
+  for(const s of steps){
+    await new Promise(r=>setTimeout(r,400));
+    if(s[3]){
+      document.querySelectorAll('.pipe-card').forEach(c=>c.classList.remove('run'));
+      const pc=document.getElementById(s[3]);pc.classList.add('run');
+      pc.querySelector('.pc-st').textContent='執行中';
+      pc.querySelector('.pc-stat').textContent='吞吐量: '+rnd(120,380)+' 筆/秒';
+    }
+    const ts=new Date();const tsStr=`${pad(ts.getHours())}:${pad(ts.getMinutes())}:${pad(ts.getSeconds())}`;
+    logEl.innerHTML+=`<div><span class="ts">${tsStr}</span><span class="lvl-${s[0]}">[${s[1]}]</span> ${s[2]}</div>`;
+    logEl.scrollTop=logEl.scrollHeight;
+  }
+  document.querySelectorAll('.pipe-card').forEach(c=>{c.classList.remove('run');c.querySelector('.pc-st').textContent='已完成'});
+  st.innerHTML='<span class="ok-badge">● 執行完成</span>';
+  toast(' Pipeline 執行完成，處理 2,950 筆互動紀錄');
+};
+
+// ============ COPILOT ============
+const chatBody=document.getElementById('chatBody');
+function addMsg(who,html){
+  const d=document.createElement('div');
+  d.className='msg '+who;
+  d.innerHTML=`<div class="msg-av">${who==='bot'?'C':'我'}</div><div class="bubble">${html}</div>`;
+  chatBody.appendChild(d);chatBody.scrollTop=chatBody.scrollHeight;
+}
+function showTyping(){
+  const d=document.createElement('div');d.className='msg bot';d.id='typing';
+  d.innerHTML=`<div class="msg-av">C</div><div class="bubble"><div class="typing"><span></span><span></span><span></span></div></div>`;
+  chatBody.appendChild(d);chatBody.scrollTop=chatBody.scrollHeight;
+}
+function hideTyping(){const t=document.getElementById('typing');if(t)t.remove()}
+function sendChat(){
+  const i=document.getElementById('chatInput');if(!i.value.trim())return;
+  askPrompt(i.value.trim());i.value='';
+}
+async function askPrompt(q){
+  addMsg('user',q);showTyping();
+  await new Promise(r=>setTimeout(r,900+Math.random()*400));
+  hideTyping();addMsg('bot',answer(q));
+}
+function answer(q){
+  const s=q.toLowerCase();
+  if(s.includes('普發現金'))return `📊 <strong>12月普發現金議題 · 客戶進線概況</strong><br>─────────────────<br>
+    ▸ 客戶進線詢問：<strong>1,210 件</strong><br>▸ 意見訊息平台：<strong>250 件</strong><br>▸ 總計：<strong>1,560 筆</strong>
+    <table><tr><th>詢問項目</th><th>件數</th><th>占比</th></tr>
+    <tr><td>如果資料填錯如何更正</td><td>300</td><td>24.8%</td></tr>
+    <tr><td>請問如何幫自己小孩代領</td><td>165</td><td>13.6%</td></tr>
+    <tr><td>華南銀行有配合的行銷活動嗎</td><td>89</td><td>7.4%</td></tr>
+    <tr><td>登記流程及時程確認</td><td>72</td><td>6.0%</td></tr>
+    <tr><td>入帳時間查詢</td><td>58</td><td>4.8%</td></tr></table>
+    💡 <strong>建議：</strong>於 APP 首頁新增「普發現金 FAQ」專區，可望減少 30% 同類來電。
+    <div class="action-row"><span class="action-btn" onclick="askPrompt('提供12月行銷名單')">📋 產出相關行銷名單</span><span class="action-btn" onclick="goTo('report')">📄 查看完整日報</span></div>`;
+  if(s.includes('12月客戶進線')||s.includes('進線概況'))return `📞 <strong>12月客戶進線概況</strong><br>─────────────────<br>
+    ▸ 進線詢問：<strong>1,210 件</strong>　▸ 訊息平台：<strong>250 件</strong><br><br>
+    <strong>詢問類別分佈：</strong>
+    <ul><li>信用卡 <strong>(750 件, 61.9%)</strong></li><li>銀行業務 <strong>(165 件, 13.6%)</strong></li><li>活動詢問 <strong>(260 件, 21.5%)</strong></li><li>其他 (35 件, 2.9%)</li></ul>
+    <div class="action-row"><span class="action-btn" onclick="askPrompt('提供12月行銷名單')">📋 產出行銷名單</span></div>`;
+  if(s.includes('行銷名單')||s.includes('名單'))return `✅ 已為您產生 <strong>12月行銷名單.xlsx</strong>（共 2,487 筆）<br><br>
+    名單依下列維度分群：<br>• 客戶分群：潛在客戶 / 分期客戶 / 數位客戶<br>• 需求特徵：申辦信用卡 / 詢問分期 / APP 操作<br>• 行銷主題：信用卡優惠 / 貸款 / SnY 帳戶<br><br>
+    是否需寄送至您的信箱？
+    <div class="action-row"><span class="action-btn" onclick="goTo('marketing');closeDrawer()">🔗 開啟完整名單</span><span class="action-btn" onclick="toast(' 名單已寄送至 123@hncb.com.tw')">📧 寄送至信箱</span></div>`;
+  if(s.includes('掛斷率'))return `📊 <strong>今日掛斷率分析</strong><br>─────────────────<br>
+    ▸ 全日整體掛斷率：<strong>0.68%</strong> (業界平均 1.2%)<br>▸ 最高峰時段：<strong>17:00-18:00 (2.34%)</strong><br>▸ 次高時段：23:00-24:00 (2.34%)<br><br>
+    ⚠ <strong>異常判讀：</strong>17:00-18:00 適逢小夜班交接，進線達客戶下班時間。<br>💡 <strong>建議：</strong>由現場值班經理調整排班及休息時間。`;
+  if(s.includes('客訴')||s.includes('熱點'))return `🔥 <strong>最近 7 日客訴熱點 Top 5</strong>
+    <ul><li>卡片停用 / OTP 驗證失敗 <strong>(38 件 ↑12%)</strong></li><li>非本人消費疑義 <strong>(27 件 ↑8%)</strong></li><li>APP 裝置綁定失敗 (19 件)</li><li>華得來代客兌換問題 (15 件)</li><li>信用卡年費爭議 (12 件)</li></ul>
+    ⚠ 風險貼標「疑義社交工程」已連續 3 日偵測上升趨勢，建議加強反詐宣導。`;
+  if(s.includes('風險'))return `🚨 <strong>今日風險案件 · 18 件</strong>
+    <ul><li>疑義社交工程：<strong>5 件</strong></li><li>非本人操作疑慮：<strong>4 件</strong></li><li>大額交易爭議：<strong>3 件</strong></li><li>客戶要求不核身：2 件</li><li>情緒激烈抱怨：2 件</li><li>客訴再來電：2 件</li></ul>
+    <div class="action-row"><span class="action-btn" onclick="goTo('logs')">🔍 查看案件清單</span></div>`;
+  if(s.includes('卡片停用'))return `🏷 <strong>「卡片停用」相關客戶痛點分析</strong><br>─────────────────<br>
+    近 30 日共 <strong>178 件</strong>相關互動紀錄<br><br>
+    <strong>主要痛點：</strong><ul><li>驗證流程繁瑣 (62 件, 34.8%)</li><li>條款說明不清 (45 件, 25.3%)</li><li>情緒不滿或焦躁 (38 件, 21.3%)</li></ul>
+    💡 <strong>改善建議：</strong><ul><li>簡化卡片停用後的重啟驗證流程</li><li>於 APP 增加「卡片狀態」自助查詢</li><li>客服話術標準化，降低認知落差</li></ul>`;
+  return `已收到您的問題「${q}」，以下為我整理的摘要：<br><br>
+    ▸ 相關客戶互動紀錄：<strong>${rnd(200,800)} 筆</strong><br>
+    ▸ 主要涉及類別：客戶服務 / 信用卡業務<br>
+    ▸ 建議您具體提問，例如「今日掛斷率」「最近客訴熱點」「卡片停用相關痛點」。`;
+}
+function newChat(){chatBody.innerHTML=`<div class="msg bot"><div class="msg-av">C</div><div class="bubble">對話已重啟。請問您要詢問什麼服務內容？</div></div>`}
+
+// ============ MARKETING ============
+const mktData=[
+  {uid:'C4728561',group:'分期客戶 A',feat:'行銷活動詢問',need:'詢問分期活動',rec:'貸款需求',rate:34,ch:'📞 語音'},
+  {uid:'C4728745',group:'潛在客戶 B',feat:'新戶',need:'申辦信用卡',rec:'信用卡優惠',rate:28,ch:'💬 文字'},
+  {uid:'C4728892',group:'數位客戶 C',feat:'APP 操作諮詢',need:'數位服務',rec:'SnY 帳戶',rate:22,ch:'📝 訊息'},
+  {uid:'C4729013',group:'分期客戶 A',feat:'高額消費',need:'分期需求',rec:'現金回饋卡',rate:31,ch:'📞 語音'},
+  {uid:'C4729158',group:'潛在客戶 B',feat:'年費詢問',need:'權益升級',rec:'無限卡升等',rate:19,ch:'📞 語音'},
+  {uid:'C4729287',group:'數位客戶 C',feat:'行動支付',need:'數位服務',rec:'i 金華南帳戶',rate:26,ch:'💬 文字'},
+  {uid:'C4729413',group:'信貸潛客 D',feat:'利率諮詢',need:'整合負債',rec:'信貸方案',rate:41,ch:'📞 語音'},
+  {uid:'C4729541',group:'財管客戶 E',feat:'基金詢問',need:'理財規劃',rec:'定期定額',rate:38,ch:'📞 語音'},
+  {uid:'C4729672',group:'分期客戶 A',feat:'刷卡回饋',need:'升等白金卡',rec:'信用卡優惠',rate:29,ch:'💬 文字'},
+  {uid:'C4729804',group:'潛在客戶 B',feat:'手續費諮詢',need:'優惠條件',rec:'SnY 帳戶',rate:24,ch:'📝 訊息'},
+];
+
+async function generateMktList(){
+  const body=document.getElementById('mktBody');
+  body.innerHTML=`<tr><td colspan="8" style="text-align:center;padding:40px">
+    <div style="color:var(--red);margin-bottom:8px">🤖 AI 正在分析 3,128 筆互動紀錄...</div>
+    <div style="width:200px;height:3px;background:var(--border);border-radius:2px;overflow:hidden;margin:0 auto">
+      <div style="width:0%;height:100%;background:var(--red);animation:mktProg 2s forwards" id="mktProg"></div>
+    </div>
+  </td></tr><style>@keyframes mktProg{to{width:100%}}</style>`;
+  await new Promise(r=>setTimeout(r,2100));
+  body.innerHTML='';
+  let i=0;
+  for(const row of mktData){
+    i++;
+    const tr=document.createElement('tr');
+    tr.innerHTML=`
+      <td><input type="checkbox" checked></td>
+      <td class="mono"><strong>${row.uid}</strong></td>
+      <td><span class="chip grey">${row.group}</span></td>
+      <td>${row.feat}</td>
+      <td>${row.need}</td>
+      <td style="color:var(--red);font-weight:600">${row.rec}</td>
+      <td><span class="chip ${row.rate>30?'ok':row.rate>20?'yellow':'grey'} dot">${row.rate}%</span></td>
+      <td style="font-size:11px">${row.ch}</td>
+    `;
+    body.appendChild(tr);
+    document.getElementById('mktCount').textContent=`· 預覽 ${i} 筆 / 符合條件共 2,487 筆`;
+    await new Promise(r=>setTimeout(r,150));
+  }
+  ['mktExcel','mktCRM','mktMail'].forEach(id=>document.getElementById(id).disabled=false);
+  toast(' 已產生 2,487 筆符合條件的客戶名單');
+}
+document.getElementById('mktMail').onclick=()=>toast(' 已將名單 mkt_list_202604.xlsx 寄送至 123@hncb.com.tw');
+document.getElementById('mktExcel').onclick=()=>toast(' 已開始下載 mkt_list_202604.xlsx');
+document.getElementById('mktCRM').onclick=()=>toast(' 已推送 2,487 筆客戶至 CRM · 行銷批次 BCH_2026_Q2_087','info');
+
+// tag lib filter
+document.querySelectorAll('.tag-list .tag').forEach(t=>{
+  t.onclick=()=>{
+    const text=t.firstChild.textContent.trim();
+    toast(` 正在篩選命中標籤「${text}」的互動紀錄`,'info');
+    setTimeout(()=>goTo('logs'),800);
+  };
+});
+
+// filter chips on logs
+document.querySelectorAll('.tb-filter').forEach(f=>{
+  f.onclick=()=>{
+    document.querySelectorAll('.tb-filter').forEach(x=>x.classList.remove('on'));
+    f.classList.add('on');
+  };
+});
+
+// Ctrl+K
+document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key==='k'){e.preventDefault();document.getElementById('searchInput').focus()}
+  if(e.key==='Escape')closeDrawer();
+});
+
+// ============ KPI COUNT-UP ============
+function animateNum(el,target,dur=1200){
+  if(!el)return;
+  const start=Date.now(),from=0;
+  const step=()=>{
+    const e=Math.min((Date.now()-start)/dur,1);
+    const v=Math.floor(from+(target-from)*(1-Math.pow(1-e,3)));
+    el.textContent=v.toLocaleString();
+    if(e<1)requestAnimationFrame(step);
+    else el.textContent=target.toLocaleString();
+  };
+  step();
+}
+function runKpiAnim(){
+  animateNum(document.getElementById('k-total'),3128);
+  animateNum(document.getElementById('k-tagged'),2950);
+  animateNum(document.getElementById('k-proc'),42,1000);
+  animateNum(document.getElementById('k-risk'),18,1000);
+}
+
+// ============ TRY-AI DEMO ============
+const trySamples={
+  '1':'客戶來電表示：我的信用卡昨天突然被停用，我嘗試線上補發卡片，但 OTP 簡訊一直沒收到，試了好幾次都失敗。我剛才到 ATM 想領錢也被擋下來，很急要用錢。你們是不是把我的卡設成黑名單？我要申訴！',
+  '2':'客戶反映：我要在 APP 裡面綁定我的手機付款，但是那個畫面一直跳錯誤訊息說裝置驗證失敗，我明明用了三次 OTP 都對，流程怎麼這麼複雜？可不可以給我個比較簡單的方法？',
+  '3':'客戶來電情緒激動：昨天有一筆 32,000 元的消費不是我刷的，我人在國外但是這筆是在台北的百貨公司。我要求立刻凍結這張卡，並且全額退款。為什麼 3D 驗證沒有通知我？',
+  '4':'客戶想詢問：最近看到信用卡 0% 分期 12 期的廣告，我已經有華南的卡，想知道是不是所有消費都可以分期？手續費怎麼算？如果申請的話多久會核准？另外問一下有沒有紅利加倍活動？'
+};
+const tryResults={
+  '1':{
+    summary:'客戶回報信用卡無預警停用、線上補發驗證失敗、ATM 提領受阻。情緒激動，要求申訴。',
+    intent:'請求恢復卡片權益、查明停卡原因',
+    tags:[
+      {type:'blue',txt:'卡片停用'},{type:'blue',txt:'OTP驗證失敗'},
+      {type:'red',txt:'情緒不滿或焦躁'},{type:'red',txt:'驗證流程繁瑣'},
+      {type:'green',txt:'疑義社交工程'},{type:'green',txt:'表示申訴投訴'},
+      {type:'yellow',txt:'簡化驗證流程'},{type:'yellow',txt:'強化APP引導'}
+    ],
+    insight:['疑似拒絕往來名單，需臨櫃核身','建議立即轉接資深專員處理以降低客訴升級','同類案件本週已 38 件，列入風險監控']
+  },
+  '2':{
+    summary:'客戶操作 APP 裝置綁定多次失敗，對驗證流程感到困擾，希望有更簡單的方式。',
+    intent:'請求協助完成行動支付裝置綁定',
+    tags:[
+      {type:'blue',txt:'裝置綁定失敗'},{type:'blue',txt:'OTP驗證失敗'},
+      {type:'red',txt:'操作流程步驟多'},{type:'red',txt:'畫面指引不明'},
+      {type:'yellow',txt:'強化APP引導'},{type:'yellow',txt:'優化錯誤訊息'}
+    ],
+    insight:['APP 裝置綁定錯誤率偏高，建議產品團隊檢視','客戶語氣理性，可直接電話協助完成','FAQ 可補充「裝置綁定常見問題」']
+  },
+  '3':{
+    summary:'客戶反映非本人大額消費 32,000 元（地點不符），要求凍卡與全額退款；質疑 3D 驗證機制。',
+    intent:'緊急凍卡 + 啟動爭議款調查',
+    tags:[
+      {type:'blue',txt:'非本人消費'},{type:'blue',txt:'卡片停用'},
+      {type:'red',txt:'情緒或激烈抱怨'},
+      {type:'green',txt:'涉及大額交易'},{type:'green',txt:'非本人操作疑慮'},{type:'green',txt:'表示申訴投訴'},
+      {type:'yellow',txt:'強化APP引導'}
+    ],
+    insight:['【高風險】已自動通報反詐防制小組','建議同步通報聯徵、FISC 異常交易監控','3D 驗證通知機制建議納入檢討']
+  },
+  '4':{
+    summary:'客戶詢問信用卡分期活動條件、手續費、申請時程、以及紅利加倍活動。',
+    intent:'瞭解分期活動細節 · 潛在分期申請意願',
+    tags:[
+      {type:'blue',txt:'商品權益說明'},{type:'blue',txt:'申請進度查詢'},
+      {type:'red',txt:'專有名詞難理解'},
+      {type:'yellow',txt:'FAQ內容補齊'},{type:'yellow',txt:'話術內容標準化'}
+    ],
+    insight:['【行銷機會】列入「分期客戶」名單','建議推送「分期 0 利率加碼紅利」活動通知','預估轉換率 34%，可同步 EDM']
+  }
+};
+
+document.querySelectorAll('.try-sample').forEach(s=>{
+  s.onclick=()=>{
+    const id=s.dataset.s;
+    document.getElementById('tryInput').value=trySamples[id];
+    document.getElementById('tryInput').dataset.sid=id;
+  };
+});
+
+async function typewriterText(el,text,speed=18){
+  el.classList.add('typewriter');
+  el.textContent='';
+  for(let i=0;i<text.length;i++){
+    el.textContent=text.slice(0,i+1);
+    await new Promise(r=>setTimeout(r,speed));
+  }
+  el.classList.remove('typewriter');
+}
+
+document.getElementById('tryAnalyze').onclick=async()=>{
+  const txt=document.getElementById('tryInput').value.trim();
+  if(!txt){toast(' 請先輸入客戶互動內容','warn');return}
+  const btn=document.getElementById('tryAnalyze');btn.disabled=true;
+  const out=document.getElementById('tryOutput');
+  const ph=document.getElementById('tryPh');
+  ph.style.display='none';
+  // decide which result
+  let rid=document.getElementById('tryInput').dataset.sid;
+  if(!rid||trySamples[rid]!==txt){
+    // pick by content
+    if(/停用|拒絕|黑名單/.test(txt))rid='1';
+    else if(/綁定|APP|裝置/.test(txt))rid='2';
+    else if(/非本人|盜刷|我人在/.test(txt))rid='3';
+    else if(/分期|紅利|活動|廣告/.test(txt))rid='4';
+    else rid='1';
+  }
+  const r=tryResults[rid];
+
+  // clear result
+  let resBox=out.querySelector('.try-result');
+  if(resBox)resBox.remove();
+  ['ts1','ts2','ts3'].forEach(id=>document.getElementById(id).className='try-stage');
+
+  // Agent-1
+  document.getElementById('ts1').classList.add('run');
+  await new Promise(r=>setTimeout(r,1200));
+  document.getElementById('ts1').classList.replace('run','done');
+  resBox=document.createElement('div');resBox.className='try-result';
+  resBox.innerHTML=`<div style="margin-bottom:8px"><strong style="color:var(--red);font-size:11px">🎯 AI Agent-1 · 摘要：</strong><div id="arSum" style="background:var(--peach);padding:8px;border-radius:5px;margin-top:4px;font-size:12px;line-height:1.7"></div></div>
+    <div style="margin-bottom:8px"><strong style="color:var(--red);font-size:11px">💡 客戶意圖：</strong> <span id="arInt" style="font-size:12px"></span></div>`;
+  out.appendChild(resBox);
+  await typewriterText(document.getElementById('arSum'),r.summary,14);
+  await typewriterText(document.getElementById('arInt'),r.intent,14);
+
+  // Agent-2
+  document.getElementById('ts2').classList.add('run');
+  await new Promise(r=>setTimeout(r,900));
+  document.getElementById('ts2').classList.replace('run','done');
+  const tagBox=document.createElement('div');tagBox.style='margin-bottom:8px';
+  tagBox.innerHTML=`<strong style="color:var(--red);font-size:11px">🏷 智慧貼標：</strong><div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:5px" id="arTags"></div>`;
+  resBox.appendChild(tagBox);
+  for(const t of r.tags){
+    const c=document.createElement('span');c.className='chip '+t.type;c.style.opacity='0';c.style.transform='scale(.7)';c.textContent=t.txt;
+    document.getElementById('arTags').appendChild(c);
+    requestAnimationFrame(()=>{c.style.transition='.3s';c.style.opacity='1';c.style.transform='scale(1)'});
+    await new Promise(r=>setTimeout(r,120));
+  }
+
+  // Agent-3
+  document.getElementById('ts3').classList.add('run');
+  await new Promise(r=>setTimeout(r,900));
+  document.getElementById('ts3').classList.replace('run','done');
+  const insightBox=document.createElement('div');
+  insightBox.innerHTML=`<strong style="color:var(--red);font-size:11px">📈 行動建議：</strong><ul id="arIns" style="margin-top:4px;padding-left:18px;font-size:12px;line-height:1.7"></ul>`;
+  resBox.appendChild(insightBox);
+  for(const ins of r.insight){
+    const li=document.createElement('li');li.style.opacity='0';
+    document.getElementById('arIns').appendChild(li);
+    await typewriterText(li,ins,12);
+    li.style.opacity='1';
+  }
+  btn.disabled=false;
+  if(rid==='3')toast(' 已自動通報反詐防制小組','err','🚨 高風險案件');
+  else if(rid==='4')toast(' 已加入行銷名單「分期客戶」','info');
+  else toast(' 分析完成 · 共產出 '+r.tags.length+' 個標籤');
+  // confetti for marketing opportunity
+  if(rid==='4')confetti();
+};
+
+// ============ CONFETTI ============
+function confetti(){
+  const colors=['#C8102E','#E06B7B','#f59e0b','#10b981','#3b82f6','#C9A968'];
+  for(let i=0;i<30;i++){
+    const c=document.createElement('div');
+    c.className='confetti';
+    c.style.left=(20+Math.random()*60)+'%';
+    c.style.top='30%';
+    c.style.background=colors[Math.floor(Math.random()*colors.length)];
+    c.style.animationDelay=(Math.random()*.3)+'s';
+    c.style.animationDuration=(1+Math.random()*.8)+'s';
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),2500);
+  }
+}
+
+// ============ WELCOME / TOUR ============
+function showWelcome(){document.getElementById('welcomeMask').classList.add('on')}
+function closeWelcome(){document.getElementById('welcomeMask').classList.remove('on')}
+document.getElementById('welcomeMask').onclick=e=>{if(e.target.id==='welcomeMask')closeWelcome()};
+
+const tourSteps=[
+  {page:'dashboard',sel:'.kpi-row',title:'📊 今日 KPI 總覽',desc:'儀表板呈現即時 KPI 指標：進線量、貼標覆蓋率、AI 處理中、風險案件。數字會自動更新。'},
+  {page:'dashboard',sel:'.try-ai',title:'✨ AI 即時體驗',desc:'這是最重要的功能！貼上任何客戶互動內容，按下「啟動 AI 分析」，可即時看到三個 Agent 協作產出摘要、貼標與行動建議。'},
+  {page:'dashboard',sel:'#liveFeed',title:'📡 即時處理佇列',desc:'系統自動串流正在處理的客戶互動，每 7 秒自動新增一筆。點擊任一筆可查看完整逐字稿、AI 摘要與貼標細節。'},
+  {page:'copilot',sel:'.chat-box',title:'💬 Copilot 智能助理',desc:'用自然語言查詢客服資料，例如「今日掛斷率」、「12月普發現金進線概況」，Copilot 即時產出結構化回答。'},
+  {page:'agent',sel:'.pipe-stage',title:'🤖 三個 AI Agent 協作',desc:'Power Automate 觸發後，Agent-1 摘要 → Agent-2 貼標 → Agent-3 洞察，點擊「手動觸發」可看完整執行過程。'},
+  {page:'marketing',sel:'.mkt-form',title:'🎯 精準行銷名單',desc:'將客服互動洞察轉成具體行銷名單，可直接匯出 Excel、推送 CRM、或寄送至指定信箱。'}
+];
+let tourIdx=0;
+function startTour(){
+  tourIdx=0;
+  document.getElementById('tourMask').classList.add('on');
+  renderTour();
+}
+function renderTour(){
+  const s=tourSteps[tourIdx];
+  if(s.page)goTo(s.page);
+  setTimeout(()=>{
+    const el=document.querySelector(s.sel);
+    if(!el){nextTour();return}
+    const r=el.getBoundingClientRect();
+    const spot=document.getElementById('tourSpot');
+    spot.style.top=(r.top-8)+'px';spot.style.left=(r.left-8)+'px';
+    spot.style.width=(r.width+16)+'px';spot.style.height=(r.height+16)+'px';
+    const bub=document.getElementById('tourBubble');
+    let bubTop=r.bottom+14,bubLeft=r.left;
+    if(bubTop+180>window.innerHeight)bubTop=r.top-180;
+    if(bubLeft+340>window.innerWidth)bubLeft=window.innerWidth-360;
+    bub.style.top=bubTop+'px';bub.style.left=Math.max(20,bubLeft)+'px';
+    document.getElementById('tourTitle').textContent=s.title;
+    document.getElementById('tourDesc').textContent=s.desc;
+    const prog=document.getElementById('tourProg');
+    prog.innerHTML='';
+    tourSteps.forEach((_,i)=>{const d=document.createElement('span');if(i===tourIdx)d.className='on';prog.appendChild(d)});
+    document.getElementById('tourNextBtn').textContent=tourIdx===tourSteps.length-1?'完成 ✓':'下一步 →';
+  },300);
+}
+function nextTour(){
+  tourIdx++;
+  if(tourIdx>=tourSteps.length){endTour();toast(' 導覽完成！現在試試「啟動 AI 分析」吧 🎉');return}
+  renderTour();
+}
+function endTour(){document.getElementById('tourMask').classList.remove('on');tourIdx=0}
+
+// ============ DEMO AUTO-PLAY ============
+let demoRunning=false,demoTimers=[];
+const demoScript=[
+  {t:0,fn:()=>{goTo('dashboard');setDemoStep('導覽至：儀表板')}},
+  {t:2000,fn:()=>{setDemoStep('展示：AI 即時體驗');document.querySelector('.try-ai').scrollIntoView({behavior:'smooth',block:'center'})}},
+  {t:4000,fn:()=>{document.getElementById('tryInput').dataset.sid='1';document.getElementById('tryInput').value=trySamples['1'];document.getElementById('tryAnalyze').click();setDemoStep('啟動 AI 分析...')}},
+  {t:14000,fn:()=>{goTo('logs');setDemoStep('切換至：客戶互動紀錄')}},
+  {t:16000,fn:()=>{const tr=document.querySelector('#logTbl tbody tr');if(tr)tr.click();setDemoStep('開啟互動詳情')}},
+  {t:20000,fn:()=>{closeDrawer();goTo('agent');setDemoStep('AI Agent 監控')}},
+  {t:22000,fn:()=>{document.getElementById('runPipe').click();setDemoStep('手動觸發 Pipeline...')}},
+  {t:30000,fn:()=>{goTo('copilot');setDemoStep('Copilot 助理')}},
+  {t:32000,fn:()=>askPrompt('想了解12月普發現金議題客戶進線概況?')},
+  {t:38000,fn:()=>askPrompt('提供12月行銷名單')},
+  {t:44000,fn:()=>{goTo('marketing');setDemoStep('精準行銷名單')}},
+  {t:46000,fn:()=>generateMktList()},
+  {t:52000,fn:()=>{goTo('report');setDemoStep('營運日報')}},
+  {t:56000,fn:()=>{goTo('dashboard');setDemoStep('🎉 Demo 結束 · 歡迎自由操作');stopDemo()}}
+];
+function setDemoStep(s){document.getElementById('demoStep').textContent=s}
+function startDemo(){
+  if(demoRunning){stopDemo();return}
+  demoRunning=true;
+  document.getElementById('demoBar').classList.add('on');
+  demoTimers=demoScript.map(s=>setTimeout(s.fn,s.t));
+  toast(' 自動導覽開始 · 約需 60 秒','info','▶ Demo');
+}
+function stopDemo(){
+  demoRunning=false;
+  demoTimers.forEach(t=>clearTimeout(t));demoTimers=[];
+  document.getElementById('demoBar').classList.remove('on');
+}
+
+// ============ KEYBOARD ============
+function showKb(){document.getElementById('kbMask').classList.add('on')}
+function closeKb(){document.getElementById('kbMask').classList.remove('on')}
+let gKey=false;
+document.addEventListener('keydown',e=>{
+  if(document.activeElement.tagName==='INPUT'||document.activeElement.tagName==='TEXTAREA')return;
+  if(e.key==='?'||(e.shiftKey&&e.key==='/')){e.preventDefault();showKb()}
+  if(e.key==='d'||e.key==='D'){if(!demoRunning)startDemo()}
+  if(e.key==='g'||e.key==='G'){gKey=true;setTimeout(()=>gKey=false,1500)}
+  if(gKey&&/^[1-8]$/.test(e.key)){
+    const pages=['dashboard','logs','tags','agent','copilot','report','analytics','marketing'];
+    goTo(pages[parseInt(e.key)-1]);gKey=false;
+  }
+});
+
+// ============ FAB ============
+function toggleFab(){document.getElementById('fabMenu').classList.toggle('on')}
+document.addEventListener('click',e=>{
+  if(!e.target.closest('#fab')&&!e.target.closest('#fabMenu')){
+    document.getElementById('fabMenu').classList.remove('on');
+  }
+});
+
+// ============ CHART TOOLTIPS ============
+(function(){
+  const tip=document.getElementById('chartTip');
+  const chartData=[{h:0,v:5},{h:1,v:8},{h:2,v:10},{h:3,v:12},{h:4,v:15},{h:5,v:25},{h:6,v:60},{h:7,v:105},{h:8,v:160},{h:9,v:200},{h:10,v:260},{h:11,v:285},{h:12,v:240},{h:13,v:200},{h:14,v:175},{h:15,v:180},{h:16,v:165},{h:17,v:200},{h:18,v:220},{h:19,v:180},{h:20,v:130},{h:21,v:90},{h:22,v:45},{h:23,v:22}];
+  document.querySelectorAll('svg.chart').forEach(svg=>{
+    svg.addEventListener('mousemove',e=>{
+      const rect=svg.getBoundingClientRect();
+      const x=(e.clientX-rect.left)/rect.width;
+      const idx=Math.floor(x*24);
+      if(idx<0||idx>=24)return;
+      const d=chartData[idx];
+      tip.innerHTML=`<strong>${String(d.h).padStart(2,'0')}:00</strong> · ${d.v} 通`;
+      tip.style.left=(e.clientX+10)+'px';
+      tip.style.top=(e.clientY-35)+'px';
+      tip.classList.add('on');
+    });
+    svg.addEventListener('mouseleave',()=>tip.classList.remove('on'));
+  });
+  // donut hover
+  document.querySelectorAll('svg[viewBox="0 0 100 100"] circle').forEach((c,i)=>{
+    if(i===0)return;
+    const labels=['信用卡業務 · 1,880 通 (60.1%)','點數平台 · 625 通 (20.0%)','數位通路 · 435 通 (13.9%)','資料異動 · 188 通 (6.0%)'];
+    c.style.cursor='pointer';
+    c.addEventListener('mousemove',e=>{
+      tip.textContent=labels[i-1]||'';
+      tip.style.left=(e.clientX+10)+'px';
+      tip.style.top=(e.clientY-35)+'px';
+      tip.classList.add('on');
+    });
+    c.addEventListener('mouseleave',()=>tip.classList.remove('on'));
+  });
+})();
+
+// ============ REAL SEARCH ============
+document.getElementById('searchInput').addEventListener('input',e=>{
+  const q=e.target.value.trim().toLowerCase();
+  if(!q){
+    document.querySelectorAll('#logTbl tbody tr').forEach(tr=>tr.style.display='');
+    return;
+  }
+  goTo('logs');
+  document.querySelectorAll('#logTbl tbody tr').forEach(tr=>{
+    tr.style.display=tr.textContent.toLowerCase().includes(q)?'':'none';
+  });
+});
+
+// ============ RANDOM RISK ALERTS ============
+const alertPool=[
+  {title:'🚨 高風險：社交工程疑義',msg:'客戶 陳○源 來電（C20260418-0205）疑似遭受社交工程詐騙，建議立即處理。'},
+  {title:'🚨 大額交易爭議',msg:'客戶 林○傑 申報 45,000 元非本人消費，已自動通報反詐防制小組。'},
+  {title:'⚠ 客訴升溫預警',msg:'APP 裝置綁定失敗案件 1 小時內暴增 27%，建議產品團隊檢視。'},
+  {title:'📈 行銷機會',msg:'偵測到 18 位潛在客戶正詢問分期活動，可立即產出名單。'},
+];
+function showRandomAlert(){
+  if(demoRunning)return;
+  const a=alertPool[Math.floor(Math.random()*alertPool.length)];
+  const p=document.createElement('div');
+  p.className='alert-pop';
+  p.innerHTML=`<h4>${a.title}</h4><p>${a.msg}</p><div class="alert-hint">點擊查看案件 · 5 秒後自動關閉</div>`;
+  p.onclick=()=>{p.remove();goTo('logs')};
+  document.body.appendChild(p);
+  setTimeout(()=>{p.style.transition='.3s';p.style.transform='translateX(110%)';p.style.opacity='0';setTimeout(()=>p.remove(),300)},5500);
+}
+setInterval(()=>{if(Math.random()<0.5)showRandomAlert()},22000);
+
+// ============ FEED RISK HIGHLIGHT (override) ============
+const origRenderFeed=renderFeed;
+renderFeed=function(interaction,isNew){
+  origRenderFeed(interaction,isNew);
+  // highlight risk items
+  if(interaction.tags.some(t=>t.type==='green')){
+    const first=feedEl.firstChild;
+    if(first)first.classList.add('high-risk');
+  }
+};
+
+// ============ INIT ============
+setTimeout(()=>toast(' 歡迎回來，王組長！今日已處理 2,950 筆客戶互動'),500);
+setTimeout(()=>toast(' 偵測到風險案件「疑義社交工程」上升趨勢','warn','⚠ AI 預警'),3500);
+setTimeout(runKpiAnim,300);
+// show welcome on first load
+if(!localStorage.getItem('hncb_seen')){
+  setTimeout(()=>{showWelcome();localStorage.setItem('hncb_seen','1')},800);
+}
+</script>
+</body>
+</html>

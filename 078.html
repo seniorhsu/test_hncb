@@ -1,0 +1,1427 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 人機協作平台 — 互動式模擬</title>
+<style>
+  :root {
+    --red: #e02020;
+    --red-dark: #a00000;
+    --blue: #1a5fa8;
+    --blue-dark: #0d3d70;
+    --blue-light: #e6f0ff;
+    --green: #2e7d32;
+    --yellow: #f0a000;
+    --bg: #f0f4fa;
+    --panel: #fff;
+    --border: #dde4f0;
+    --text: #222;
+    --text-light: #666;
+    --shadow: 0 4px 18px rgba(0,0,0,0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Microsoft JhengHei','PingFang TC',sans-serif; }
+  body { background: var(--bg); color: var(--text); min-height:100vh; overflow-x:hidden; }
+
+  /* ── LAYOUT ── */
+  .app {
+    display: grid;
+    grid-template-columns: 260px 1fr 320px;
+    min-height: 100vh;
+  }
+
+  /* ── SIDEBAR (phase navigation) ── */
+  .sidebar {
+    background: linear-gradient(180deg, #0d3d70 0%, #1a5fa8 100%);
+    color: #fff;
+    padding: 24px 20px;
+    position: sticky; top:0; height:100vh;
+    overflow-y:auto;
+  }
+  .brand { font-size:1.05rem; font-weight:700; margin-bottom:6px; }
+  .brand-sub { font-size:0.72rem; opacity:0.7; margin-bottom:28px; letter-spacing:1px; }
+  .phase-nav { display:flex; flex-direction:column; gap:10px; }
+  .phase-item {
+    background: rgba(255,255,255,0.08);
+    border-radius: 10px;
+    padding: 12px 14px;
+    cursor: pointer;
+    transition: all 0.25s;
+    border-left: 3px solid transparent;
+    display: flex; gap: 10px; align-items: flex-start;
+  }
+  .phase-item:hover { background: rgba(255,255,255,0.15); }
+  .phase-item.active {
+    background: rgba(255,255,255,0.2);
+    border-left-color: #4fc3f7;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+  }
+  .phase-item.done { opacity: 0.85; }
+  .phase-item.done .phase-num { background: #4caf50; }
+  .phase-num {
+    width: 26px; height: 26px; border-radius: 50%;
+    background: rgba(255,255,255,0.15);
+    display:flex; align-items:center; justify-content:center;
+    font-weight:700; font-size:0.85rem; flex-shrink:0;
+  }
+  .phase-item.active .phase-num { background: #4fc3f7; color: #0d3d70; }
+  .phase-name { font-size:0.95rem; font-weight:700; }
+  .phase-desc { font-size:0.72rem; opacity:0.7; margin-top:3px; line-height:1.4; }
+  .phase-check { color:#4caf50; font-size:1rem; margin-left:auto; }
+
+  .sidebar-footer {
+    margin-top: 28px; padding-top: 20px;
+    border-top: 1px solid rgba(255,255,255,0.15);
+    font-size: 0.75rem; opacity: 0.7; line-height:1.6;
+  }
+
+  /* ── MAIN CONTENT ── */
+  .main {
+    padding: 28px 36px;
+    overflow-y: auto;
+  }
+  .topbar {
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom: 24px;
+  }
+  .breadcrumb { font-size:0.85rem; color:var(--text-light); }
+  .breadcrumb b { color: var(--blue); }
+  .topbar-actions { display:flex; gap:10px; }
+  .btn {
+    border:none; border-radius:8px;
+    padding:9px 18px; font-size:0.88rem; font-weight:700;
+    cursor:pointer; transition:all 0.2s;
+    display:inline-flex; align-items:center; gap:6px;
+  }
+  .btn-primary { background:var(--blue); color:#fff; }
+  .btn-primary:hover { background:var(--blue-dark); transform:translateY(-1px); box-shadow:0 4px 12px rgba(26,95,168,0.35); }
+  .btn-primary:disabled { background:#aaa; cursor:not-allowed; transform:none; box-shadow:none; }
+  .btn-outline { background:#fff; color:var(--blue); border:1.5px solid var(--blue); }
+  .btn-outline:hover { background:var(--blue-light); }
+  .btn-ghost { background:transparent; color:var(--text-light); }
+  .btn-ghost:hover { background:#eee; }
+  .btn-sm { padding:6px 12px; font-size:0.8rem; }
+
+  .stage-header {
+    display:flex; align-items:center; gap:14px;
+    margin-bottom: 6px;
+  }
+  .stage-badge {
+    width: 42px; height: 42px; border-radius: 12px;
+    background: linear-gradient(135deg, var(--red), var(--red-dark));
+    color: #fff; font-size: 1.1rem; font-weight: 900;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow: 0 4px 12px rgba(224,32,32,0.3);
+  }
+  .stage-title { font-size: 1.5rem; font-weight: 800; color: var(--blue-dark); }
+  .stage-sub { font-size: 0.88rem; color: var(--text-light); margin-left: 56px; margin-bottom: 24px; }
+
+  /* ── PANEL ── */
+  .panel {
+    background: var(--panel);
+    border-radius: 14px;
+    padding: 22px 24px;
+    box-shadow: var(--shadow);
+    margin-bottom: 18px;
+  }
+  .panel-title {
+    font-size: 1rem; font-weight: 700;
+    margin-bottom: 14px;
+    display:flex; align-items:center; gap:8px;
+  }
+  .panel-title .dot {
+    width: 8px; height: 8px; border-radius:50%; background:var(--blue);
+  }
+
+  /* ── STAGE ── */
+  .stage { display:none; animation: fadeIn 0.4s ease; }
+  .stage.active { display:block; }
+  @keyframes fadeIn {
+    from { opacity:0; transform: translateY(10px); }
+    to   { opacity:1; transform: translateY(0); }
+  }
+
+  /* ── STAGE 1: IDEATION ── */
+  .prompt-cards {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+  }
+  .prompt-card {
+    background: #f8faff; border: 2px solid #e0e8f5;
+    border-radius: 10px; padding: 14px;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .prompt-card:hover { border-color: var(--blue); background: var(--blue-light); transform:translateY(-2px); }
+  .prompt-card.selected { border-color: var(--blue); background: var(--blue-light); box-shadow: 0 0 0 3px rgba(26,95,168,0.15); }
+  .prompt-card .pc-icon { font-size:1.6rem; }
+  .prompt-card .pc-title { font-weight:700; margin:6px 0 3px; font-size:0.92rem; }
+  .prompt-card .pc-desc { font-size:0.75rem; color:var(--text-light); line-height:1.5; }
+  .prompt-card .pc-tag {
+    display:inline-block; font-size:0.7rem; padding:2px 8px; border-radius:10px;
+    background: #fff; border:1px solid var(--blue); color:var(--blue);
+    margin-top: 6px;
+  }
+
+  .rag-search {
+    display:flex; gap:8px; margin-top:12px;
+  }
+  .rag-search input {
+    flex:1; padding: 10px 14px;
+    border: 1.5px solid var(--border); border-radius: 8px;
+    font-size: 0.9rem; outline:none;
+  }
+  .rag-search input:focus { border-color: var(--blue); }
+  .rag-results {
+    margin-top: 12px;
+    display: none;
+    flex-direction: column; gap: 8px;
+  }
+  .rag-results.show { display: flex; }
+  .rag-item {
+    padding: 10px 14px; background: #f8faff;
+    border-left: 3px solid var(--blue); border-radius: 4px;
+    font-size: 0.85rem; cursor: pointer;
+    transition: all 0.15s;
+  }
+  .rag-item:hover { background: var(--blue-light); }
+  .rag-item .rag-src { font-size:0.72rem; color:var(--text-light); margin-top:3px; }
+
+  /* ── STAGE 2: MATERIAL ── */
+  .upload-zone {
+    border: 2.5px dashed #c0d0e8;
+    border-radius: 12px;
+    padding: 40px 20px;
+    text-align: center;
+    background: #fafcff;
+    transition: all 0.25s;
+    cursor: pointer;
+  }
+  .upload-zone:hover, .upload-zone.drag {
+    border-color: var(--blue);
+    background: var(--blue-light);
+    transform: scale(1.01);
+  }
+  .upload-zone.uploaded { border-style: solid; border-color: var(--green); background: #e8f5e9; }
+  .upload-icon { font-size: 2.8rem; margin-bottom: 10px; }
+  .upload-text { font-size: 0.95rem; color: var(--text); font-weight:600; }
+  .upload-sub { font-size: 0.78rem; color: var(--text-light); margin-top: 6px; }
+
+  .file-list { display:flex; flex-direction:column; gap:8px; margin-top:14px; }
+  .file-item {
+    display:flex; align-items:center; gap:10px;
+    padding: 10px 14px; background:#f4f8ff; border-radius:8px;
+    font-size: 0.88rem;
+    animation: slideIn 0.3s ease;
+  }
+  @keyframes slideIn {
+    from { opacity:0; transform:translateX(-10px); }
+    to { opacity:1; transform:translateX(0); }
+  }
+  .file-icon { font-size:1.4rem; }
+  .file-name { font-weight:600; flex:1; }
+  .file-size { color:var(--text-light); font-size:0.78rem; }
+  .file-remove { background:none; border:none; color:var(--text-light); cursor:pointer; font-size:1rem; }
+  .file-remove:hover { color: var(--red); }
+
+  .ai-processing {
+    display:none; padding:20px; background:linear-gradient(135deg,#e8f0ff,#fff5e8);
+    border-radius:12px; margin-top:16px; border:1.5px solid #bdd7ff;
+  }
+  .ai-processing.show { display:block; }
+  .ai-proc-header { display:flex; align-items:center; gap:10px; font-weight:700; margin-bottom:12px; }
+  .ai-proc-spinner {
+    width:22px; height:22px; border-radius:50%;
+    border:3px solid #ddd; border-top-color:var(--blue);
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .progress {
+    height: 8px; background:#e0e8f5; border-radius:4px; overflow:hidden;
+  }
+  .progress-fill {
+    height:100%; background:linear-gradient(90deg, var(--blue), #4fc3f7);
+    width:0%; transition: width 0.4s ease;
+  }
+  .progress-steps {
+    display:flex; justify-content:space-between; margin-top:10px; font-size:0.78rem; color:var(--text-light);
+  }
+  .progress-steps .ps {
+    display:flex; align-items:center; gap:4px;
+  }
+  .progress-steps .ps.done { color:var(--green); font-weight:700; }
+  .progress-steps .ps.active { color:var(--blue); font-weight:700; }
+
+  /* ── TABS ── */
+  .tabs {
+    display:flex; gap:2px; margin-bottom:14px;
+    border-bottom: 2px solid var(--border);
+  }
+  .tab {
+    padding: 10px 18px; font-size:0.9rem; font-weight:600;
+    cursor:pointer; color:var(--text-light); border-bottom:3px solid transparent;
+    margin-bottom:-2px; transition:all 0.2s;
+  }
+  .tab:hover { color:var(--blue); }
+  .tab.active { color:var(--blue); border-bottom-color: var(--blue); }
+  .tab-content { display:none; }
+  .tab-content.active { display:block; animation: fadeIn 0.3s; }
+
+  .editor {
+    width:100%; min-height: 280px;
+    padding: 14px 16px;
+    border: 1.5px solid var(--border); border-radius: 8px;
+    font-family: 'Consolas','Menlo',monospace; font-size:0.88rem;
+    line-height: 1.7; resize: vertical; outline:none;
+    background: #fafbfd;
+  }
+  .editor:focus { border-color: var(--blue); background:#fff; }
+
+  .slide-preview {
+    background: linear-gradient(135deg, #fff 0%, #f5f8ff 100%);
+    border: 1.5px solid var(--border); border-radius: 10px;
+    padding: 24px; min-height: 280px;
+  }
+  .slide-title-row {
+    display:flex; align-items:center; gap:10px; margin-bottom:14px;
+    padding-bottom:12px; border-bottom:2px solid var(--blue);
+  }
+  .slide-chip {
+    background:var(--red); color:#fff; font-size:0.7rem; font-weight:700;
+    padding:3px 8px; border-radius:4px;
+  }
+  .slide-title { font-size:1.15rem; font-weight:800; color:var(--blue-dark); }
+  .slide-subtitle { font-size:0.85rem; color:var(--text-light); margin-bottom:14px; }
+  .slide-bullets { display:flex; flex-direction:column; gap:8px; }
+  .slide-bullets li {
+    list-style:none; padding:8px 12px 8px 32px;
+    position:relative; background:#fff;
+    border-radius:6px; font-size:0.88rem; line-height:1.6;
+    border-left: 3px solid var(--yellow);
+  }
+  .slide-bullets li::before {
+    content: "▸"; position:absolute; left:12px; color:var(--blue); font-weight:700;
+  }
+
+  .video-script {
+    background:#fff; border:1.5px solid var(--border); border-radius:10px;
+    padding: 18px; font-size: 0.88rem; line-height:1.8;
+  }
+  .scene {
+    padding: 10px 12px; margin-bottom: 10px;
+    background: #f8faff; border-left: 3px solid var(--blue);
+    border-radius: 4px;
+  }
+  .scene-label { font-weight:700; color:var(--blue); font-size:0.82rem; margin-bottom:4px; }
+  .scene-narr { font-style:italic; color:#555; margin-top:4px; font-size:0.82rem; }
+
+  /* ── STAGE 3: PUBLISH ── */
+  .platform-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+  .platform {
+    background:#f8faff; border:2px solid #e0e8f5;
+    border-radius:10px; padding: 14px; cursor:pointer;
+    transition: all 0.2s;
+    display:flex; flex-direction:column; align-items:center;
+    text-align: center;
+  }
+  .platform:hover { border-color: var(--blue); background: var(--blue-light); }
+  .platform.selected { border-color: var(--blue); background: var(--blue-light); box-shadow:0 0 0 3px rgba(26,95,168,0.15); }
+  .platform-icon { font-size: 2rem; margin-bottom: 6px; }
+  .platform-name { font-weight:700; font-size:0.88rem; }
+  .platform-users { font-size:0.72rem; color:var(--text-light); margin-top:2px; }
+
+  .schedule-row {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px;
+  }
+  .schedule-field label { font-size:0.82rem; color:var(--text-light); margin-bottom:4px; display:block; }
+  .schedule-field input {
+    width:100%; padding:9px 12px;
+    border:1.5px solid var(--border); border-radius:6px; font-size:0.88rem;
+  }
+
+  .publish-status {
+    display:none; margin-top:14px; padding:16px;
+    background: #e8f5e9; border-radius:10px; border-left:4px solid var(--green);
+  }
+  .publish-status.show { display:block; animation: fadeIn 0.4s; }
+
+  /* ── STAGE 4: FEEDBACK ── */
+  .stars { display:flex; gap:4px; font-size:1.8rem; cursor:pointer; }
+  .star { color:#ddd; transition: all 0.15s; user-select:none; }
+  .star.on { color:#ffc107; transform: scale(1.1); }
+  .star:hover { transform: scale(1.2); }
+
+  .metric-grid {
+    display:grid; grid-template-columns: repeat(4,1fr); gap:10px;
+    margin-top: 4px;
+  }
+  .metric {
+    background:#fff; border:1.5px solid var(--border); border-radius:10px;
+    padding: 14px 12px; text-align:center;
+    transition: all 0.2s;
+  }
+  .metric:hover { transform:translateY(-2px); box-shadow:var(--shadow); }
+  .metric-label { font-size:0.75rem; color:var(--text-light); }
+  .metric-val { font-size:1.5rem; font-weight:800; color:var(--blue-dark); margin-top:4px; }
+  .metric-delta { font-size:0.7rem; margin-top:3px; font-weight:700; }
+  .metric-delta.up { color: var(--green); }
+  .metric-delta.down { color: var(--red); }
+
+  .feedback-list { display:flex; flex-direction:column; gap:8px; margin-top:12px; max-height:220px; overflow-y:auto; }
+  .fb-item {
+    padding: 10px 14px; background:#f8faff; border-radius:8px;
+    border-left: 3px solid var(--blue);
+    display:flex; gap:10px; align-items:flex-start;
+    font-size:0.85rem;
+  }
+  .fb-avatar {
+    width:32px; height:32px; border-radius:50%;
+    background:linear-gradient(135deg,var(--blue),#4fc3f7);
+    color:#fff; display:flex; align-items:center; justify-content:center;
+    font-weight:700; font-size:0.85rem; flex-shrink:0;
+  }
+  .fb-body { flex:1; }
+  .fb-name { font-weight:700; font-size:0.82rem; }
+  .fb-stars-inline { color:#ffc107; font-size:0.78rem; margin-left:6px; }
+  .fb-text { margin-top:4px; color:#444; line-height:1.5; }
+  .fb-time { font-size:0.72rem; color:var(--text-light); margin-top:3px; }
+
+  .improvement-box {
+    background: linear-gradient(135deg, #fff8e1, #ffe8b0);
+    border: 1.5px solid var(--yellow);
+    border-radius: 10px; padding: 14px 16px;
+    margin-top: 14px;
+  }
+  .improvement-box strong { color:#7a5f00; }
+
+  /* ── RIGHT PANEL (LOG) ── */
+  .logpanel {
+    background: #0d1220; color:#dde4f0;
+    padding: 20px 18px;
+    position: sticky; top: 0; height: 100vh; overflow-y: auto;
+    border-left: 1px solid #1a2540;
+  }
+  .logpanel h3 {
+    font-size:0.95rem; margin-bottom:6px; color:#4fc3f7;
+    display:flex; align-items:center; gap:8px;
+  }
+  .logpanel h3::before { content:"●"; color:#4caf50; font-size:0.8rem; animation:blink 1.5s infinite; }
+  @keyframes blink { 50% { opacity:0.3; } }
+  .log-sub { font-size:0.72rem; opacity:0.55; margin-bottom:16px; letter-spacing:1px; }
+  .log-entries {
+    display:flex; flex-direction:column; gap:10px;
+    font-family: 'Consolas','Menlo',monospace; font-size:0.78rem;
+  }
+  .log-entry {
+    border-left: 2px solid #2a3a60; padding-left: 10px;
+    line-height: 1.5;
+    animation: logIn 0.4s ease;
+  }
+  @keyframes logIn {
+    from { opacity:0; transform:translateX(-8px); }
+    to { opacity:1; transform:translateX(0); }
+  }
+  .log-entry.info    { border-left-color: #4fc3f7; }
+  .log-entry.success { border-left-color: #4caf50; }
+  .log-entry.warn    { border-left-color: #ffc107; }
+  .log-entry.ai      { border-left-color: #ce93d8; }
+  .log-time { color:#6b7a99; font-size:0.72rem; }
+  .log-msg  { color:#dde4f0; margin-top:2px; }
+  .log-msg .ai-tag { color:#ce93d8; font-weight:700; }
+  .log-msg .hq-tag { color:#ff8a80; font-weight:700; }
+
+  .log-section-title {
+    font-size:0.72rem; color:#6b7a99;
+    margin: 16px 0 8px;
+    letter-spacing: 1px;
+    padding-bottom:4px; border-bottom:1px solid #1a2540;
+  }
+
+  /* ── TOAST ── */
+  .toast-container {
+    position: fixed; bottom: 24px; left: 50%;
+    transform: translateX(-50%); z-index: 500;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .toast {
+    background: var(--blue-dark); color:#fff;
+    padding: 12px 20px; border-radius: 30px;
+    box-shadow: 0 6px 24px rgba(0,0,0,0.25);
+    font-size: 0.88rem; font-weight:600;
+    animation: toastIn 0.3s ease, toastOut 0.3s ease 2.7s forwards;
+    display:flex; align-items:center; gap:8px;
+  }
+  .toast.success { background: var(--green); }
+  .toast.warn    { background: #b08800; }
+  @keyframes toastIn  { from { opacity:0; transform:translateY(20px); } }
+  @keyframes toastOut { to   { opacity:0; transform:translateY(20px); } }
+
+  /* ── PILL FOOTER ── */
+  .footer-actions {
+    display:flex; justify-content:space-between; align-items:center;
+    margin-top: 24px; padding: 16px 20px;
+    background: #fff; border-radius: 12px; box-shadow: var(--shadow);
+  }
+  .prog-indicator { display:flex; align-items:center; gap:12px; font-size:0.85rem; color:var(--text-light); }
+  .prog-circle {
+    display:flex; gap:4px;
+  }
+  .prog-circle .pc {
+    width:10px; height:10px; border-radius:50%; background:#ddd;
+    transition: background 0.3s;
+  }
+  .prog-circle .pc.done { background: var(--green); }
+  .prog-circle .pc.active { background: var(--blue); transform:scale(1.3); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 1100px) {
+    .app { grid-template-columns: 220px 1fr; }
+    .logpanel { display: none; }
+  }
+  @media (max-width: 700px) {
+    .app { grid-template-columns: 1fr; }
+    .sidebar { position: static; height: auto; }
+    .prompt-cards, .platform-grid, .metric-grid { grid-template-columns: 1fr 1fr; }
+  }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #cbd5e0; border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  .logpanel ::-webkit-scrollbar-thumb { background: #2a3a60; }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ══════════════════════════════
+       SIDEBAR — Phase navigation
+  ══════════════════════════════ -->
+  <aside class="sidebar">
+    <div class="brand">🏦 AI 人機協作平台</div>
+    <div class="brand-sub">COPILOT × FOUNDRY DEMO</div>
+
+    <nav class="phase-nav" id="phaseNav">
+      <div class="phase-item active" data-stage="1">
+        <div class="phase-num">1</div>
+        <div>
+          <div class="phase-name">發想蒐集</div>
+          <div class="phase-desc">規劃主題、查詢知識庫</div>
+        </div>
+        <span class="phase-check" style="display:none;">✓</span>
+      </div>
+      <div class="phase-item" data-stage="2">
+        <div class="phase-num">2</div>
+        <div>
+          <div class="phase-name">素材製作</div>
+          <div class="phase-desc">上傳檔案、AI 生成摘要</div>
+        </div>
+        <span class="phase-check" style="display:none;">✓</span>
+      </div>
+      <div class="phase-item" data-stage="3">
+        <div class="phase-num">3</div>
+        <div>
+          <div class="phase-name">實體宣導</div>
+          <div class="phase-desc">上傳平台、自動排程</div>
+        </div>
+        <span class="phase-check" style="display:none;">✓</span>
+      </div>
+      <div class="phase-item" data-stage="4">
+        <div class="phase-num">4</div>
+        <div>
+          <div class="phase-name">資訊轉化</div>
+          <div class="phase-desc">蒐集回饋、優化模型</div>
+        </div>
+        <span class="phase-check" style="display:none;">✓</span>
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div style="font-weight:700; color:#fff; margin-bottom:6px;">今日使用</div>
+      <div>📊 已生成素材：<b id="sidebarGen">0</b> 份</div>
+      <div>⭐ 平均滿意度：<b id="sidebarRate">—</b></div>
+      <div>🔁 Prompt 版本：<b id="sidebarVer">v1.0</b></div>
+    </div>
+  </aside>
+
+  <!-- ══════════════════════════════
+       MAIN CONTENT
+  ══════════════════════════════ -->
+  <main class="main">
+    <div class="topbar">
+      <div class="breadcrumb">首頁 / <b id="bcStage">階段 1 · 發想蒐集</b></div>
+      <div class="topbar-actions">
+        <button class="btn btn-ghost btn-sm" onclick="resetAll()">↺ 重新開始</button>
+        <span class="btn btn-ghost btn-sm" style="cursor:default;">👤 訓練部 Wendy</span>
+      </div>
+    </div>
+
+    <!-- ────── STAGE 1 — 發想蒐集 ────── -->
+    <section class="stage active" id="stage1">
+      <div class="stage-header">
+        <div class="stage-badge">1</div>
+        <div class="stage-title">發想蒐集</div>
+      </div>
+      <div class="stage-sub">選擇一張 Prompt 卡片作為起點，或使用知識庫 RAG 查詢所需資訊</div>
+
+      <div class="panel">
+        <div class="panel-title"><span class="dot"></span>Prompt 卡片（選擇製作主題）</div>
+        <div class="prompt-cards" id="promptCards">
+          <div class="prompt-card" data-prompt="edu">
+            <div class="pc-icon">📚</div>
+            <div class="pc-title">教育訓練簡報</div>
+            <div class="pc-desc">將法規、產品文件轉為條列式教材</div>
+            <span class="pc-tag">#訓練</span>
+          </div>
+          <div class="prompt-card" data-prompt="marketing">
+            <div class="pc-icon">📣</div>
+            <div class="pc-title">行銷活動素材</div>
+            <div class="pc-desc">生成文案、海報腳本、社群貼文</div>
+            <span class="pc-tag">#行銷</span>
+          </div>
+          <div class="prompt-card" data-prompt="research">
+            <div class="pc-icon">📈</div>
+            <div class="pc-title">投研晨會摘要</div>
+            <div class="pc-desc">從投研報告萃取 3 分鐘口播腳本</div>
+            <span class="pc-tag">#投研</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title"><span class="dot"></span>知識庫 RAG 查詢</div>
+        <div style="font-size:0.82rem;color:var(--text-light);">搜尋內部文件、法規、歷史簡報。AI 會回傳相關段落供參考。</div>
+        <div class="rag-search">
+          <input type="text" id="ragInput" placeholder="例如：境外結構型商品風險說明..." onkeydown="if(event.key==='Enter') ragSearch()">
+          <button class="btn btn-primary" onclick="ragSearch()">🔍 搜尋</button>
+        </div>
+        <div class="rag-results" id="ragResults"></div>
+      </div>
+
+      <div class="footer-actions">
+        <div class="prog-indicator">
+          <div class="prog-circle">
+            <div class="pc active"></div><div class="pc"></div><div class="pc"></div><div class="pc"></div>
+          </div>
+          進度：1 / 4
+        </div>
+        <button class="btn btn-primary" id="btnNext1" onclick="goStage(2)" disabled>下一步：素材製作 →</button>
+      </div>
+    </section>
+
+    <!-- ────── STAGE 2 — 素材製作 ────── -->
+    <section class="stage" id="stage2">
+      <div class="stage-header">
+        <div class="stage-badge">2</div>
+        <div class="stage-title">素材製作</div>
+      </div>
+      <div class="stage-sub">上傳來源素材至 Agent，AI 會自動摘要整理為簡報或腳本</div>
+
+      <div class="panel">
+        <div class="panel-title"><span class="dot"></span>上傳來源素材</div>
+        <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+          <input type="file" id="fileInput" style="display:none" multiple onchange="handleUpload(this.files)">
+          <div class="upload-icon">📤</div>
+          <div class="upload-text">點擊上傳 或拖曳檔案至此</div>
+          <div class="upload-sub">支援 PDF、DOCX、PPTX（可多選）</div>
+        </div>
+        <div class="file-list" id="fileList"></div>
+
+        <div class="ai-processing" id="aiProc">
+          <div class="ai-proc-header">
+            <div class="ai-proc-spinner"></div>
+            <span id="aiProcText">AI 讀取來源素材中...</span>
+          </div>
+          <div class="progress"><div class="progress-fill" id="aiFill"></div></div>
+          <div class="progress-steps">
+            <div class="ps" id="ps1">📥 讀取</div>
+            <div class="ps" id="ps2">🔎 RAG 比對</div>
+            <div class="ps" id="ps3">✍️ 生成摘要</div>
+            <div class="ps" id="ps4">🎬 整理腳本</div>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" id="btnGenerate" onclick="startGenerate()" disabled style="margin-top:14px;">
+          ⚙️ 讓 AI 產生摘要與腳本
+        </button>
+      </div>
+
+      <div class="panel" id="outputPanel" style="display:none;">
+        <div class="panel-title"><span class="dot"></span>AI 生成結果（可編輯確認）</div>
+        <div class="tabs">
+          <div class="tab active" data-tab="summary" onclick="switchTab('summary')">📝 重點摘要</div>
+          <div class="tab" data-tab="slide"   onclick="switchTab('slide')">📊 簡報預覽</div>
+          <div class="tab" data-tab="script"  onclick="switchTab('script')">🎬 影音腳本</div>
+        </div>
+
+        <div class="tab-content active" id="tab-summary">
+          <textarea class="editor" id="summaryText"></textarea>
+          <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:0.8rem;color:var(--text-light);">
+            <span>💡 可直接編輯，調整結束後按「確認」</span>
+            <span id="charCount">0 字</span>
+          </div>
+        </div>
+
+        <div class="tab-content" id="tab-slide">
+          <div class="slide-preview" id="slidePreview"></div>
+        </div>
+
+        <div class="tab-content" id="tab-script">
+          <div class="video-script" id="scriptPreview"></div>
+          <div style="margin-top:10px;padding:10px;background:#fff8e1;border-radius:8px;font-size:0.8rem;color:#7a5f00;">
+            ⚠️ 影音生成功能由 AI-Foundry 支援（黑客松後期目標），目前階段以腳本產出為準
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-actions">
+        <div class="prog-indicator">
+          <div class="prog-circle">
+            <div class="pc done"></div><div class="pc active"></div><div class="pc"></div><div class="pc"></div>
+          </div>
+          進度：2 / 4
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-outline" onclick="goStage(1)">← 返回</button>
+          <button class="btn btn-primary" id="btnNext2" onclick="goStage(3)" disabled>確認 & 下一步 →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ────── STAGE 3 — 實體宣導 ────── -->
+    <section class="stage" id="stage3">
+      <div class="stage-header">
+        <div class="stage-badge">3</div>
+        <div class="stage-title">實體宣導</div>
+      </div>
+      <div class="stage-sub">選擇發佈平台，設定失效日期，由 Power Automate 自動完成上傳</div>
+
+      <div class="panel">
+        <div class="panel-title"><span class="dot"></span>選擇發佈平台（可複選）</div>
+        <div class="platform-grid" id="platformGrid">
+          <div class="platform" data-plat="lms">
+            <div class="platform-icon">🎓</div>
+            <div class="platform-name">企業 LMS</div>
+            <div class="platform-users">2,340 位同仁</div>
+          </div>
+          <div class="platform" data-plat="teams">
+            <div class="platform-icon">💬</div>
+            <div class="platform-name">Teams 頻道</div>
+            <div class="platform-users">全行分行群組</div>
+          </div>
+          <div class="platform" data-plat="sharepoint">
+            <div class="platform-icon">📁</div>
+            <div class="platform-name">SharePoint</div>
+            <div class="platform-users">素材中心</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title"><span class="dot"></span>自動化排程（Power Automate）</div>
+        <div class="schedule-row">
+          <div class="schedule-field">
+            <label>發佈日期</label>
+            <input type="date" id="publishDate">
+          </div>
+          <div class="schedule-field">
+            <label>失效日期</label>
+            <input type="date" id="expireDate">
+          </div>
+        </div>
+        <div style="display:flex;gap:14px;margin-top:14px;font-size:0.85rem;">
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+            <input type="checkbox" id="optNotify" checked> 發佈時自動通知收件人
+          </label>
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+            <input type="checkbox" id="optExpireNotify" checked> 到期前 3 天提醒總行
+          </label>
+        </div>
+
+        <button class="btn btn-primary" style="margin-top:16px;" id="btnPublish" onclick="publishNow()" disabled>
+          ✈️ 執行發佈 （Power Automate）
+        </button>
+
+        <div class="publish-status" id="publishStatus">
+          <div style="font-weight:700;color:var(--green);margin-bottom:4px;">✅ 發佈成功</div>
+          <div style="font-size:0.85rem;" id="publishDetail"></div>
+        </div>
+      </div>
+
+      <div class="footer-actions">
+        <div class="prog-indicator">
+          <div class="prog-circle">
+            <div class="pc done"></div><div class="pc done"></div><div class="pc active"></div><div class="pc"></div>
+          </div>
+          進度：3 / 4
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-outline" onclick="goStage(2)">← 返回</button>
+          <button class="btn btn-primary" id="btnNext3" onclick="goStage(4)" disabled>下一步：資訊轉化 →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ────── STAGE 4 — 資訊轉化 ────── -->
+    <section class="stage" id="stage4">
+      <div class="stage-header">
+        <div class="stage-badge">4</div>
+        <div class="stage-title">資訊轉化（回饋迴圈）</div>
+      </div>
+      <div class="stage-sub">分行使用者提供回饋，AI 自動分析後總行優化 Prompt 卡片</div>
+
+      <div class="panel">
+        <div class="panel-title"><span class="dot"></span>平台使用數據</div>
+        <div class="metric-grid">
+          <div class="metric">
+            <div class="metric-label">觀看次數</div>
+            <div class="metric-val" id="mView">0</div>
+            <div class="metric-delta up">↑ 加載中</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">完成率</div>
+            <div class="metric-val" id="mDone">0%</div>
+            <div class="metric-delta up">↑ 加載中</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">平均評分</div>
+            <div class="metric-val" id="mRate">—</div>
+            <div class="metric-delta up">↑ 加載中</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">回饋數</div>
+            <div class="metric-val" id="mFb">0</div>
+            <div class="metric-delta up">↑ 加載中</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title"><span class="dot"></span>您對本次素材的評分（分行同仁回饋模擬）</div>
+        <div style="display:flex;align-items:center;gap:16px;margin-bottom:10px;">
+          <div class="stars" id="starRating">
+            <span class="star" data-v="1">★</span>
+            <span class="star" data-v="2">★</span>
+            <span class="star" data-v="3">★</span>
+            <span class="star" data-v="4">★</span>
+            <span class="star" data-v="5">★</span>
+          </div>
+          <span id="starText" style="font-size:0.85rem;color:var(--text-light);">請點選評分</span>
+        </div>
+        <textarea class="editor" id="fbComment" placeholder="留下具體意見，AI 會用於下次素材優化..." style="min-height:80px;"></textarea>
+        <button class="btn btn-primary" style="margin-top:10px;" id="btnSubmitFb" onclick="submitFeedback()" disabled>📨 提交回饋</button>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title"><span class="dot"></span>近期回饋列表（AI 已蒐集）</div>
+        <div class="feedback-list" id="feedbackList"></div>
+
+        <div class="improvement-box" id="improveBox" style="display:none;">
+          <strong>🤖 AI 自動分析結果：</strong>
+          <div id="improveText" style="margin-top:6px;font-size:0.88rem;line-height:1.7;"></div>
+          <button class="btn btn-primary btn-sm" style="margin-top:10px;" onclick="applyImprovement()">
+            ⚙️ 套用至 Prompt 卡片（升級版本）
+          </button>
+        </div>
+      </div>
+
+      <div class="footer-actions">
+        <div class="prog-indicator">
+          <div class="prog-circle">
+            <div class="pc done"></div><div class="pc done"></div><div class="pc done"></div><div class="pc active"></div>
+          </div>
+          進度：4 / 4
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-outline" onclick="goStage(3)">← 返回</button>
+          <button class="btn btn-primary" onclick="restartCycle()">🔁 開始下一輪循環</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ══════════════════════════════
+       RIGHT PANEL — Live log
+  ══════════════════════════════ -->
+  <aside class="logpanel">
+    <h3>即時活動日誌</h3>
+    <div class="log-sub">LIVE AI AGENT EVENTS</div>
+    <div class="log-entries" id="logEntries">
+      <div class="log-entry info">
+        <div class="log-time">系統啟動</div>
+        <div class="log-msg">✓ AI-Copilot Studio 已就緒</div>
+      </div>
+      <div class="log-entry info">
+        <div class="log-time">系統啟動</div>
+        <div class="log-msg">✓ 知識庫 RAG 連線成功（<b>48,329</b> 筆文件）</div>
+      </div>
+      <div class="log-entry info">
+        <div class="log-time">系統啟動</div>
+        <div class="log-msg">✓ Power Automate 工作流程已載入</div>
+      </div>
+    </div>
+  </aside>
+
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+// ═══════════════════════════════════
+// STATE
+// ═══════════════════════════════════
+const state = {
+  stage: 1,
+  promptType: null,
+  files: [],
+  aiDone: false,
+  summaryConfirmed: false,
+  selectedPlatforms: [],
+  published: false,
+  userRating: 0,
+  feedbackSubmitted: false,
+  generatedCount: 0,
+  promptVersion: 1.0,
+  completedStages: new Set(),
+};
+
+// ═══════════════════════════════════
+// PROMPT CARD CONTENT TEMPLATES
+// ═══════════════════════════════════
+const TEMPLATES = {
+  edu: {
+    title: '境外結構型商品 — 合規重點',
+    summary: `【教育訓練重點摘要】
+
+一、商品特性
+• 境外結構型商品為連動標的資產之混合型投資工具
+• 到期保本比例依契約約定，並非全部保本
+• 可能涉及匯率、信用、利率等多重風險
+
+二、銷售合規要點
+• 確認客戶為合格專業投資人（KYC 分級）
+• 完成「商品適合度評估」
+• 錄音/錄影留存銷售過程（依主管機關規定）
+• 說明贖回條件與提前贖回損失
+
+三、常見客訴情境
+• 客戶對「保本」定義認知落差
+• 未充分說明匯率風險
+• 贖回時間與金額不符預期
+
+四、最佳實務建議
+• 銷售前使用風險試算工具
+• 提供白話說明書輔助
+• 每季追蹤客戶資產表現`,
+    slideBullets: [
+      '商品特性：連動標的資產，部分保本',
+      '客戶分級：需完成 KYC 與適合度評估',
+      '銷售留存：錄音/錄影依規辦理',
+      '風險揭露：匯率、信用、流動性三大重點',
+      '客訴預防：白話說明 + 季度回訪機制'
+    ],
+    script: [
+      { label:'場景 1 · 開場', line:'（講師走向白板）「各位同仁早安，今天我們要聊的是『境外結構型商品』的合規重點。」', narr:'畫面：講師站立、白板顯示商品名稱。' },
+      { label:'場景 2 · 商品特性', line:'「所謂結構型商品，就是把固定收益元件和衍生性金融商品混合包裝...」', narr:'畫面：插入商品結構示意圖（3D 拆解動畫）。' },
+      { label:'場景 3 · 合規要點', line:'「銷售前，最重要的三件事：KYC、適合度、留存。」', narr:'畫面：三張卡片依序彈出。' },
+      { label:'場景 4 · 結尾', line:'「合規不是束縛，而是保護我們與客戶的第一道防線。」', narr:'畫面：慢推近景，疊入總行 LOGO。' }
+    ]
+  },
+  marketing: {
+    title: '春季財富管理推廣活動',
+    summary: `【行銷活動素材】
+
+主題：「穩健佈局 2026 — 春季財富規劃季」
+
+一、活動亮點
+• 新客戶首購享 0.3% 申購費率優惠
+• 推薦親友完成 KYC 即贈 $500 購物金
+• 線上理財健檢免費（原價 $2,000）
+
+二、目標客群
+• 30–50 歲雙薪家庭
+• 資產 500 萬至 3,000 萬級距
+• 對退休規劃、子女教育金有需求者
+
+三、傳播策略
+• 社群：每週 2 則短影片 + 3 則圖文
+• 分行：實體海報 + 等候區輪播
+• EDM：分眾客製化（保守型 / 成長型 / 積極型）
+
+四、KPI 目標
+• 新客戶增加 1,500 位
+• 資產淨流入 NTD 30 億
+• 活動期 ROI ≥ 3.5 倍`,
+    slideBullets: [
+      '主題：穩健佈局 2026 — 春季財富規劃季',
+      '優惠：首購 0.3% 費率 + 推薦 $500 回饋',
+      '客群：30–50 歲資產 500 萬以上家庭',
+      '管道：社群短影音 + 分行海報 + EDM 分眾',
+      'KPI：新客 1,500 位、淨流入 30 億'
+    ],
+    script: [
+      { label:'場景 1 · 吸引注意', line:'（快節奏配樂）「你還在為退休金煩惱嗎？」', narr:'畫面：都會上班族走路、快剪。' },
+      { label:'場景 2 · 價值主張', line:'「我們設計了『穩健佈局 2026』— 屬於你的春季財富規劃。」', narr:'畫面：3D 圖表展開。' },
+      { label:'場景 3 · 優惠說明', line:'「首購 0.3% 費率、推薦再送 $500！」', narr:'畫面：優惠標籤彈跳動畫。' },
+      { label:'場景 4 · CTA', line:'「立即掃 QR Code，預約專屬理財健檢。」', narr:'畫面：QR Code 全屏、CTA 按鈕閃動。' }
+    ]
+  },
+  research: {
+    title: '本週投研晨會摘要 — 美股動態',
+    summary: `【投研晨會 3 分鐘口播摘要】
+
+一、市場焦點
+• 聯準會維持利率不變，點陣圖顯示今年仍有 2 碼降息空間
+• 美國 10 年期公債殖利率回落至 4.18%
+• S&P 500 週漲 1.2%，那斯達克週漲 1.8%
+
+二、產業觀察
+• AI 晶片類股持續走強，NVIDIA 創歷史新高
+• 金融股受利差縮窄影響，表現承壓
+• 能源類股因地緣風險溢價上揚 3.5%
+
+三、重點商品
+• 美股大型科技股 ETF（建議配置 15–20%）
+• 投資級公司債（殖利率 5.3%，具息收吸引力）
+• 黃金 ETF（避險需求下可逢低佈局）
+
+四、分行話術建議
+• 客戶問：「現在進場會不會太晚？」
+  → 回應：「分批佈局、定期定額更能平滑成本。」
+• 客戶問：「債券還能買嗎？」
+  → 回應：「目前殖利率仍具吸引力，鎖定票息是關鍵。」`,
+    slideBullets: [
+      '聯準會維持利率，今年仍預期降息 2 碼',
+      'S&P 500 週漲 1.2%，科技股領漲',
+      'AI 晶片：NVIDIA 續創新高，產業鏈連動強',
+      '重點配置：大型科技股 ETF + 投資級公司債',
+      '客戶話術：強調分批佈局、殖利率吸引力'
+    ],
+    script: [
+      { label:'場景 1 · 開場', line:'「大家早安，這是本週投研晨會 3 分鐘摘要。」', narr:'畫面：主播鏡頭 + 背景全球股市數據牆。' },
+      { label:'場景 2 · 總經重點', line:'「聯準會維持利率不變，但點陣圖暗示今年仍有降息空間...」', narr:'畫面：點陣圖動畫、利率折線圖。' },
+      { label:'場景 3 · 產業亮點', line:'「AI 晶片股續強，NVIDIA 創新高...」', narr:'畫面：個股漲跌榜、K 線圖快切。' },
+      { label:'場景 4 · 客戶話術', line:'「面對客戶疑問，記得三個關鍵字：分批、息收、紀律。」', narr:'畫面：三個關鍵字依序彈出。' }
+    ]
+  }
+};
+
+// ═══════════════════════════════════
+// LOG
+// ═══════════════════════════════════
+function log(msg, type='info') {
+  const time = new Date().toLocaleTimeString('zh-TW', {hour12:false});
+  const entries = document.getElementById('logEntries');
+  const e = document.createElement('div');
+  e.className = 'log-entry ' + type;
+  e.innerHTML = `<div class="log-time">${time}</div><div class="log-msg">${msg}</div>`;
+  entries.appendChild(e);
+  entries.scrollTop = entries.scrollHeight;
+}
+
+function logSection(title) {
+  const entries = document.getElementById('logEntries');
+  const d = document.createElement('div');
+  d.className = 'log-section-title';
+  d.textContent = '── ' + title + ' ──';
+  entries.appendChild(d);
+}
+
+// ═══════════════════════════════════
+// TOAST
+// ═══════════════════════════════════
+function toast(msg, type='') {
+  const c = document.getElementById('toastContainer');
+  const t = document.createElement('div');
+  t.className = 'toast ' + type;
+  t.innerHTML = msg;
+  c.appendChild(t);
+  setTimeout(() => t.remove(), 3200);
+}
+
+// ═══════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════
+function goStage(n) {
+  state.completedStages.add(state.stage);
+  state.stage = n;
+  document.querySelectorAll('.stage').forEach(s => s.classList.remove('active'));
+  document.getElementById('stage'+n).classList.add('active');
+
+  document.querySelectorAll('.phase-item').forEach(p => {
+    p.classList.remove('active');
+    const pn = parseInt(p.dataset.stage);
+    if(pn === n) p.classList.add('active');
+    if(state.completedStages.has(pn)) {
+      p.classList.add('done');
+      p.querySelector('.phase-check').style.display = 'inline';
+    }
+  });
+
+  const names = {1:'發想蒐集', 2:'素材製作', 3:'實體宣導', 4:'資訊轉化'};
+  document.getElementById('bcStage').textContent = `階段 ${n} · ${names[n]}`;
+  logSection('進入階段 ' + n + ' — ' + names[n]);
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+// Side-nav click
+document.querySelectorAll('.phase-item').forEach(p => {
+  p.addEventListener('click', () => {
+    const n = parseInt(p.dataset.stage);
+    goStage(n);
+  });
+});
+
+// ═══════════════════════════════════
+// STAGE 1: Prompt cards + RAG
+// ═══════════════════════════════════
+document.querySelectorAll('.prompt-card').forEach(c => {
+  c.addEventListener('click', () => {
+    document.querySelectorAll('.prompt-card').forEach(x => x.classList.remove('selected'));
+    c.classList.add('selected');
+    state.promptType = c.dataset.prompt;
+    document.getElementById('btnNext1').disabled = false;
+    log(`<span class="hq-tag">[總行]</span> 已選擇 Prompt 卡片：<b>${c.querySelector('.pc-title').textContent}</b>`, 'info');
+    toast('✓ Prompt 卡片已選擇', 'success');
+  });
+});
+
+const RAG_DB = {
+  default: [
+    { title:'境外結構型商品銷售作業要點', src:'法遵手冊 · 2025 更新', body:'本要點規範各分行銷售境外結構型商品時應遵循之作業程序...' },
+    { title:'投資人分級制度說明', src:'KYC 操作手冊 v3.2', body:'客戶應依其知識、經驗、財務狀況分級為專業或一般投資人...' },
+    { title:'去年度教育訓練 — 衍生性商品課程', src:'LMS 歷史課程', body:'介紹選擇權、期貨、結構型商品之風險特性與實務案例...' }
+  ]
+};
+
+function ragSearch() {
+  const q = document.getElementById('ragInput').value.trim();
+  if(!q) { toast('請輸入查詢關鍵字', 'warn'); return; }
+  log(`<span class="ai-tag">[AI-RAG]</span> 查詢知識庫：「${q}」`, 'ai');
+  const results = document.getElementById('ragResults');
+  results.innerHTML = '<div style="padding:12px;color:var(--text-light);font-size:0.85rem;">🔍 搜尋中...</div>';
+  results.classList.add('show');
+  setTimeout(() => {
+    results.innerHTML = '';
+    RAG_DB.default.forEach(r => {
+      const d = document.createElement('div');
+      d.className = 'rag-item';
+      d.innerHTML = `<b>${r.title}</b> <br><span style="color:#444">${r.body}</span><div class="rag-src">📎 ${r.src}</div>`;
+      d.onclick = () => { toast('✓ 已加入參考資料：' + r.title, 'success'); log(`<span class="hq-tag">[總行]</span> 收藏參考：${r.title}`); };
+      results.appendChild(d);
+    });
+    log(`<span class="ai-tag">[AI-RAG]</span> 命中 <b>${RAG_DB.default.length}</b> 筆相關文件`, 'success');
+  }, 800);
+}
+
+// ═══════════════════════════════════
+// STAGE 2: Upload + AI generate
+// ═══════════════════════════════════
+const uploadZone = document.getElementById('uploadZone');
+['dragenter','dragover'].forEach(e => uploadZone.addEventListener(e, ev => { ev.preventDefault(); uploadZone.classList.add('drag'); }));
+['dragleave','drop'].forEach(e => uploadZone.addEventListener(e, ev => { ev.preventDefault(); uploadZone.classList.remove('drag'); }));
+uploadZone.addEventListener('drop', e => handleUpload(e.dataTransfer.files));
+
+function handleUpload(files) {
+  for(const f of files) {
+    state.files.push({ name: f.name, size: f.size || Math.floor(Math.random()*3000000+500000) });
+  }
+  if(state.files.length === 0 && files.length === 0) {
+    const mock = [
+      { name:'2026_Q1_教育訓練大綱.pptx', size: 2400000 },
+      { name:'境外結構型商品_法規更新.pdf', size: 1100000 }
+    ];
+    state.files.push(...mock);
+  }
+  renderFiles();
+  uploadZone.classList.add('uploaded');
+  document.getElementById('btnGenerate').disabled = false;
+  log(`<span class="hq-tag">[總行]</span> 上傳 <b>${state.files.length}</b> 份來源素材至 Agent`, 'info');
+}
+
+function renderFiles() {
+  const list = document.getElementById('fileList');
+  list.innerHTML = '';
+  state.files.forEach((f,i) => {
+    const d = document.createElement('div');
+    d.className = 'file-item';
+    const ext = f.name.split('.').pop().toLowerCase();
+    const icon = { pdf:'📕', docx:'📘', doc:'📘', pptx:'📙', ppt:'📙' }[ext] || '📄';
+    d.innerHTML = `<span class="file-icon">${icon}</span>
+      <span class="file-name">${f.name}</span>
+      <span class="file-size">${(f.size/1024/1024).toFixed(1)} MB</span>
+      <button class="file-remove" onclick="removeFile(${i})">✕</button>`;
+    list.appendChild(d);
+  });
+}
+function removeFile(i) {
+  state.files.splice(i,1);
+  renderFiles();
+  if(state.files.length === 0) {
+    uploadZone.classList.remove('uploaded');
+    document.getElementById('btnGenerate').disabled = true;
+  }
+}
+
+// If no real file chosen but user clicks 產生 — provide demo
+document.getElementById('fileInput').addEventListener('change', e => {
+  if(e.target.files.length === 0) handleUpload([]);
+});
+
+function startGenerate() {
+  if(state.files.length === 0) handleUpload([]);
+  const proc = document.getElementById('aiProc');
+  proc.classList.add('show');
+  const fill = document.getElementById('aiFill');
+  const text = document.getElementById('aiProcText');
+  const ps = [document.getElementById('ps1'), document.getElementById('ps2'), document.getElementById('ps3'), document.getElementById('ps4')];
+  const steps = [
+    { pct: 25, text:'AI 讀取來源素材中...', logMsg:'<span class="ai-tag">[AI]</span> 解析文件結構與文字內容' },
+    { pct: 50, text:'RAG 比對知識庫...',      logMsg:'<span class="ai-tag">[AI-RAG]</span> 比對內部 48,329 筆文件' },
+    { pct: 80, text:'生成重點摘要...',        logMsg:'<span class="ai-tag">[AI]</span> 萃取核心重點、整理為結構化摘要' },
+    { pct: 100, text:'整理影音腳本...',       logMsg:'<span class="ai-tag">[AI]</span> 轉換為 4 個場景的影音腳本' }
+  ];
+  document.getElementById('btnGenerate').disabled = true;
+  let i = 0;
+  const run = () => {
+    if(i >= steps.length) {
+      proc.classList.remove('show');
+      showOutputs();
+      return;
+    }
+    const s = steps[i];
+    fill.style.width = s.pct + '%';
+    text.textContent = s.text;
+    if(i > 0) ps[i-1].classList.remove('active'), ps[i-1].classList.add('done');
+    ps[i].classList.add('active');
+    log(s.logMsg, 'ai');
+    i++;
+    setTimeout(run, 900);
+  };
+  run();
+}
+
+function showOutputs() {
+  const t = TEMPLATES[state.promptType] || TEMPLATES.edu;
+  document.getElementById('outputPanel').style.display = 'block';
+  document.getElementById('summaryText').value = t.summary;
+  document.getElementById('charCount').textContent = t.summary.length + ' 字';
+
+  // slide preview
+  const slide = document.getElementById('slidePreview');
+  slide.innerHTML = `
+    <div class="slide-title-row">
+      <span class="slide-chip">總行</span>
+      <div class="slide-title">${t.title}</div>
+    </div>
+    <div class="slide-subtitle">AI-Copilot Studio 自動生成 · ${new Date().toLocaleDateString('zh-TW')}</div>
+    <ul class="slide-bullets">
+      ${t.slideBullets.map(b => `<li>${b}</li>`).join('')}
+    </ul>
+  `;
+
+  // script
+  const script = document.getElementById('scriptPreview');
+  script.innerHTML = t.script.map(s => `
+    <div class="scene">
+      <div class="scene-label">${s.label}</div>
+      <div>${s.line}</div>
+      <div class="scene-narr">${s.narr}</div>
+    </div>
+  `).join('');
+
+  document.getElementById('btnNext2').disabled = false;
+  state.aiDone = true;
+  state.generatedCount++;
+  document.getElementById('sidebarGen').textContent = state.generatedCount;
+  log(`<span class="ai-tag">[AI]</span> 生成完成：摘要 + 簡報 + 影音腳本`, 'success');
+  toast('✓ AI 生成完成！可編輯確認', 'success');
+}
+
+document.getElementById('summaryText').addEventListener('input', e => {
+  document.getElementById('charCount').textContent = e.target.value.length + ' 字';
+});
+
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.toggle('active', c.id === 'tab-'+name));
+}
+
+// ═══════════════════════════════════
+// STAGE 3: Publish
+// ═══════════════════════════════════
+document.querySelectorAll('.platform').forEach(p => {
+  p.addEventListener('click', () => {
+    p.classList.toggle('selected');
+    const k = p.dataset.plat;
+    if(state.selectedPlatforms.includes(k)) state.selectedPlatforms = state.selectedPlatforms.filter(x => x!==k);
+    else state.selectedPlatforms.push(k);
+    document.getElementById('btnPublish').disabled = state.selectedPlatforms.length === 0;
+  });
+});
+
+// Default dates
+(function initDates() {
+  const today = new Date();
+  const expire = new Date(); expire.setDate(today.getDate() + 90);
+  document.getElementById('publishDate').value = today.toISOString().slice(0,10);
+  document.getElementById('expireDate').value  = expire.toISOString().slice(0,10);
+})();
+
+function publishNow() {
+  const pubDate = document.getElementById('publishDate').value;
+  const expDate = document.getElementById('expireDate').value;
+  const plats = state.selectedPlatforms.map(p => ({lms:'LMS',teams:'Teams',sharepoint:'SharePoint'}[p])).join('、');
+
+  log(`<span class="ai-tag">[Power Automate]</span> 觸發工作流程：上傳至 ${plats}`, 'ai');
+  setTimeout(() => {
+    log(`<span class="ai-tag">[Power Automate]</span> 上傳成功（${state.selectedPlatforms.length} 個平台）`, 'success');
+    if(document.getElementById('optNotify').checked) log(`<span class="ai-tag">[Power Automate]</span> 已發送通知給收件人群組`, 'info');
+    if(document.getElementById('optExpireNotify').checked) log(`<span class="ai-tag">[Power Automate]</span> 已設定到期前 3 天提醒（${expDate}）`, 'info');
+  }, 700);
+
+  document.getElementById('btnPublish').disabled = true;
+  const status = document.getElementById('publishStatus');
+  status.classList.add('show');
+  document.getElementById('publishDetail').innerHTML = `
+    📌 發佈平台：${plats}<br>
+    📅 上架日：${pubDate}<br>
+    ⏱ 失效日：${expDate}<br>
+    🔔 通知：${document.getElementById('optNotify').checked ? '已開啟' : '已關閉'}<br>
+    📊 素材 ID：MAT-${Date.now().toString().slice(-8)}
+  `;
+  state.published = true;
+  document.getElementById('btnNext3').disabled = false;
+  toast('✈️ 發佈成功', 'success');
+}
+
+// ═══════════════════════════════════
+// STAGE 4: Feedback loop
+// ═══════════════════════════════════
+// stars
+document.querySelectorAll('.star').forEach(s => {
+  s.addEventListener('mouseover', () => {
+    const v = parseInt(s.dataset.v);
+    document.querySelectorAll('.star').forEach(x => x.classList.toggle('on', parseInt(x.dataset.v) <= v));
+  });
+  s.addEventListener('mouseout', () => {
+    document.querySelectorAll('.star').forEach(x => x.classList.toggle('on', parseInt(x.dataset.v) <= state.userRating));
+  });
+  s.addEventListener('click', () => {
+    state.userRating = parseInt(s.dataset.v);
+    document.querySelectorAll('.star').forEach(x => x.classList.toggle('on', parseInt(x.dataset.v) <= state.userRating));
+    const texts = ['','😞 需要改進','😐 普通','🙂 還不錯','😊 很好','🤩 非常優秀'];
+    document.getElementById('starText').textContent = texts[state.userRating];
+    document.getElementById('btnSubmitFb').disabled = false;
+  });
+});
+
+const SAMPLE_FB = [
+  { name:'林信儀', avatar:'林', stars:5, text:'摘要非常清楚，晨會使用起來很順手！', time:'5 分鐘前' },
+  { name:'張維倫', avatar:'張', stars:4, text:'內容正確但影音腳本的場景 3 節奏太快', time:'23 分鐘前' },
+  { name:'陳育慧', avatar:'陳', stars:5, text:'客戶話術建議很實用，直接就能對話使用', time:'1 小時前' },
+  { name:'王子誠', avatar:'王', stars:3, text:'希望可以增加圖表，純文字對分行同仁有點吃力', time:'2 小時前' },
+];
+
+function submitFeedback() {
+  const txt = document.getElementById('fbComment').value.trim() || '（未留言）';
+  log(`<span class="hq-tag">[分行]</span> 提交回饋 ${state.userRating}★：${txt.slice(0,30)}${txt.length>30?'...':''}`, 'info');
+  SAMPLE_FB.unshift({ name:'您（分行）', avatar:'我', stars: state.userRating, text: txt, time:'剛剛' });
+  renderFeedback();
+  updateMetrics();
+  state.feedbackSubmitted = true;
+  document.getElementById('btnSubmitFb').disabled = true;
+  toast('✓ 回饋已提交', 'success');
+
+  // AI analysis
+  setTimeout(() => {
+    log(`<span class="ai-tag">[AI]</span> 自動分析近期 ${SAMPLE_FB.length} 則回饋...`, 'ai');
+    setTimeout(showImprovement, 1200);
+  }, 600);
+}
+
+function renderFeedback() {
+  const list = document.getElementById('feedbackList');
+  list.innerHTML = '';
+  SAMPLE_FB.forEach(f => {
+    const d = document.createElement('div');
+    d.className = 'fb-item';
+    d.innerHTML = `
+      <div class="fb-avatar">${f.avatar}</div>
+      <div class="fb-body">
+        <span class="fb-name">${f.name}</span>
+        <span class="fb-stars-inline">${'★'.repeat(f.stars)}${'☆'.repeat(5-f.stars)}</span>
+        <div class="fb-text">${f.text}</div>
+        <div class="fb-time">${f.time}</div>
+      </div>`;
+    list.appendChild(d);
+  });
+}
+
+function updateMetrics() {
+  const views = 1240 + Math.floor(Math.random()*200);
+  const done = (78 + Math.floor(Math.random()*12));
+  const avg = (SAMPLE_FB.reduce((s,f)=>s+f.stars,0) / SAMPLE_FB.length).toFixed(1);
+  document.getElementById('mView').textContent = views.toLocaleString();
+  document.getElementById('mDone').textContent = done + '%';
+  document.getElementById('mRate').textContent = avg;
+  document.getElementById('mFb').textContent = SAMPLE_FB.length;
+  document.getElementById('sidebarRate').textContent = avg + ' ★';
+  document.querySelectorAll('.metric-delta').forEach((el,i) => {
+    const deltas = ['↑ 12%', '↑ 8%', '↑ 0.4', '↑ 6'];
+    el.textContent = deltas[i] || '';
+  });
+}
+
+function showImprovement() {
+  const box = document.getElementById('improveBox');
+  box.style.display = 'block';
+  document.getElementById('improveText').innerHTML = `
+    根據 <b>${SAMPLE_FB.length}</b> 則回饋進行語意分析，歸納出三項改善方向：
+    <ol style="margin-top:6px;padding-left:20px;line-height:1.8;">
+      <li>多位分行同仁提到「影音腳本節奏」— 建議在 Prompt 中加入「每場景控制在 30 秒內」指令</li>
+      <li>「純文字吃力」出現 2 次 — 建議 Prompt 補充「自動產生 1 張重點圖表示意」</li>
+      <li>「客戶話術」獲高度肯定 — 建議將此段落納入核心 Prompt 範本</li>
+    </ol>
+  `;
+  log(`<span class="ai-tag">[AI]</span> 產出 3 項 Prompt 優化建議`, 'success');
+}
+
+function applyImprovement() {
+  state.promptVersion = +(state.promptVersion + 0.1).toFixed(1);
+  document.getElementById('sidebarVer').textContent = 'v' + state.promptVersion;
+  log(`<span class="hq-tag">[總行]</span> 已套用優化至 Prompt 卡片 — 升級為 <b>v${state.promptVersion}</b>`, 'success');
+  toast(`🎉 Prompt 卡片升級為 v${state.promptVersion}`, 'success');
+  document.getElementById('improveBox').style.background = 'linear-gradient(135deg,#c8e6c9,#a5d6a7)';
+  document.getElementById('improveBox').innerHTML = '<strong style="color:#1b5e20;">✅ 已套用至知識庫，下次生成將使用新版本</strong>';
+}
+
+function restartCycle() {
+  toast('🔁 開始下一輪循環（保留改善成果）', 'success');
+  state.files = []; state.aiDone = false; state.selectedPlatforms = []; state.published = false;
+  state.userRating = 0; state.feedbackSubmitted = false; state.promptType = null;
+  document.getElementById('fileList').innerHTML = '';
+  document.querySelectorAll('.prompt-card, .platform').forEach(x => x.classList.remove('selected'));
+  document.getElementById('outputPanel').style.display = 'none';
+  uploadZone.classList.remove('uploaded');
+  document.getElementById('btnNext1').disabled = true;
+  document.getElementById('btnGenerate').disabled = true;
+  document.getElementById('btnNext2').disabled = true;
+  document.getElementById('btnPublish').disabled = true;
+  document.getElementById('btnNext3').disabled = true;
+  document.getElementById('publishStatus').classList.remove('show');
+  goStage(1);
+}
+
+function resetAll() {
+  if(!confirm('確定要重新開始嗎？目前資料將清除')) return;
+  location.reload();
+}
+
+// initial setup
+renderFeedback();
+updateMetrics();
+</script>
+</body>
+</html>

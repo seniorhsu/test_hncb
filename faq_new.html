@@ -1,0 +1,1931 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI 工作夥伴 · 華南金控</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* =========================================================
+   Design Tokens — single-brand, neutral-heavy
+   ========================================================= */
+:root{
+  /* Neutrals */
+  --gray-0:#ffffff;
+  --gray-50:#fafbfc;
+  --gray-100:#f4f5f8;
+  --gray-150:#eceff3;
+  --gray-200:#e2e5eb;
+  --gray-300:#cdd2db;
+  --gray-400:#9ca3b1;
+  --gray-500:#6b7383;
+  --gray-600:#4a5162;
+  --gray-700:#323a4b;
+  --gray-800:#1c2433;
+  --gray-900:#0d1320;
+
+  /* Brand */
+  --brand-50:#eef2ff;
+  --brand-100:#e0e7ff;
+  --brand-200:#c7d2fe;
+  --brand-500:#4f62d8;
+  --brand-600:#3c4ec9;
+  --brand-700:#2e3fb3;
+  --brand-800:#233290;
+  --brand-900:#1a236e;
+
+  /* Accents (subtle — only for category chips / tinted icons) */
+  --tint-blue:#3b82f6;      --tint-blue-bg:#eff6ff;
+  --tint-violet:#8b5cf6;    --tint-violet-bg:#f5f3ff;
+  --tint-green:#10b981;     --tint-green-bg:#ecfdf5;
+  --tint-amber:#f59e0b;     --tint-amber-bg:#fffbeb;
+  --tint-red:#ef4444;       --tint-red-bg:#fef2f2;
+
+  /* Semantic */
+  --success:#059669;
+  --danger:#dc2626;
+  --warning:#d97706;
+
+  /* Radii */
+  --r-xs:6px; --r-sm:10px; --r:14px; --r-lg:20px; --r-xl:28px;
+
+  /* Shadows */
+  --sh-xs: 0 1px 2px rgba(15,23,42,.04);
+  --sh-sm: 0 1px 3px rgba(15,23,42,.06), 0 1px 2px rgba(15,23,42,.04);
+  --sh-md: 0 4px 12px rgba(15,23,42,.08), 0 1px 2px rgba(15,23,42,.04);
+  --sh-lg: 0 24px 48px -16px rgba(15,23,42,.2);
+  --sh-focus: 0 0 0 3px rgba(79,98,216,.25);
+
+  /* Motion */
+  --ease: cubic-bezier(.2,.8,.2,1);
+  --dur-1: .15s;
+  --dur-2: .22s;
+  --dur-3: .32s;
+
+  /* Layout */
+  --sidebar-w: 260px;
+  --sidebar-w-collapsed: 72px;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:"Noto Sans TC","Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-size:14px;
+  color:var(--gray-900);
+  background:var(--gray-50);
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+  font-feature-settings:"cv11";
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:none;background:transparent}
+a{color:inherit;text-decoration:none}
+::selection{background:var(--brand-100);color:var(--brand-900)}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:var(--gray-300);border-radius:10px;border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background:var(--gray-400);background-clip:padding-box;border:2px solid transparent}
+
+/* Focus */
+:focus-visible{outline:none;box-shadow:var(--sh-focus);border-radius:8px}
+
+/* =========================================================
+   Layout
+   ========================================================= */
+.layout{display:grid;grid-template-columns:var(--sidebar-w) 1fr;min-height:100vh}
+.layout.collapsed{grid-template-columns:var(--sidebar-w-collapsed) 1fr}
+
+/* Sidebar */
+.sidebar{
+  background:var(--gray-900);
+  color:var(--gray-200);
+  display:flex;flex-direction:column;
+  padding:20px 14px;
+  position:sticky;top:0;height:100vh;
+  border-right:1px solid var(--gray-800);
+}
+.sidebar-head{
+  display:flex;align-items:center;gap:12px;
+  padding:6px 8px 20px;margin-bottom:8px;
+  border-bottom:1px solid var(--gray-800);
+}
+.logo-mark{
+  width:36px;height:36px;border-radius:10px;flex:0 0 auto;
+  background:linear-gradient(135deg,var(--brand-500),var(--brand-700));
+  display:grid;place-items:center;color:#fff;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);
+}
+.logo-mark svg{width:20px;height:20px}
+.logo-text{display:flex;flex-direction:column;min-width:0}
+.logo-text .t1{font-size:14.5px;font-weight:700;color:#fff;letter-spacing:.2px;line-height:1.2}
+.logo-text .t2{font-size:11.5px;color:var(--gray-400);letter-spacing:1px}
+.collapsed .logo-text,.collapsed .nav-label,.collapsed .nav-caption,.collapsed .user-info,.collapsed .sidebar-foot .ft{display:none}
+
+.nav-section{margin-top:16px}
+.nav-caption{
+  font-size:11px;font-weight:600;color:var(--gray-500);
+  letter-spacing:1.5px;text-transform:uppercase;
+  padding:0 10px 8px;
+}
+.nav{list-style:none;display:flex;flex-direction:column;gap:2px}
+.nav-item{
+  display:flex;align-items:center;gap:12px;
+  padding:9px 10px;border-radius:8px;
+  cursor:pointer;color:var(--gray-300);
+  font-size:13.5px;font-weight:500;
+  transition:background var(--dur-1) var(--ease), color var(--dur-1);
+  position:relative;
+}
+.nav-item:hover{background:var(--gray-800);color:#fff}
+.nav-item.active{background:var(--brand-700);color:#fff}
+.nav-item.active::before{
+  content:"";position:absolute;left:-14px;top:12%;bottom:12%;width:3px;
+  background:var(--brand-200);border-radius:0 3px 3px 0;
+}
+.nav-item svg{width:18px;height:18px;flex:0 0 auto;opacity:.9}
+.nav-item .nav-badge{
+  margin-left:auto;font-size:11px;padding:2px 7px;border-radius:999px;
+  background:var(--gray-800);color:var(--gray-400);font-weight:600;
+}
+.nav-item.active .nav-badge{background:rgba(255,255,255,.18);color:#fff}
+
+.sidebar-foot{margin-top:auto;padding-top:14px;border-top:1px solid var(--gray-800)}
+.user-card{
+  display:flex;align-items:center;gap:10px;padding:8px;border-radius:10px;
+  cursor:pointer;transition:background var(--dur-1);
+}
+.user-card:hover{background:var(--gray-800)}
+.avatar{
+  width:34px;height:34px;border-radius:10px;flex:0 0 auto;
+  display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px;
+  background:linear-gradient(135deg,#ec4899,#8b5cf6);
+}
+.user-info{min-width:0;flex:1}
+.user-info .n{font-size:13px;font-weight:600;color:#fff;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-info .r{font-size:11.5px;color:var(--gray-400)}
+
+.collapse-toggle{
+  position:absolute;top:24px;right:-13px;
+  width:26px;height:26px;border-radius:50%;
+  background:#fff;color:var(--gray-700);
+  display:grid;place-items:center;cursor:pointer;
+  border:1px solid var(--gray-200);box-shadow:var(--sh-sm);
+  transition:transform var(--dur-2);z-index:5;
+}
+.collapse-toggle:hover{background:var(--gray-50)}
+.collapsed .collapse-toggle svg{transform:rotate(180deg)}
+
+/* Main */
+.main{min-width:0;display:flex;flex-direction:column;background:var(--gray-50)}
+.topbar{
+  height:60px;padding:0 32px;
+  display:flex;align-items:center;gap:16px;
+  border-bottom:1px solid var(--gray-200);
+  background:rgba(255,255,255,.85);
+  backdrop-filter:saturate(1.1) blur(10px);
+  position:sticky;top:0;z-index:10;
+}
+.crumbs{display:flex;align-items:center;gap:8px;color:var(--gray-500);font-size:13px;flex:1;min-width:0}
+.crumbs a{color:var(--gray-600);cursor:pointer;padding:3px 6px;border-radius:6px;transition:.15s}
+.crumbs a:hover{color:var(--brand-700);background:var(--brand-50)}
+.crumbs .sep{color:var(--gray-300);flex:0 0 auto}
+.crumbs .cur{color:var(--gray-900);font-weight:600}
+.topbar-search{
+  position:relative;width:320px;max-width:32vw;
+}
+.topbar-search input{
+  width:100%;height:36px;padding:0 40px 0 38px;
+  background:var(--gray-100);border:1px solid transparent;border-radius:10px;
+  font-size:13.5px;transition:.15s;
+}
+.topbar-search input:focus{background:#fff;border-color:var(--brand-500);box-shadow:var(--sh-focus)}
+.topbar-search .s-ic{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--gray-400);pointer-events:none}
+.topbar-search kbd{
+  position:absolute;right:8px;top:50%;transform:translateY(-50%);
+  padding:2px 6px;background:#fff;border:1px solid var(--gray-200);
+  border-radius:5px;font-size:11px;color:var(--gray-500);font-family:monospace;
+}
+.top-actions{display:flex;gap:4px}
+.icon-btn{
+  width:36px;height:36px;border-radius:10px;color:var(--gray-600);
+  display:grid;place-items:center;transition:.15s;position:relative;
+}
+.icon-btn:hover{background:var(--gray-100);color:var(--gray-900)}
+.icon-btn .dot{
+  position:absolute;top:8px;right:8px;width:6px;height:6px;
+  background:var(--danger);border-radius:50%;box-shadow:0 0 0 2px #fff;
+}
+
+/* Content */
+.content{padding:32px 40px 64px;flex:1;animation:fadeIn .28s var(--ease)}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+.container{max-width:1180px;margin:0 auto}
+.container-narrow{max-width:860px;margin:0 auto}
+
+/* =========================================================
+   Typography
+   ========================================================= */
+.h1{font-size:28px;font-weight:700;letter-spacing:-.2px;line-height:1.25;color:var(--gray-900)}
+.h2{font-size:22px;font-weight:700;letter-spacing:-.1px;line-height:1.3;color:var(--gray-900)}
+.h3{font-size:18px;font-weight:700;line-height:1.35;color:var(--gray-900)}
+.h4{font-size:15.5px;font-weight:600;line-height:1.4;color:var(--gray-900)}
+.subtle{color:var(--gray-500)}
+.lbl{font-size:11.5px;font-weight:600;color:var(--gray-500);letter-spacing:1.5px;text-transform:uppercase}
+.num-font{font-family:"Inter","Noto Sans TC",sans-serif;font-variant-numeric:tabular-nums}
+
+/* =========================================================
+   Components
+   ========================================================= */
+
+/* Buttons */
+.btn{
+  display:inline-flex;align-items:center;gap:8px;
+  height:38px;padding:0 16px;
+  border-radius:10px;font-size:13.5px;font-weight:600;
+  transition:all var(--dur-2) var(--ease);
+  border:1px solid transparent;white-space:nowrap;
+}
+.btn svg{width:16px;height:16px;flex:0 0 auto}
+.btn-primary{background:var(--brand-700);color:#fff}
+.btn-primary:hover{background:var(--brand-800);transform:translateY(-1px);box-shadow:0 8px 16px -6px rgba(35,50,144,.4)}
+.btn-primary:active{transform:translateY(0)}
+.btn-primary:disabled{background:var(--gray-200);color:var(--gray-500);cursor:not-allowed;transform:none;box-shadow:none}
+.btn-secondary{background:var(--gray-100);color:var(--gray-800);border-color:var(--gray-200)}
+.btn-secondary:hover{background:var(--gray-150)}
+.btn-ghost{background:transparent;color:var(--gray-700)}
+.btn-ghost:hover{background:var(--gray-100)}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-danger:hover{background:#b91c1c}
+.btn-sm{height:32px;padding:0 12px;font-size:12.5px;border-radius:8px}
+.btn-lg{height:44px;padding:0 20px;font-size:14.5px;border-radius:12px}
+.btn-icon{width:38px;padding:0;justify-content:center}
+.btn-block{width:100%;justify-content:center}
+
+/* Input */
+.input,textarea.input{
+  width:100%;height:40px;padding:0 14px;
+  background:#fff;border:1px solid var(--gray-200);
+  border-radius:10px;font-size:13.5px;transition:.15s;
+  color:var(--gray-900);
+}
+textarea.input{height:auto;padding:12px 14px;line-height:1.7;resize:vertical;min-height:120px;font-family:inherit}
+.input:focus,textarea.input:focus{border-color:var(--brand-500);box-shadow:var(--sh-focus)}
+.input::placeholder{color:var(--gray-400)}
+select.input{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7383' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");background-repeat:no-repeat;background-position:right 12px center;padding-right:36px}
+
+/* Card */
+.card{
+  background:#fff;
+  border:1px solid var(--gray-200);
+  border-radius:var(--r);
+  padding:24px;
+}
+.card-hover{transition:all var(--dur-2) var(--ease);cursor:pointer}
+.card-hover:hover{border-color:var(--gray-300);box-shadow:var(--sh-md);transform:translateY(-2px)}
+
+/* Badge */
+.badge{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:3px 9px;border-radius:999px;
+  font-size:11.5px;font-weight:600;
+  background:var(--gray-100);color:var(--gray-700);
+}
+.badge .d{width:5px;height:5px;border-radius:50%;background:currentColor}
+.badge-success{background:var(--tint-green-bg);color:var(--success)}
+.badge-info{background:var(--brand-50);color:var(--brand-700)}
+.badge-warning{background:var(--tint-amber-bg);color:var(--warning)}
+.badge-danger{background:var(--tint-red-bg);color:var(--danger)}
+
+/* Icon tints (used by tool icons) */
+.tint-blue   { background:var(--tint-blue-bg);   color:var(--tint-blue); }
+.tint-violet { background:var(--tint-violet-bg); color:var(--tint-violet); }
+.tint-green  { background:var(--tint-green-bg);  color:var(--tint-green); }
+.tint-amber  { background:var(--tint-amber-bg);  color:var(--tint-amber); }
+.tint-red    { background:var(--tint-red-bg);    color:var(--tint-red); }
+.tint-brand  { background:var(--brand-50);       color:var(--brand-700); }
+
+.tool-icon{
+  width:44px;height:44px;border-radius:12px;
+  display:grid;place-items:center;flex:0 0 auto;
+}
+.tool-icon svg{width:22px;height:22px}
+.tool-icon-lg{width:56px;height:56px;border-radius:14px}
+.tool-icon-lg svg{width:28px;height:28px}
+
+/* =========================================================
+   Hero / Home
+   ========================================================= */
+.hero{
+  background:
+    radial-gradient(800px 300px at 100% 0%, var(--brand-50) 0%, transparent 60%),
+    linear-gradient(180deg, #fff, var(--gray-50));
+  border:1px solid var(--gray-200);
+  border-radius:var(--r-lg);
+  padding:36px 36px 32px;
+  margin-bottom:32px;
+  position:relative;overflow:hidden;
+}
+.hero .eyebrow{color:var(--brand-700);font-weight:600;font-size:13px;letter-spacing:.4px;margin-bottom:8px}
+.hero h1{font-size:32px;font-weight:800;letter-spacing:-.4px;line-height:1.2;margin-bottom:10px}
+.hero p{color:var(--gray-600);font-size:15px;max-width:560px}
+.hero-stats{
+  margin-top:24px;display:flex;gap:14px;flex-wrap:wrap;
+}
+.stat{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 14px;background:#fff;
+  border:1px solid var(--gray-200);border-radius:12px;
+}
+.stat .stat-ic{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;flex:0 0 auto}
+.stat .stat-ic svg{width:16px;height:16px}
+.stat .stat-num{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1;color:var(--gray-900)}
+.stat .stat-lbl{font-size:11.5px;color:var(--gray-500);margin-top:2px}
+
+/* Section header */
+.section{margin-bottom:32px}
+.section-head{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:14px;gap:12px}
+.section-head .left h2{font-size:18px;font-weight:700;color:var(--gray-900)}
+.section-head .left p{font-size:13px;color:var(--gray-500);margin-top:2px}
+.section-head .more{font-size:13px;color:var(--brand-700);cursor:pointer;font-weight:500;display:inline-flex;align-items:center;gap:4px}
+.section-head .more:hover{text-decoration:underline}
+
+/* Tool grid (home) */
+.tools{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;
+}
+.tool-card{
+  background:#fff;border:1px solid var(--gray-200);border-radius:var(--r);
+  padding:22px;cursor:pointer;transition:all var(--dur-2) var(--ease);
+  display:flex;flex-direction:column;gap:14px;min-height:180px;
+  position:relative;
+}
+.tool-card:hover{border-color:var(--brand-500);box-shadow:var(--sh-md);transform:translateY(-2px)}
+.tool-card:hover .tool-arrow{transform:translateX(4px);color:var(--brand-700)}
+.tool-card-title{font-size:16px;font-weight:700;color:var(--gray-900)}
+.tool-card-desc{color:var(--gray-500);font-size:13px;line-height:1.65;flex:1}
+.tool-card-foot{display:flex;align-items:center;justify-content:space-between;padding-top:10px;border-top:1px solid var(--gray-100)}
+.tool-meta{font-size:11.5px;color:var(--gray-400)}
+.tool-arrow{color:var(--gray-400);transition:all var(--dur-2);display:flex}
+
+/* Recent activity list */
+.activity-list{display:flex;flex-direction:column}
+.activity{
+  display:flex;align-items:center;gap:14px;
+  padding:12px 0;border-bottom:1px solid var(--gray-100);
+}
+.activity:last-child{border-bottom:none}
+.activity .a-ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:0 0 auto}
+.activity .a-ic svg{width:16px;height:16px}
+.activity .a-body{flex:1;min-width:0}
+.activity .a-title{font-size:13.5px;font-weight:500;color:var(--gray-900);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.activity .a-meta{font-size:12px;color:var(--gray-500);margin-top:2px}
+.activity .a-time{font-size:11.5px;color:var(--gray-400);flex:0 0 auto}
+.activity:hover{cursor:pointer}
+.activity:hover .a-title{color:var(--brand-700)}
+
+/* =========================================================
+   華寶 Chat (full-height, centered)
+   ========================================================= */
+.chat-shell{
+  display:flex;flex-direction:column;height:calc(100vh - 60px);
+  background:#fff;
+}
+.chat-top{
+  padding:14px 24px;border-bottom:1px solid var(--gray-200);
+  display:flex;align-items:center;gap:14px;
+  background:#fff;
+}
+.chat-top .hb-avatar{
+  width:38px;height:38px;border-radius:12px;flex:0 0 auto;
+  background:linear-gradient(135deg,#ef4444,#b91c1c);
+  display:grid;place-items:center;color:#fff;font-weight:800;font-size:15px;
+  box-shadow:0 4px 10px -2px rgba(220,38,38,.35);
+}
+.chat-top .ct-name{font-size:15px;font-weight:700;color:var(--gray-900)}
+.chat-top .ct-status{font-size:11.5px;color:var(--success);display:flex;align-items:center;gap:5px;margin-top:2px}
+.chat-top .ct-status .d{width:6px;height:6px;background:var(--success);border-radius:50%;box-shadow:0 0 0 2px var(--tint-green-bg)}
+.chat-top .ct-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.kb-pill{
+  display:inline-flex;align-items:center;gap:8px;
+  height:34px;padding:0 14px 0 12px;
+  background:var(--gray-100);border-radius:10px;font-size:13px;color:var(--gray-700);cursor:pointer;transition:.15s;
+  border:1px solid transparent;
+}
+.kb-pill:hover{background:#fff;border-color:var(--gray-300);box-shadow:var(--sh-sm)}
+.kb-pill svg{width:14px;height:14px;opacity:.6}
+
+.chat-body{
+  flex:1;overflow-y:auto;
+  padding:32px 0;
+  background:
+    radial-gradient(900px 280px at 50% -10%, #fff5f5 0%, transparent 60%),
+    var(--gray-50);
+}
+.chat-inner{max-width:760px;margin:0 auto;padding:0 24px;display:flex;flex-direction:column;gap:20px}
+
+/* Empty state */
+.chat-empty{text-align:center;padding:50px 20px 30px}
+.chat-empty .emoji{font-size:48px;margin-bottom:14px;animation:wave 1.5s ease-in-out infinite}
+@keyframes wave{0%,100%{transform:rotate(0)}50%{transform:rotate(10deg)}}
+.chat-empty h2{font-size:28px;font-weight:800;letter-spacing:-.3px;margin-bottom:8px}
+.chat-empty p{color:var(--gray-500);font-size:14px;max-width:460px;margin:0 auto 24px}
+.starter-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;max-width:640px;margin:0 auto}
+.starter{
+  padding:14px;background:#fff;border:1px solid var(--gray-200);border-radius:12px;
+  text-align:left;cursor:pointer;transition:.18s;
+}
+.starter:hover{border-color:var(--brand-500);box-shadow:var(--sh-sm);transform:translateY(-1px)}
+.starter .s-icon{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;margin-bottom:10px}
+.starter .s-icon svg{width:14px;height:14px}
+.starter .s-t{font-size:13px;font-weight:600;color:var(--gray-900);line-height:1.5;margin-bottom:3px}
+.starter .s-d{font-size:12px;color:var(--gray-500)}
+
+/* Messages */
+.msg{display:flex;gap:12px;align-items:flex-start;animation:msgIn .3s var(--ease)}
+@keyframes msgIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.msg.user{flex-direction:row-reverse}
+.msg-avatar{
+  width:30px;height:30px;border-radius:9px;flex:0 0 auto;
+  display:grid;place-items:center;color:#fff;font-size:12px;font-weight:700;
+}
+.msg.bot .msg-avatar{background:linear-gradient(135deg,#ef4444,#b91c1c)}
+.msg.user .msg-avatar{background:linear-gradient(135deg,#ec4899,#8b5cf6)}
+.msg-content{max-width:78%;display:flex;flex-direction:column;gap:4px}
+.msg.user .msg-content{align-items:flex-end}
+.msg-bubble{
+  padding:12px 16px;border-radius:14px;
+  font-size:14.5px;line-height:1.75;
+  white-space:pre-wrap;word-break:break-word;
+}
+.msg.bot .msg-bubble{background:#fff;border:1px solid var(--gray-200);color:var(--gray-900);border-top-left-radius:4px}
+.msg.user .msg-bubble{background:var(--brand-700);color:#fff;border-top-right-radius:4px}
+.msg-source{
+  margin-top:10px;padding-top:10px;border-top:1px dashed var(--gray-200);
+  font-size:12px;color:var(--gray-500);display:flex;align-items:center;gap:6px;
+}
+.msg-source svg{width:12px;height:12px}
+.msg-actions{display:flex;gap:4px;opacity:0;transition:.15s}
+.msg:hover .msg-actions{opacity:1}
+.msg-action{
+  width:26px;height:26px;border-radius:7px;color:var(--gray-500);
+  display:grid;place-items:center;transition:.15s;
+}
+.msg-action:hover{background:var(--gray-150);color:var(--gray-900)}
+.msg-time{font-size:11px;color:var(--gray-400)}
+
+.typing{display:inline-flex;gap:5px;align-items:center;height:20px}
+.typing span{width:6px;height:6px;border-radius:50%;background:var(--gray-400);animation:blink 1.3s infinite}
+.typing span:nth-child(2){animation-delay:.2s}
+.typing span:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:.3;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+
+.chat-footer{
+  padding:12px 24px 18px;background:#fff;border-top:1px solid var(--gray-200);
+}
+.chat-input-wrap{max-width:760px;margin:0 auto;position:relative}
+.chat-input{
+  width:100%;padding:14px 110px 14px 18px;
+  background:var(--gray-100);border:1px solid transparent;border-radius:14px;
+  font-size:14.5px;resize:none;font-family:inherit;line-height:1.6;min-height:52px;max-height:180px;
+  transition:.15s;
+}
+.chat-input:focus{background:#fff;border-color:var(--brand-500);box-shadow:var(--sh-focus)}
+.chat-send-wrap{
+  position:absolute;right:8px;bottom:8px;display:flex;gap:4px;
+}
+.chat-tool-btn{
+  width:36px;height:36px;border-radius:10px;
+  display:grid;place-items:center;color:var(--gray-500);transition:.15s;
+}
+.chat-tool-btn:hover{background:var(--gray-150);color:var(--gray-800)}
+.chat-send{
+  width:36px;height:36px;border-radius:10px;
+  background:var(--brand-700);color:#fff;display:grid;place-items:center;
+  transition:.15s;
+}
+.chat-send:hover{background:var(--brand-800);transform:scale(1.05)}
+.chat-send:disabled{background:var(--gray-300);cursor:not-allowed;transform:none}
+.chat-hint{font-size:11px;color:var(--gray-400);text-align:center;margin-top:8px}
+.chat-hint kbd{padding:1px 5px;background:var(--gray-100);border:1px solid var(--gray-200);border-radius:4px;font-family:monospace;font-size:10.5px}
+
+/* =========================================================
+   Tool Pages (generic)
+   ========================================================= */
+.tool-header{
+  display:flex;align-items:flex-start;gap:16px;margin-bottom:24px;
+}
+.tool-header .tool-icon{margin-top:2px}
+.tool-header .th-body h1{font-size:24px;font-weight:700;letter-spacing:-.2px;line-height:1.25;margin-bottom:4px}
+.tool-header .th-body p{color:var(--gray-500);font-size:14px;max-width:640px}
+
+/* Tabs */
+.tabs{
+  display:flex;gap:2px;padding:4px;
+  background:var(--gray-100);border-radius:10px;
+  margin-bottom:20px;width:fit-content;
+}
+.tabs button{
+  padding:7px 16px;border-radius:7px;font-size:13px;font-weight:500;
+  color:var(--gray-600);transition:.15s;
+}
+.tabs button.active{background:#fff;color:var(--gray-900);box-shadow:var(--sh-sm);font-weight:600}
+.tabs button:hover:not(.active){color:var(--gray-900)}
+
+/* Split layout */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media (max-width:960px){.split{grid-template-columns:1fr}}
+
+/* Field */
+.field{margin-bottom:20px}
+.field-label{font-size:13px;font-weight:600;color:var(--gray-800);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.field-label .req{color:var(--danger)}
+.field-hint{font-size:12px;color:var(--gray-500);margin-top:6px;display:flex;align-items:center;gap:6px}
+.field-hint svg{width:13px;height:13px;flex:0 0 auto}
+
+/* Dropzone */
+.dropzone{
+  border:1.5px dashed var(--gray-300);border-radius:14px;padding:32px 20px;
+  background:var(--gray-50);text-align:center;cursor:pointer;
+  transition:all var(--dur-2) var(--ease);
+}
+.dropzone:hover,.dropzone.drag{border-color:var(--brand-500);background:var(--brand-50);color:var(--brand-700)}
+.dropzone .dz-ic{
+  width:48px;height:48px;border-radius:12px;margin:0 auto 12px;
+  background:#fff;border:1px solid var(--gray-200);display:grid;place-items:center;color:var(--brand-700);
+  box-shadow:var(--sh-xs);
+}
+.dropzone .dz-ic svg{width:22px;height:22px}
+.dropzone .dz-t{font-size:14.5px;font-weight:600;color:var(--gray-900);margin-bottom:4px}
+.dropzone .dz-d{font-size:12.5px;color:var(--gray-500)}
+.dropzone .dz-d b{color:var(--gray-700);font-weight:600}
+
+.file-chip{
+  display:flex;align-items:center;gap:12px;padding:12px 14px;
+  background:#fff;border:1px solid var(--brand-200);border-radius:12px;
+}
+.file-chip .fi-ic{width:40px;height:40px;border-radius:10px;background:var(--brand-50);color:var(--brand-700);display:grid;place-items:center;flex:0 0 auto}
+.file-chip .fi-body{flex:1;min-width:0}
+.file-chip .fi-name{font-size:13.5px;font-weight:600;color:var(--gray-900);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.file-chip .fi-meta{font-size:11.5px;color:var(--gray-500);margin-top:2px}
+.file-chip .fi-x{width:30px;height:30px;border-radius:8px;color:var(--gray-400);display:grid;place-items:center;flex:0 0 auto}
+.file-chip .fi-x:hover{background:var(--tint-red-bg);color:var(--danger)}
+
+/* Language swap */
+.lang-swap{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:center}
+@media (max-width:720px){.lang-swap{grid-template-columns:1fr}.swap-btn{transform:rotate(90deg)}}
+.lang-col .col-lbl{font-size:11px;color:var(--gray-500);font-weight:600;letter-spacing:1px;margin-bottom:8px;text-transform:uppercase}
+.lang-chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip-radio{
+  height:32px;padding:0 14px;border-radius:999px;
+  background:#fff;border:1px solid var(--gray-200);color:var(--gray-700);font-size:13px;font-weight:500;
+  display:inline-flex;align-items:center;gap:5px;transition:.15s;
+}
+.chip-radio:hover{border-color:var(--brand-500);color:var(--brand-700)}
+.chip-radio.sel{background:var(--brand-700);color:#fff;border-color:var(--brand-700)}
+.chip-radio svg{width:12px;height:12px;opacity:0}
+.chip-radio.sel svg{opacity:1}
+.swap-btn{
+  width:36px;height:36px;border-radius:50%;background:var(--gray-100);
+  color:var(--gray-700);display:grid;place-items:center;transition:.25s;
+  border:1px solid var(--gray-200);
+}
+.swap-btn:hover{background:var(--brand-700);color:#fff;border-color:var(--brand-700);transform:rotate(180deg)}
+
+/* Segmented */
+.segmented{
+  display:flex;padding:3px;background:var(--gray-100);border-radius:10px;
+  width:fit-content;
+}
+.segmented button{
+  padding:6px 14px;border-radius:7px;font-size:12.5px;color:var(--gray-600);font-weight:500;transition:.15s;
+}
+.segmented button.active{background:#fff;color:var(--gray-900);box-shadow:var(--sh-sm);font-weight:600}
+
+/* Result panel */
+.result-panel{
+  background:#fff;border:1px solid var(--gray-200);border-radius:var(--r);
+  padding:0;overflow:hidden;
+}
+.result-head{
+  padding:12px 18px;border-bottom:1px solid var(--gray-200);
+  display:flex;align-items:center;gap:10px;
+  background:var(--gray-50);
+}
+.result-head .rh-ic{width:24px;height:24px;border-radius:6px;display:grid;place-items:center}
+.result-head .rh-ic svg{width:13px;height:13px}
+.result-head .rh-t{font-size:13px;font-weight:600}
+.result-head .rh-right{margin-left:auto;display:flex;gap:4px}
+.result-body{padding:20px;font-size:14px;line-height:1.85;color:var(--gray-800);white-space:pre-wrap;max-height:400px;overflow-y:auto}
+.result-empty{padding:60px 20px;text-align:center;color:var(--gray-400)}
+.result-empty svg{width:48px;height:48px;opacity:.4;margin-bottom:12px}
+.result-empty .t{font-size:14px;color:var(--gray-500);margin-bottom:4px}
+.result-empty .d{font-size:12.5px}
+
+/* Progress */
+.progress-card{
+  padding:14px 16px;background:#fff;border:1px solid var(--brand-200);border-radius:12px;
+  display:flex;align-items:center;gap:12px;margin-top:16px;
+}
+.progress-card .pc-ic{width:32px;height:32px;border-radius:8px;background:var(--brand-50);color:var(--brand-700);display:grid;place-items:center;flex:0 0 auto}
+.progress-card .pc-ic svg{animation:spin 1s linear infinite;width:18px;height:18px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.progress-card .pc-body{flex:1;min-width:0}
+.progress-card .pc-top{display:flex;justify-content:space-between;font-size:12.5px;color:var(--gray-700);margin-bottom:5px}
+.progress-bar{height:5px;background:var(--gray-100);border-radius:999px;overflow:hidden}
+.progress-bar > div{height:100%;background:linear-gradient(90deg,var(--brand-500),var(--brand-700));border-radius:999px;transition:width .2s}
+
+/* Timestamped transcript */
+.ts-block{
+  display:grid;grid-template-columns:72px 1fr;gap:12px;padding:10px 0;
+  border-bottom:1px solid var(--gray-100);
+}
+.ts-block:last-child{border-bottom:none}
+.ts-time{font-size:12px;color:var(--brand-700);font-weight:600;font-variant-numeric:tabular-nums;padding-top:3px}
+.ts-speaker{font-size:12px;font-weight:600;color:var(--gray-900);margin-bottom:2px}
+.ts-text{font-size:13.5px;line-height:1.65;color:var(--gray-700)}
+
+/* Meeting summary output */
+.summary-section{margin-bottom:18px}
+.summary-section:last-child{margin-bottom:0}
+.summary-title{font-size:13px;font-weight:700;color:var(--gray-900);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.summary-title .bar{width:3px;height:14px;background:var(--brand-700);border-radius:2px}
+.bullet{display:flex;gap:10px;padding:5px 0;font-size:13.5px;line-height:1.65;color:var(--gray-800)}
+.bullet::before{content:"•";color:var(--brand-700);font-weight:700;flex:0 0 auto}
+.action-row{display:grid;grid-template-columns:1fr 100px 100px;gap:12px;padding:10px 12px;border-radius:8px;font-size:13px}
+.action-row:hover{background:var(--gray-50)}
+.action-row .ar-who{color:var(--gray-500)}
+.action-row .ar-due{color:var(--brand-700);font-weight:500;font-variant-numeric:tabular-nums}
+
+/* Polish panels */
+.polish-split{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:960px){.polish-split{grid-template-columns:1fr}}
+.polish-panel{
+  background:#fff;border:1px solid var(--gray-200);border-radius:var(--r);
+  display:flex;flex-direction:column;overflow:hidden;min-height:380px;
+}
+.polish-head{
+  display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--gray-200);background:var(--gray-50);
+  font-size:12px;font-weight:600;color:var(--gray-600);
+}
+.polish-body{flex:1;padding:16px;font-size:14px;line-height:1.85;color:var(--gray-900)}
+.polish-body textarea{width:100%;height:100%;min-height:320px;border:none;resize:none;background:transparent;font:inherit;font-size:14px;line-height:1.85;color:var(--gray-900)}
+.polish-body textarea:focus{outline:none}
+.polish-panel.output .polish-body{background:linear-gradient(180deg,#fafbfc,#fff)}
+
+/* Table */
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl thead th{
+  background:var(--gray-50);padding:11px 14px;text-align:left;
+  font-weight:600;color:var(--gray-600);font-size:11.5px;letter-spacing:.4px;text-transform:uppercase;
+  border-bottom:1px solid var(--gray-200);
+}
+.tbl tbody td{padding:13px 14px;border-bottom:1px solid var(--gray-100);color:var(--gray-800)}
+.tbl tbody tr:last-child td{border-bottom:none}
+.tbl tbody tr{transition:background .12s}
+.tbl tbody tr:hover{background:var(--gray-50)}
+.link{color:var(--brand-700);font-weight:500;cursor:pointer}
+.link:hover{text-decoration:underline}
+
+/* Empty states */
+.empty-state{padding:60px 20px;text-align:center}
+.empty-state .es-ic{width:64px;height:64px;border-radius:16px;background:var(--gray-100);color:var(--gray-400);display:grid;place-items:center;margin:0 auto 16px}
+.empty-state .es-ic svg{width:32px;height:32px}
+.empty-state .es-t{font-size:15px;font-weight:600;color:var(--gray-700);margin-bottom:4px}
+.empty-state .es-d{font-size:13px;color:var(--gray-500)}
+
+/* =========================================================
+   Modal & Toast
+   ========================================================= */
+.modal-back{
+  position:fixed;inset:0;background:rgba(15,19,32,.35);backdrop-filter:blur(8px);
+  display:none;align-items:center;justify-content:center;z-index:100;padding:20px;
+  animation:fadeIn .2s;
+}
+.modal-back.show{display:flex}
+.modal{
+  background:#fff;border-radius:18px;width:min(720px,95vw);max-height:88vh;
+  overflow:auto;box-shadow:var(--sh-lg);
+  animation:modalIn .32s var(--ease);
+}
+@keyframes modalIn{from{opacity:0;transform:scale(.96) translateY(10px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.modal-head{
+  padding:18px 22px;border-bottom:1px solid var(--gray-200);
+  display:flex;align-items:center;gap:12px;position:sticky;top:0;background:#fff;z-index:1;
+}
+.modal-head h3{font-size:16px;font-weight:700;flex:1}
+.modal-head .x{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;color:var(--gray-500)}
+.modal-head .x:hover{background:var(--gray-100);color:var(--gray-900)}
+.modal-body{padding:22px}
+.kv{display:grid;grid-template-columns:96px 1fr;gap:8px 14px;font-size:13px;margin-bottom:14px}
+.kv dt{color:var(--gray-500)}
+.kv dd{color:var(--gray-900);font-weight:500}
+
+.toast-wrap{position:fixed;top:20px;right:20px;display:flex;flex-direction:column;gap:8px;z-index:200}
+.toast{
+  display:flex;align-items:center;gap:10px;
+  background:var(--gray-900);color:#fff;padding:10px 14px;border-radius:10px;
+  font-size:13px;box-shadow:var(--sh-lg);min-width:240px;max-width:380px;
+  animation:toastIn .28s var(--ease);
+  border-left:3px solid var(--brand-500);
+}
+@keyframes toastIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+.toast.success{border-left-color:var(--success)}
+.toast.error{border-left-color:var(--danger)}
+.toast.info{border-left-color:var(--brand-500)}
+.toast svg{width:16px;height:16px;flex:0 0 auto}
+
+/* =========================================================
+   Responsive
+   ========================================================= */
+.mobile-toggle{display:none}
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr}
+  .sidebar{position:fixed;inset:0 auto 0 0;width:var(--sidebar-w);z-index:50;transform:translateX(-100%);transition:transform var(--dur-3) var(--ease)}
+  .sidebar.open{transform:translateX(0)}
+  .collapse-toggle{display:none}
+  .mobile-toggle{display:grid}
+  .content{padding:20px}
+  .topbar{padding:0 16px}
+  .topbar-search{display:none}
+  .hero{padding:24px 20px}
+  .hero h1{font-size:24px}
+}
+</style>
+</head>
+<body>
+
+<div class="layout" id="layout">
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="collapse-toggle" onclick="toggleSidebar()" title="收合">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    </div>
+    <div class="sidebar-head">
+      <div class="logo-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+      </div>
+      <div class="logo-text">
+        <div class="t1">AI 工作夥伴</div>
+        <div class="t2">SMARTROBOT</div>
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-caption">常用工具</div>
+      <ul class="nav" id="mainNav"></ul>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-caption">其他</div>
+      <ul class="nav" id="secondaryNav"></ul>
+    </div>
+
+    <div class="sidebar-foot">
+      <div class="user-card" onclick="toast('帳號選單為示意','info')">
+        <div class="avatar">美</div>
+        <div class="user-info">
+          <div class="n">張小明</div>
+          <div class="r">HBa18818 · 資訊處</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <section class="main">
+    <div class="topbar">
+      <button class="icon-btn mobile-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <div class="crumbs" id="crumbs"></div>
+      <div class="topbar-search">
+        <svg class="s-ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+        <input placeholder="搜尋工具、檔案…" id="globalSearch" />
+        <kbd>⌘K</kbd>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" title="使用說明" onclick="toast('使用手冊為示意','info')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-1 .4-1 1-1 1.7"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg>
+        </button>
+        <button class="icon-btn" title="通知" onclick="toast('您有 3 則新通知','info')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 16v-5a6 6 0 1 0-12 0v5l-2 2h16z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>
+          <span class="dot"></span>
+        </button>
+      </div>
+    </div>
+
+    <div class="content" id="content"></div>
+  </section>
+</div>
+
+<!-- Toast -->
+<div class="toast-wrap" id="toastWrap"></div>
+
+<!-- Modal -->
+<div class="modal-back" id="modalBack">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="modalTitle">結果</h3>
+      <button class="x" onclick="closeModal()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   Icons (inline SVG)
+   ========================================================= */
+const ICON = {
+  home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-7 9 7v10a2 2 0 0 1-2 2h-4v-7h-6v7H5a2 2 0 0 1-2-2z"/></svg>',
+  chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8z"/></svg>',
+  mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><line x1="12" y1="18" x2="12" y2="22"/></svg>',
+  globe:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>',
+  doc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><polyline points="14 3 14 8 19 8"/><path d="M9 13h6M9 17h4"/></svg>',
+  edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4z"/></svg>',
+  folder:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>',
+  history:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 3v6h6"/><path d="M12 7v5l4 2"/></svg>',
+  chart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 4 4 5-6"/></svg>',
+  grid:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+  settings:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9c.2.6.8 1 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+  upload:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13"/><path d="M7 8l5-5 5 5"/><path d="M21 21H3"/></svg>',
+  send:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg>',
+  close:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+  chev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>',
+  arrow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg>',
+  swap:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>',
+  copy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+  download:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13"/><path d="M7 11l5 5 5-5"/><path d="M21 21H3"/></svg>',
+  refresh:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15-6.7"/><path d="M21 3v6h-6"/><path d="M21 12a9 9 0 0 1-15 6.7"/><path d="M3 21v-6h6"/></svg>',
+  info:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><circle cx="12" cy="16" r=".5" fill="currentColor"/></svg>',
+  spark:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>',
+  spinner:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3a9 9 0 1 1-6.36 2.64" opacity=".3"/><path d="M12 3a9 9 0 0 1 9 9"/></svg>',
+  file:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><polyline points="14 3 14 8 19 8"/></svg>',
+  play:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20"/></svg>',
+  like:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.3a2 2 0 0 0 2-1.7l1.4-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>',
+  dislike:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.7a2 2 0 0 0-2 1.7l-1.4 9a2 2 0 0 0 2 2.3zM17 2h3a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-3"/></svg>',
+  sparkles:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.5 4.5L18 9l-4.5 1.5L12 15l-1.5-4.5L6 9l4.5-1.5z"/><path d="M19 14l.8 2.2L22 17l-2.2.8L19 20l-.8-2.2L16 17l2.2-.8z"/><path d="M5 16l.6 1.4L7 18l-1.4.6L5 20l-.6-1.4L3 18l1.4-.6z"/></svg>',
+  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
+  book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v18H6.5A2.5 2.5 0 0 0 4 22.5z"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/></svg>',
+  calendar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
+  trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg>',
+  quote:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11a4 4 0 0 1-4-4V6h4v5zm10 0a4 4 0 0 1-4-4V6h4v5z"/></svg>',
+  sun:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+};
+
+/* =========================================================
+   Data
+   ========================================================= */
+const TOOLS = {
+  huabao: {
+    id:'huabao', title:'華寶 AI 助理', tag:'對話',
+    desc:'使用自然語言詢問本行規範、作業流程與勤務中心 555 常見問題',
+    tint:'red', icon:ICON.chat,
+  },
+  translate: {
+    id:'translate', title:'文件翻譯', tag:'檔案',
+    desc:'上傳文件，AI 協助翻譯為中、英、越南語、日、韓等語言',
+    tint:'blue', icon:ICON.globe,
+  },
+  transcribe: {
+    id:'transcribe', title:'語音會議逐字稿', tag:'檔案',
+    desc:'上傳會議錄音 (MP3/M4A/WAV)，AI 自動轉錄為有時間軸的逐字稿',
+    tint:'green', icon:ICON.mic,
+  },
+  summarize: {
+    id:'summarize', title:'會議記錄整理', tag:'檔案',
+    desc:'上傳會議紀錄或逐字稿，AI 整理重點、結論與行動項目',
+    tint:'violet', icon:ICON.doc,
+  },
+  polish: {
+    id:'polish', title:'公文潤飾助手', tag:'文字',
+    desc:'輸入公文原文，AI 調整語氣、修正錯字、優化段落結構',
+    tint:'amber', icon:ICON.edit,
+  },
+};
+
+const STATE = {
+  page:'home',
+  file:null,
+  langFrom:'中文', langTo:'英文',
+  polishTone:'正式',
+  chatHistory:[],
+  history:[
+    { tool:'translate',  title:'Environment Assessment Report - WPDH2.pdf', at:'2026/04/18 11:53', status:'完成' },
+    { tool:'transcribe', title:'週會錄音-20260418.mp3',                     at:'2026/04/18 09:22', status:'完成' },
+    { tool:'huabao',     title:'詢問：特休假如何計算？',                   at:'2026/04/17 16:10', status:'已查詢' },
+    { tool:'polish',     title:'潤飾：客戶回函草稿',                       at:'2026/04/17 14:05', status:'完成' },
+    { tool:'summarize',  title:'Q2 業務策略會議.docx',                      at:'2026/04/15 10:33', status:'完成' },
+  ],
+};
+
+const FAQ = [
+  { q:'請問員工休假規則？', a:'依本行人資規範：\n• 特休假 7 ~ 30 天（依年資）\n• 婚假 8 天\n• 喪假 3 ~ 8 天\n• 產假 8 週\n\n申請方式：員工網站 > 請假系統。', src:'人資 / 請假管理辦法 HB-HR-001 §3' },
+  { q:'如何申請出差費用？', a:'差旅費核銷流程：\n1. 員工網站 > 差旅系統填寫申請\n2. 主管核准\n3. 返國後檢附憑證核銷\n\n注意事項：\n• 國外出差需附登機證存根\n• 高鐵票請附電子票證\n• 超過核准額度需簽呈', src:'財務 / 差旅費管理辦法 HB-FIN-022' },
+  { q:'555 專線服務時間？', a:'勤務中心 555 為行員業務諮詢專線：\n• 上班日 08:30 ~ 17:30 常態服務\n• 24 小時緊急業務支援\n\n洽詢範圍：\n• 臨櫃作業\n• 系統問題\n• 異常交易', src:'勤務中心 / 客服專線 SOP 555-OPS-01' },
+];
+
+/* =========================================================
+   Navigation
+   ========================================================= */
+const PAGES = {
+  home:{ title:'首頁', crumb:['首頁'] },
+  tools:{ title:'所有工具', crumb:['所有工具'] },
+  huabao:{ title:'華寶 AI 助理', crumb:['華寶 AI 助理'] },
+  translate:{ title:'文件翻譯', crumb:['工具','文件翻譯'] },
+  transcribe:{ title:'語音會議逐字稿', crumb:['工具','語音會議逐字稿'] },
+  summarize:{ title:'會議記錄整理', crumb:['工具','會議記錄整理'] },
+  polish:{ title:'公文潤飾助手', crumb:['工具','公文潤飾助手'] },
+  history:{ title:'使用紀錄', crumb:['使用紀錄'] },
+  files:{ title:'我的檔案', crumb:['我的檔案'] },
+  insight:{ title:'數據洞察', crumb:['數據洞察'] },
+  dashboard:{ title:'儀表板', crumb:['儀表板'] },
+};
+
+const NAV_MAIN = [
+  { id:'home',       label:'首頁',           icon:ICON.home },
+  { id:'huabao',     label:'華寶 AI 助理',    icon:ICON.chat,  badge:'熱門' },
+  { id:'tools',      label:'所有工具',       icon:ICON.grid },
+  { id:'history',    label:'使用紀錄',       icon:ICON.history },
+  { id:'files',      label:'我的檔案',       icon:ICON.folder },
+];
+const NAV_SECONDARY = [
+  { id:'insight',    label:'數據洞察',       icon:ICON.chart },
+  { id:'dashboard',  label:'儀表板',         icon:ICON.grid },
+  { id:'settings',   label:'設定',           icon:ICON.settings },
+];
+
+function navTo(id){
+  if(id === 'settings'){ toast('設定頁為示意','info'); return; }
+  STATE.page = id;
+  renderSidebar();
+  renderCrumbs();
+  render();
+  document.getElementById('sidebar').classList.remove('open');
+  window.scrollTo({top:0, behavior:'instant'});
+}
+
+function renderSidebar(){
+  const build = (list)=> list.map(it=>`
+    <li class="nav-item ${STATE.page===it.id?'active':''}" onclick="navTo('${it.id}')">
+      ${it.icon}
+      <span class="nav-label">${it.label}</span>
+      ${it.badge?`<span class="nav-badge">${it.badge}</span>`:''}
+    </li>`).join('');
+  document.getElementById('mainNav').innerHTML = build(NAV_MAIN);
+  document.getElementById('secondaryNav').innerHTML = build(NAV_SECONDARY);
+}
+
+function renderCrumbs(){
+  const p = PAGES[STATE.page] || {crumb:[STATE.page]};
+  document.getElementById('crumbs').innerHTML = p.crumb.map((c,i,arr)=>{
+    if(i === arr.length-1) return `<span class="cur">${c}</span>`;
+    return `<a onclick="navTo('home')">${c}</a><span class="sep">›</span>`;
+  }).join('');
+}
+
+function toggleSidebar(){
+  document.getElementById('layout').classList.toggle('collapsed');
+}
+
+/* =========================================================
+   Render dispatcher
+   ========================================================= */
+function render(){
+  const c = document.getElementById('content');
+  switch(STATE.page){
+    case 'home':       return renderHome(c);
+    case 'tools':      return renderTools(c);
+    case 'huabao':     return renderHuabao(c);
+    case 'translate':  return renderTranslate(c);
+    case 'transcribe': return renderTranscribe(c);
+    case 'summarize':  return renderSummarize(c);
+    case 'polish':     return renderPolish(c);
+    case 'history':    return renderHistory(c);
+    case 'files':      return renderFiles(c);
+    case 'insight':    return renderInsight(c);
+    case 'dashboard':  return renderDashboard(c);
+    default:           return renderHome(c);
+  }
+}
+
+/* =========================================================
+   Home
+   ========================================================= */
+function renderHome(c){
+  const hour = new Date().getHours();
+  const greet = hour<12?'早安':(hour<18?'午安':'晚安');
+  c.innerHTML = `
+    <div class="container">
+      <div class="hero">
+        <div class="eyebrow">${greet}，張小明 👋</div>
+        <h1>AI 已就緒，讓我們開始工作吧</h1>
+        <p>選擇下方工具以快速完成翻譯、轉錄、摘要與公文潤飾；或直接詢問華寶 AI 助理。</p>
+        <div class="hero-stats">
+          <div class="stat">
+            <div class="stat-ic tint-brand">${ICON.sparkles}</div>
+            <div><div class="stat-num">42</div><div class="stat-lbl">本月使用次數</div></div>
+          </div>
+          <div class="stat">
+            <div class="stat-ic tint-green">${ICON.check}</div>
+            <div><div class="stat-num">3.8<span style="font-size:12px;color:var(--gray-500);font-weight:500">h</span></div><div class="stat-lbl">節省工時</div></div>
+          </div>
+          <div class="stat">
+            <div class="stat-ic tint-violet">${ICON.doc}</div>
+            <div><div class="stat-num">15</div><div class="stat-lbl">處理文件</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <div class="left"><h2>AI 工具</h2><p>一鍵開啟，依場景挑選最合適的工具</p></div>
+          <span class="more" onclick="navTo('tools')">查看全部 ${ICON.arrow}</span>
+        </div>
+        <div class="tools" id="toolGrid"></div>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <div class="left"><h2>最近使用</h2><p>快速回到上次的工作進度</p></div>
+          <span class="more" onclick="navTo('history')">完整紀錄 ${ICON.arrow}</span>
+        </div>
+        <div class="card" style="padding:6px 18px">
+          <div class="activity-list">
+            ${STATE.history.slice(0,4).map(h=>{
+              const t = TOOLS[h.tool];
+              return `<div class="activity" onclick="navTo('${h.tool}')">
+                <div class="a-ic tint-${t.tint}">${t.icon}</div>
+                <div class="a-body">
+                  <div class="a-title">${escapeHtml(h.title)}</div>
+                  <div class="a-meta">${t.title} · ${h.status}</div>
+                </div>
+                <div class="a-time">${h.at}</div>
+              </div>`;
+            }).join('')}
+          </div>
+        </div>
+      </div>
+    </div>`;
+  renderToolGrid('toolGrid');
+}
+
+function renderToolGrid(hostId){
+  document.getElementById(hostId).innerHTML = Object.values(TOOLS).map(t=>`
+    <div class="tool-card" onclick="navTo('${t.id}')">
+      <div style="display:flex;align-items:flex-start;gap:12px">
+        <div class="tool-icon tint-${t.tint}">${t.icon}</div>
+        <div style="flex:1;min-width:0">
+          <div class="tool-card-title">${t.title}</div>
+          <span class="badge" style="margin-top:4px">${t.tag}</span>
+        </div>
+      </div>
+      <div class="tool-card-desc">${t.desc}</div>
+      <div class="tool-card-foot">
+        <span class="tool-meta">立即使用</span>
+        <span class="tool-arrow">${ICON.arrow}</span>
+      </div>
+    </div>`).join('');
+}
+
+function renderTools(c){
+  c.innerHTML = `
+    <div class="container">
+      <div class="section-head" style="margin-bottom:22px">
+        <div class="left">
+          <h1 class="h1">所有 AI 工具</h1>
+          <p class="subtle" style="margin-top:6px">依據使用情境選擇合適的工具，所有產出可下載或匯出</p>
+        </div>
+      </div>
+      <div class="tools" id="toolGrid"></div>
+    </div>`;
+  renderToolGrid('toolGrid');
+}
+
+/* =========================================================
+   華寶 Chat (full-height)
+   ========================================================= */
+function renderHuabao(c){
+  c.innerHTML = `
+    <div class="chat-shell" style="margin:-32px -40px -64px">
+      <div class="chat-top">
+        <div class="hb-avatar">華</div>
+        <div>
+          <div class="ct-name">華寶 AI 助理</div>
+          <div class="ct-status"><span class="d"></span>線上 · 即時回覆</div>
+        </div>
+        <div class="ct-right">
+          <div class="kb-pill" onclick="toast('切換知識庫為示意','info')">
+            ${ICON.book}<span id="kbCurrent">人資規範</span>${ICON.chev}
+          </div>
+          <button class="icon-btn" title="新對話" onclick="clearChat()">${ICON.plus}</button>
+          <button class="icon-btn" title="歷史對話" onclick="toast('歷史對話為示意','info')">${ICON.history}</button>
+        </div>
+      </div>
+
+      <div class="chat-body" id="chatBody">
+        <div class="chat-inner" id="chatInner"></div>
+      </div>
+
+      <div class="chat-footer">
+        <div class="chat-input-wrap">
+          <textarea class="chat-input" id="chatInput" rows="1" placeholder="輸入訊息 ... 詢問規範、作業流程、555 問題" oninput="autoGrow(this)"></textarea>
+          <div class="chat-send-wrap">
+            <button class="chat-tool-btn" title="語音輸入" onclick="toast('語音輸入為示意','info')">${ICON.mic}</button>
+            <button class="chat-tool-btn" title="附加檔案" onclick="toast('附加檔案為示意','info')">${ICON.file}</button>
+            <button class="chat-send" id="chatSend" onclick="sendChat()">${ICON.send}</button>
+          </div>
+        </div>
+        <div class="chat-hint">AI 產生的內容僅供參考，實際規範請依最新公告為準 · 按 <kbd>↵</kbd> 送出，<kbd>Shift+↵</kbd> 換行</div>
+      </div>
+    </div>`;
+
+  const inp = document.getElementById('chatInput');
+  inp.addEventListener('keydown', e=>{
+    if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); sendChat(); }
+  });
+
+  if(STATE.chatHistory.length===0){
+    renderChatEmpty();
+  } else {
+    STATE.chatHistory.forEach(m=>{
+      if(m.role==='user') appendUserMsg(m.text, m.time, false);
+      else appendBotMsg(m.text, m.time, false, m.src);
+    });
+  }
+  setTimeout(()=>inp.focus(), 80);
+}
+
+function renderChatEmpty(){
+  document.getElementById('chatInner').innerHTML = `
+    <div class="chat-empty">
+      <div class="emoji">👋</div>
+      <h2>您好，我是華寶</h2>
+      <p>可詢問本行內部規範、作業流程與勤務中心 555 問題，試試看下方建議吧！</p>
+      <div class="starter-grid">
+        <div class="starter" onclick="ask('請問員工休假規則？')">
+          <div class="s-icon tint-blue">${ICON.calendar}</div>
+          <div class="s-t">請問員工休假規則？</div>
+          <div class="s-d">特休、婚假、喪假…</div>
+        </div>
+        <div class="starter" onclick="ask('如何申請出差費用？')">
+          <div class="s-icon tint-violet">${ICON.doc}</div>
+          <div class="s-t">如何申請出差費用？</div>
+          <div class="s-d">差旅核銷流程</div>
+        </div>
+        <div class="starter" onclick="ask('555 專線服務時間？')">
+          <div class="s-icon tint-amber">${ICON.chat}</div>
+          <div class="s-t">555 專線服務時間？</div>
+          <div class="s-d">勤務中心支援</div>
+        </div>
+        <div class="starter" onclick="ask('如何使用文件翻譯工具？')">
+          <div class="s-icon tint-green">${ICON.globe}</div>
+          <div class="s-t">如何使用文件翻譯？</div>
+          <div class="s-d">支援格式與步驟</div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function autoGrow(t){ t.style.height='auto'; t.style.height = Math.min(180, t.scrollHeight)+'px'; }
+
+function clearChat(){
+  STATE.chatHistory = [];
+  renderChatEmpty();
+  toast('已開始新對話','info');
+}
+
+function appendUserMsg(text, time, save=true){
+  const wrap = document.getElementById('chatInner');
+  const empty = wrap.querySelector('.chat-empty');
+  if(empty) empty.remove();
+  const t = time || currentTime();
+  wrap.insertAdjacentHTML('beforeend', `
+    <div class="msg user">
+      <div class="msg-avatar">美</div>
+      <div class="msg-content">
+        <div class="msg-bubble">${escapeHtml(text)}</div>
+        <div class="msg-time">${t}</div>
+      </div>
+    </div>`);
+  scrollChat();
+  if(save) STATE.chatHistory.push({role:'user', text, time:t});
+}
+
+function appendBotMsg(text, time, save=true, src){
+  const wrap = document.getElementById('chatInner');
+  const t = time || currentTime();
+  const html = `
+    <div class="msg bot">
+      <div class="msg-avatar">華</div>
+      <div class="msg-content">
+        <div class="msg-bubble">${escapeHtml(text)}${src?`<div class="msg-source">${ICON.quote}<span>來源：${escapeHtml(src)}</span></div>`:''}</div>
+        <div style="display:flex;align-items:center;gap:6px">
+          <div class="msg-time">${t}</div>
+          <div class="msg-actions">
+            <button class="msg-action" title="複製" onclick="toast('已複製','success')">${ICON.copy}</button>
+            <button class="msg-action" title="讚" onclick="toast('感謝回饋','success')">${ICON.like}</button>
+            <button class="msg-action" title="重新產生" onclick="toast('重新產生為示意','info')">${ICON.refresh}</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  wrap.insertAdjacentHTML('beforeend', html);
+  scrollChat();
+  if(save) STATE.chatHistory.push({role:'bot', text, time:t, src});
+}
+
+function streamBotMsg(text, src){
+  const wrap = document.getElementById('chatInner');
+  const t = currentTime();
+  const tpl = document.createElement('div');
+  tpl.className = 'msg bot';
+  tpl.innerHTML = `
+    <div class="msg-avatar">華</div>
+    <div class="msg-content">
+      <div class="msg-bubble" id="streamBubble"></div>
+      <div class="msg-time">${t}</div>
+    </div>`;
+  wrap.appendChild(tpl);
+  const bub = tpl.querySelector('#streamBubble');
+  let i = 0;
+  const tick = ()=>{
+    i += Math.max(1, Math.floor(Math.random()*3));
+    bub.textContent = text.slice(0,i);
+    scrollChat();
+    if(i < text.length){ setTimeout(tick, 22); }
+    else {
+      bub.removeAttribute('id');
+      if(src) bub.innerHTML += `<div class="msg-source">${ICON.quote}<span>來源：${escapeHtml(src)}</span></div>`;
+      STATE.chatHistory.push({role:'bot', text, time:t, src});
+    }
+  };
+  tick();
+}
+
+function showTyping(){
+  const wrap = document.getElementById('chatInner');
+  wrap.insertAdjacentHTML('beforeend', `
+    <div class="msg bot" id="typing">
+      <div class="msg-avatar">華</div>
+      <div class="msg-content"><div class="msg-bubble"><div class="typing"><span></span><span></span><span></span></div></div></div>
+    </div>`);
+  scrollChat();
+}
+function removeTyping(){ document.getElementById('typing')?.remove(); }
+
+function scrollChat(){ const b = document.getElementById('chatBody'); b.scrollTop = b.scrollHeight; }
+
+function ask(text){
+  document.getElementById('chatInput').value = text;
+  autoGrow(document.getElementById('chatInput'));
+  sendChat();
+}
+
+function sendChat(){
+  const inp = document.getElementById('chatInput');
+  const t = inp.value.trim();
+  if(!t) return;
+  appendUserMsg(t);
+  inp.value=''; autoGrow(inp); inp.focus();
+  showTyping();
+  setTimeout(()=>{
+    removeTyping();
+    const r = smartReply(t);
+    streamBotMsg(r.text, r.src);
+  }, 700+Math.random()*500);
+}
+
+function smartReply(q){
+  for(const item of FAQ){
+    if(q.includes(item.q.slice(0,3)) || item.q.includes(q.slice(0,3))) return { text:item.a, src:item.src };
+  }
+  if(q.includes('休假')||q.includes('請假')) return { text:FAQ[0].a, src:FAQ[0].src };
+  if(q.includes('出差')||q.includes('差旅')) return { text:FAQ[1].a, src:FAQ[1].src };
+  if(q.includes('555')||q.includes('勤務')) return { text:FAQ[2].a, src:FAQ[2].src };
+  if(q.includes('翻譯')) return { text:'文件翻譯請至側邊選單「所有工具 > 文件翻譯」，支援 docx / pdf / pptx / xlsx / html / txt。\n\n您想在哪兩種語言間互譯？我可以引導您完成。', src:'使用手冊 AI-PORTAL-01 §2' };
+  if(q.includes('逐字稿')||q.includes('會議')) return { text:'逐字稿請至「語音會議逐字稿」上傳錄音檔 (mp3/m4a/wav)，AI 會自動轉錄並切分時間段。\n\n會議摘要請至「會議記錄整理」，AI 會產出重點與行動項目。', src:'使用手冊 AI-PORTAL-01 §3' };
+  return { text:`很抱歉，知識庫中目前沒有「${q}」的直接答覆。\n\n建議您：\n1. 嘗試更精確的關鍵字\n2. 切換右上角的知識庫分類\n3. 洽勤務中心 555 諮詢\n\n※ 此回應僅供參考，實際請以本行最新公告為準。`, src:null };
+}
+
+/* =========================================================
+   Document Translation
+   ========================================================= */
+function renderTranslate(c){
+  const LANGS = ['中文','英文','越南語','日文','韓文','其他'];
+  const f = STATE.file;
+
+  c.innerHTML = `
+    <div class="container">
+      <div class="tool-header">
+        <div class="tool-icon tool-icon-lg tint-blue">${ICON.globe}</div>
+        <div class="th-body">
+          <h1>文件翻譯</h1>
+          <p>上傳文件，AI 會保留原格式翻譯。支援 docx / pdf / pptx / xlsx / html / txt</p>
+        </div>
+      </div>
+
+      <div class="split">
+        <div class="card">
+          <div class="field">
+            <div class="field-label">① 上傳檔案 <span class="req">*</span></div>
+            <div id="dzHost"></div>
+            <div class="field-hint">${ICON.info}<span>最大 20 MB，處理時間依檔案大小而定</span></div>
+          </div>
+
+          <div class="field">
+            <div class="field-label">② 選擇語言 <span class="req">*</span></div>
+            <div class="lang-swap">
+              <div class="lang-col">
+                <div class="col-lbl">原始語言</div>
+                <div class="lang-chips" id="langFrom">
+                  ${LANGS.map(l=>`<button class="chip-radio ${STATE.langFrom===l?'sel':''}" onclick="pickLang('from','${l}')">${ICON.check}${l}</button>`).join('')}
+                </div>
+              </div>
+              <button class="swap-btn" onclick="swapLang()" title="交換">${ICON.swap}</button>
+              <div class="lang-col">
+                <div class="col-lbl">翻譯為</div>
+                <div class="lang-chips" id="langTo">
+                  ${LANGS.filter(l=>l!=='其他').map(l=>`<button class="chip-radio ${STATE.langTo===l?'sel':''}" onclick="pickLang('to','${l}')">${ICON.check}${l}</button>`).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <button class="btn btn-primary" id="runBtn" onclick="runTranslate()">${ICON.sparkles}開始翻譯</button>
+            <button class="btn btn-ghost" onclick="STATE.file=null;render();">${ICON.refresh}重設</button>
+          </div>
+          <div id="progressHost"></div>
+        </div>
+
+        <div class="result-panel" id="resultPanel">
+          <div class="result-head">
+            <div class="rh-ic tint-blue">${ICON.globe}</div>
+            <div class="rh-t">翻譯結果</div>
+            <div class="rh-right">
+              <button class="btn btn-sm btn-secondary" disabled>${ICON.copy}複製</button>
+              <button class="btn btn-sm btn-primary" disabled>${ICON.download}下載</button>
+            </div>
+          </div>
+          <div class="result-body">
+            <div class="result-empty">
+              ${ICON.globe}
+              <div class="t">翻譯結果將顯示於此</div>
+              <div class="d">選擇檔案並按「開始翻譯」</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  renderDropzone();
+}
+
+function renderDropzone(){
+  const host = document.getElementById('dzHost');
+  if(!host) return;
+  const f = STATE.file;
+  if(f){
+    host.innerHTML = `
+      <div class="file-chip">
+        <div class="fi-ic">${ICON.file}</div>
+        <div class="fi-body">
+          <div class="fi-name" title="${escapeHtml(f.name)}">${escapeHtml(f.name)}</div>
+          <div class="fi-meta">${fmtBytes(f.size)} · ${f.type||'未知類型'}</div>
+        </div>
+        <button class="fi-x" onclick="STATE.file=null;renderDropzone()">${ICON.close}</button>
+      </div>`;
+  } else {
+    host.innerHTML = `
+      <label class="dropzone" id="dz">
+        <input type="file" id="fileA" hidden accept=".docx,.pdf,.pptx,.xlsx,.html,.txt,.mp3,.m4a,.wav">
+        <div class="dz-ic">${ICON.upload}</div>
+        <div class="dz-t">拖曳檔案到此處，或點擊選取</div>
+        <div class="dz-d">支援 <b>docx / pdf / pptx / xlsx / html / txt</b></div>
+      </label>`;
+    const fi = document.getElementById('fileA');
+    const dz = document.getElementById('dz');
+    fi.addEventListener('change', e=>{ if(fi.files[0]){ STATE.file = fi.files[0]; renderDropzone(); }});
+    ['dragenter','dragover'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add('drag')}));
+    ['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove('drag')}));
+    dz.addEventListener('drop', e=>{ if(e.dataTransfer.files[0]){ STATE.file = e.dataTransfer.files[0]; renderDropzone(); } });
+  }
+}
+
+function pickLang(which, lang){
+  if(which==='from') STATE.langFrom = lang;
+  else STATE.langTo = lang;
+  render();
+}
+
+function swapLang(){
+  if(STATE.langFrom==='其他'){ toast('「其他」不能作為翻譯目標','info'); return; }
+  [STATE.langFrom, STATE.langTo] = [STATE.langTo, STATE.langFrom];
+  render();
+}
+
+function runTranslate(){
+  const f = STATE.file;
+  if(!f){ toast('請先選擇檔案','error'); return; }
+  if(STATE.langFrom === STATE.langTo){ toast('原始語言與翻譯語言不可相同','error'); return; }
+  const btn = document.getElementById('runBtn');
+  btn.disabled = true;
+  runProgress(`翻譯中：${STATE.langFrom} → ${STATE.langTo}`, 2200, ()=>{
+    btn.disabled = false;
+    STATE.history.unshift({ tool:'translate', title:f.name, at:formatNow(), status:'完成' });
+    document.getElementById('resultPanel').innerHTML = `
+      <div class="result-head">
+        <div class="rh-ic tint-blue">${ICON.globe}</div>
+        <div class="rh-t">翻譯結果 · ${STATE.langFrom} → ${STATE.langTo}</div>
+        <div class="rh-right">
+          <button class="btn btn-sm btn-secondary" onclick="toast('已複製','success')">${ICON.copy}複製</button>
+          <button class="btn btn-sm btn-primary" onclick="toast('下載為示意','info')">${ICON.download}下載</button>
+        </div>
+      </div>
+      <div class="result-body">
+【段落 1】
+Hello everyone, this meeting primarily covers the Q2 business strategy and digital transformation plan.
+
+【段落 2】
+First, we'll review the KPI achievement rate of each department. Then we'll discuss adjustments to the plan for H2.
+
+【段落 3】
+Regarding the AI assistant rollout, the Information Division has proposed to push back the launch date to May 15, 2026, to allow additional time for staff training.
+
+（共 24 段，以上為部分預覽）
+      </div>`;
+    toast('翻譯完成','success');
+  });
+}
+
+/* =========================================================
+   Transcribe (voice to text)
+   ========================================================= */
+function renderTranscribe(c){
+  c.innerHTML = `
+    <div class="container">
+      <div class="tool-header">
+        <div class="tool-icon tool-icon-lg tint-green">${ICON.mic}</div>
+        <div class="th-body">
+          <h1>語音會議逐字稿</h1>
+          <p>上傳 MP3 / M4A / WAV 檔，AI 自動轉錄並切分時間軸，可辨識多位講者</p>
+        </div>
+      </div>
+
+      <div class="split">
+        <div class="card">
+          <div class="field">
+            <div class="field-label">上傳錄音檔 <span class="req">*</span></div>
+            <div id="dzHost"></div>
+            <div class="field-hint">${ICON.info}<span>建議時長 < 90 分鐘，可辨識多位講者</span></div>
+          </div>
+          <div class="field">
+            <div class="field-label">辨識選項</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <label style="display:inline-flex;align-items:center;gap:8px;padding:8px 12px;background:var(--gray-50);border:1px solid var(--gray-200);border-radius:8px;cursor:pointer;font-size:13px">
+                <input type="checkbox" checked> 自動分段
+              </label>
+              <label style="display:inline-flex;align-items:center;gap:8px;padding:8px 12px;background:var(--gray-50);border:1px solid var(--gray-200);border-radius:8px;cursor:pointer;font-size:13px">
+                <input type="checkbox" checked> 辨識講者
+              </label>
+              <label style="display:inline-flex;align-items:center;gap:8px;padding:8px 12px;background:var(--gray-50);border:1px solid var(--gray-200);border-radius:8px;cursor:pointer;font-size:13px">
+                <input type="checkbox"> 移除贅字
+              </label>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-primary" id="runBtn" onclick="runTranscribe()">${ICON.sparkles}開始轉錄</button>
+            <button class="btn btn-ghost" onclick="STATE.file=null;render();">${ICON.refresh}重設</button>
+          </div>
+          <div id="progressHost"></div>
+        </div>
+
+        <div class="result-panel" id="resultPanel">
+          <div class="result-head">
+            <div class="rh-ic tint-green">${ICON.mic}</div>
+            <div class="rh-t">逐字稿</div>
+          </div>
+          <div class="result-body">
+            <div class="result-empty">
+              ${ICON.mic}
+              <div class="t">逐字稿將顯示於此</div>
+              <div class="d">上傳錄音檔後開始轉錄</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  renderDropzone();
+}
+
+function runTranscribe(){
+  const f = STATE.file;
+  if(!f){ toast('請先選擇錄音檔','error'); return; }
+  const btn = document.getElementById('runBtn');
+  btn.disabled = true;
+  runProgress('AI 正在轉錄語音…', 2800, ()=>{
+    btn.disabled = false;
+    STATE.history.unshift({ tool:'transcribe', title:f.name, at:formatNow(), status:'完成' });
+    document.getElementById('resultPanel').innerHTML = `
+      <div class="result-head">
+        <div class="rh-ic tint-green">${ICON.mic}</div>
+        <div class="rh-t">逐字稿 · 42 分鐘 · 218 段</div>
+        <div class="rh-right">
+          <button class="btn btn-sm btn-secondary" onclick="toast('已複製','success')">${ICON.copy}複製</button>
+          <button class="btn btn-sm btn-primary" onclick="toast('下載為示意','info')">${ICON.download}下載</button>
+        </div>
+      </div>
+      <div class="result-body">
+        ${[
+          ['00:00:12','主席','各位同仁早安，今天會議議程有三項：Q2 業務策略、AI 助理上線時程、以及分行佈建進度。'],
+          ['00:00:34','張經理','關於 Q2 的 KPI，我們希望能在六月底前達成 85% 以上的達成率。'],
+          ['00:02:10','李副理','我補充一下客服中心的狀況，近期 555 專線的日均來電數較上季成長 12%。'],
+          ['00:05:28','主席','那接下來進入第二案，有請資訊處報告 AI 助理上線時程。'],
+          ['00:05:45','陳協理','經評估後，AI 助理上線時程建議延至 5/15，多出的兩週用於系統壓測與行員訓練。'],
+          ['00:08:12','王副總','贊成此時程調整，品質優先。但請確認 5/15 後是否會排擠到其他專案資源。'],
+        ].map(r=>`
+          <div class="ts-block">
+            <div class="ts-time">${r[0]}</div>
+            <div>
+              <div class="ts-speaker">${r[1]}</div>
+              <div class="ts-text">${r[2]}</div>
+            </div>
+          </div>`).join('')}
+        <div style="text-align:center;padding:10px;color:var(--gray-400);font-size:12px">以上為示意，共 218 段</div>
+      </div>`;
+    toast('轉錄完成','success');
+  });
+}
+
+/* =========================================================
+   Summarize
+   ========================================================= */
+function renderSummarize(c){
+  c.innerHTML = `
+    <div class="container">
+      <div class="tool-header">
+        <div class="tool-icon tool-icon-lg tint-violet">${ICON.doc}</div>
+        <div class="th-body">
+          <h1>會議記錄整理</h1>
+          <p>上傳會議紀錄或逐字稿，AI 自動整理：主題、結論、決議、行動項目</p>
+        </div>
+      </div>
+
+      <div class="split">
+        <div class="card">
+          <div class="field">
+            <div class="field-label">上傳檔案 <span class="req">*</span></div>
+            <div id="dzHost"></div>
+            <div class="field-hint">${ICON.info}<span>支援 docx / pdf / txt，建議內容 > 500 字</span></div>
+          </div>
+          <div class="field">
+            <div class="field-label">摘要風格</div>
+            <div class="segmented">
+              <button class="active">條列重點</button>
+              <button>段落摘要</button>
+              <button>高階主管簡報</button>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-primary" id="runBtn" onclick="runSummarize()">${ICON.sparkles}產生摘要</button>
+            <button class="btn btn-ghost" onclick="STATE.file=null;render();">${ICON.refresh}重設</button>
+          </div>
+          <div id="progressHost"></div>
+        </div>
+
+        <div class="result-panel" id="resultPanel">
+          <div class="result-head">
+            <div class="rh-ic tint-violet">${ICON.doc}</div>
+            <div class="rh-t">摘要結果</div>
+          </div>
+          <div class="result-body">
+            <div class="result-empty">
+              ${ICON.doc}
+              <div class="t">摘要將顯示於此</div>
+              <div class="d">上傳會議紀錄後產生摘要</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  renderDropzone();
+}
+
+function runSummarize(){
+  const f = STATE.file;
+  if(!f){ toast('請先選擇檔案','error'); return; }
+  const btn = document.getElementById('runBtn');
+  btn.disabled = true;
+  runProgress('AI 正在整理重點…', 2200, ()=>{
+    btn.disabled = false;
+    STATE.history.unshift({ tool:'summarize', title:f.name, at:formatNow(), status:'完成' });
+    document.getElementById('resultPanel').innerHTML = `
+      <div class="result-head">
+        <div class="rh-ic tint-violet">${ICON.doc}</div>
+        <div class="rh-t">Q2 業務策略檢討 · 摘要</div>
+        <div class="rh-right">
+          <button class="btn btn-sm btn-secondary" onclick="toast('已複製','success')">${ICON.copy}複製</button>
+          <button class="btn btn-sm btn-primary" onclick="toast('下載為示意','info')">${ICON.download}下載</button>
+        </div>
+      </div>
+      <div class="result-body">
+        <div class="summary-section">
+          <div class="summary-title"><span class="bar"></span>會議主題</div>
+          <div style="font-size:13.5px;color:var(--gray-700);line-height:1.75;padding-left:11px">Q2 業務策略檢討、AI 助理上線時程、分行佈建進度</div>
+        </div>
+        <div class="summary-section">
+          <div class="summary-title"><span class="bar"></span>重點結論</div>
+          <div style="padding-left:11px">
+            <div class="bullet">通路佈建：Q2 新增 3 家旗艦分行，預算核定完成</div>
+            <div class="bullet">數位轉型：AI 助理上線延至 2026/05/15，由資訊處負責</div>
+            <div class="bullet">風控：延長客戶徵信週期，須經法務複核後公告</div>
+            <div class="bullet">客服：555 專線日均來電數較上季成長 12%，需評估增補人力</div>
+          </div>
+        </div>
+        <div class="summary-section">
+          <div class="summary-title"><span class="bar"></span>行動項目</div>
+          <div style="margin-top:6px;padding-left:11px">
+            <div class="action-row" style="background:var(--gray-50);font-weight:600;font-size:11.5px;color:var(--gray-500);letter-spacing:.3px;text-transform:uppercase">
+              <div>項目</div><div>負責</div><div>期限</div>
+            </div>
+            <div class="action-row"><div>AI 助理上線</div><div class="ar-who">資訊處</div><div class="ar-due">2026/05/15</div></div>
+            <div class="action-row"><div>分行場地評估</div><div class="ar-who">通路處</div><div class="ar-due">2026/04/30</div></div>
+            <div class="action-row"><div>徵信規範送法務</div><div class="ar-who">風控處</div><div class="ar-due">2026/04/10</div></div>
+            <div class="action-row"><div>555 人力評估</div><div class="ar-who">勤務中心</div><div class="ar-due">2026/04/25</div></div>
+          </div>
+        </div>
+      </div>`;
+    toast('摘要完成','success');
+  });
+}
+
+/* =========================================================
+   Polish (公文潤飾)
+   ========================================================= */
+function renderPolish(c){
+  const tones = ['正式','簡潔','友善'];
+  c.innerHTML = `
+    <div class="container">
+      <div class="tool-header">
+        <div class="tool-icon tool-icon-lg tint-amber">${ICON.edit}</div>
+        <div class="th-body">
+          <h1>公文潤飾助手</h1>
+          <p>輸入公文原文，AI 會優化語氣、修正錯字並重組段落結構</p>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:16px;margin-bottom:16px;flex-wrap:wrap">
+        <div class="lbl" style="margin:0">語氣</div>
+        <div class="segmented">
+          ${tones.map(t=>`<button class="${STATE.polishTone===t?'active':''}" onclick="STATE.polishTone='${t}';render()">${t}</button>`).join('')}
+        </div>
+        <div style="margin-left:auto;display:flex;gap:8px">
+          <button class="btn btn-ghost btn-sm" onclick="document.getElementById('polishIn').value='';">${ICON.refresh}清空</button>
+          <button class="btn btn-primary btn-sm" id="runBtn" onclick="runPolish()">${ICON.sparkles}AI 潤飾</button>
+        </div>
+      </div>
+
+      <div class="polish-split">
+        <div class="polish-panel">
+          <div class="polish-head">${ICON.edit}<span>原文</span><span style="margin-left:auto;font-size:11px;color:var(--gray-400)" id="charCount">0 字</span></div>
+          <div class="polish-body"><textarea id="polishIn" placeholder="請貼上或輸入欲潤飾的公文內容…" oninput="document.getElementById('charCount').textContent=this.value.length+' 字'"></textarea></div>
+        </div>
+        <div class="polish-panel output" id="polishOutPanel">
+          <div class="polish-head">${ICON.sparkles}<span>潤飾後</span><div style="margin-left:auto;display:flex;gap:4px"><button class="msg-action" disabled>${ICON.copy}</button></div></div>
+          <div class="polish-body"><div class="result-empty" style="padding:40px 20px">${ICON.edit}<div class="t">潤飾結果將顯示於此</div><div class="d">輸入原文後按「AI 潤飾」</div></div></div>
+        </div>
+      </div>
+      <div id="progressHost"></div>
+    </div>`;
+}
+
+function runPolish(){
+  const txt = document.getElementById('polishIn').value.trim();
+  if(!txt){ toast('請輸入公文內容','error'); return; }
+  const btn = document.getElementById('runBtn');
+  btn.disabled = true;
+  runProgress(`AI 正在以「${STATE.polishTone}」語氣潤飾…`, 1600, ()=>{
+    btn.disabled = false;
+    STATE.history.unshift({ tool:'polish', title:'公文潤飾 ('+txt.length+' 字)', at:formatNow(), status:'完成' });
+    const polished = `敬啟者：
+
+依本行最新規範，${txt.slice(0,80)}${txt.length>80?'…':''}
+
+上述事項已依「${STATE.polishTone}」語氣調整，並修正段落結構與用字。
+
+謹此奉陳，敬請 卓參。`;
+    document.getElementById('polishOutPanel').innerHTML = `
+      <div class="polish-head">${ICON.sparkles}<span>潤飾後 · ${STATE.polishTone}語氣</span>
+        <div style="margin-left:auto;display:flex;gap:4px">
+          <button class="msg-action" title="複製" onclick="toast('已複製','success')">${ICON.copy}</button>
+          <button class="msg-action" title="重新潤飾" onclick="runPolish()">${ICON.refresh}</button>
+        </div>
+      </div>
+      <div class="polish-body">${escapeHtml(polished)}</div>`;
+    toast('潤飾完成','success');
+  });
+}
+
+/* =========================================================
+   History
+   ========================================================= */
+function renderHistory(c){
+  c.innerHTML = `
+    <div class="container">
+      <div class="section-head" style="margin-bottom:22px">
+        <div class="left"><h1 class="h1">使用紀錄</h1><p class="subtle" style="margin-top:6px">您近期使用 AI 工具的完整紀錄</p></div>
+        <button class="btn btn-ghost btn-sm" onclick="toast('匯出為示意','info')">${ICON.download}匯出</button>
+      </div>
+      <div class="card" style="padding:6px 18px">
+        <div class="activity-list">
+          ${STATE.history.map(h=>{
+            const t = TOOLS[h.tool];
+            return `<div class="activity" onclick="navTo('${h.tool}')">
+              <div class="a-ic tint-${t.tint}">${t.icon}</div>
+              <div class="a-body">
+                <div class="a-title">${escapeHtml(h.title)}</div>
+                <div class="a-meta">${t.title}</div>
+              </div>
+              <span class="badge badge-success"><span class="d"></span>${h.status}</span>
+              <div class="a-time" style="margin-left:12px">${h.at}</div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderFiles(c){
+  const files = [
+    { name:'Environment Assessment Report - WPDH2.pdf', type:'PDF', size:'2.4 MB', at:'2026/04/18 11:53' },
+    { name:'週會錄音-20260418.mp3', type:'MP3', size:'18.7 MB', at:'2026/04/18 09:22' },
+    { name:'Q2 業務策略會議.docx', type:'DOCX', size:'320 KB', at:'2026/04/15 10:33' },
+    { name:'Deposit Operation Manual.docx', type:'DOCX', size:'1.2 MB', at:'2026/03/19 11:34' },
+    { name:'Microsoft Customer Agreement.pdf', type:'PDF', size:'890 KB', at:'2026/03/08 17:08' },
+  ];
+  c.innerHTML = `
+    <div class="container">
+      <div class="section-head" style="margin-bottom:22px">
+        <div class="left"><h1 class="h1">我的檔案</h1><p class="subtle" style="margin-top:6px">您曾上傳至 AI 工具的檔案，共 ${files.length} 筆</p></div>
+        <button class="btn btn-primary btn-sm" onclick="toast('上傳新檔為示意','info')">${ICON.upload}上傳</button>
+      </div>
+      <div class="card" style="padding:0">
+        <table class="tbl">
+          <thead><tr><th style="padding-left:24px">檔案名稱</th><th>類型</th><th>大小</th><th>上傳時間</th><th style="text-align:right;padding-right:24px">操作</th></tr></thead>
+          <tbody>
+            ${files.map(f=>`<tr>
+              <td style="padding-left:24px"><span style="display:flex;align-items:center;gap:10px"><span class="tool-icon" style="width:30px;height:30px;border-radius:8px" class="tint-brand"><span style="display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--brand-50);color:var(--brand-700)">${ICON.file}</span></span><span class="link">${escapeHtml(f.name)}</span></span></td>
+              <td><span class="badge">${f.type}</span></td>
+              <td class="subtle">${f.size}</td>
+              <td class="subtle">${f.at}</td>
+              <td style="text-align:right;padding-right:24px"><button class="btn btn-ghost btn-sm" onclick="toast('下載為示意','info')">${ICON.download}</button></td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+function renderInsight(c){
+  c.innerHTML = `
+    <div class="container">
+      <div class="section-head" style="margin-bottom:22px">
+        <div class="left"><h1 class="h1">數據洞察</h1><p class="subtle" style="margin-top:6px">您的 AI 工具使用分析</p></div>
+        <select class="input" style="width:160px"><option>本月</option><option>本季</option><option>今年</option></select>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:24px">
+        <div class="card">
+          <div class="lbl" style="margin-bottom:8px">使用次數</div>
+          <div style="font-size:32px;font-weight:700;font-variant-numeric:tabular-nums">42</div>
+          <div class="badge badge-success" style="margin-top:8px"><span class="d"></span>↑ 23% 較上月</div>
+        </div>
+        <div class="card">
+          <div class="lbl" style="margin-bottom:8px">節省工時</div>
+          <div style="font-size:32px;font-weight:700;font-variant-numeric:tabular-nums">3.8<span style="font-size:14px;color:var(--gray-500);font-weight:500;margin-left:4px">小時</span></div>
+          <div class="badge badge-success" style="margin-top:8px"><span class="d"></span>↑ 18%</div>
+        </div>
+        <div class="card">
+          <div class="lbl" style="margin-bottom:8px">最常用工具</div>
+          <div style="font-size:20px;font-weight:700">華寶 AI 助理</div>
+          <div class="subtle" style="font-size:12.5px;margin-top:6px">佔使用量 48%</div>
+        </div>
+        <div class="card">
+          <div class="lbl" style="margin-bottom:8px">滿意度</div>
+          <div style="font-size:32px;font-weight:700;font-variant-numeric:tabular-nums">4.6<span style="font-size:14px;color:var(--gray-500);font-weight:500;margin-left:4px">/5</span></div>
+          <div class="subtle" style="font-size:12.5px;margin-top:6px">12 筆回饋</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="h3" style="margin-bottom:16px">工具使用分佈</div>
+        ${[
+          ['華寶 AI 助理', 20, 48, 'red'],
+          ['文件翻譯', 9, 22, 'blue'],
+          ['會議逐字稿', 6, 14, 'green'],
+          ['公文潤飾', 5, 12, 'amber'],
+          ['會議摘要', 2, 4, 'violet'],
+        ].map(r=>`
+          <div style="margin-bottom:14px">
+            <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px">
+              <span style="font-weight:500">${r[0]}</span>
+              <span class="subtle">${r[1]} 次 · ${r[2]}%</span>
+            </div>
+            <div style="height:8px;background:var(--gray-100);border-radius:999px;overflow:hidden">
+              <div style="height:100%;width:${r[2]}%;background:var(--tint-${r[3]});border-radius:999px;transition:width .6s"></div>
+            </div>
+          </div>`).join('')}
+      </div>
+    </div>`;
+}
+
+function renderDashboard(c){
+  c.innerHTML = `
+    <div class="container">
+      <div class="section-head" style="margin-bottom:22px">
+        <div class="left"><h1 class="h1">儀表板</h1><p class="subtle" style="margin-top:6px">系統總覽 · 管理員專用</p></div>
+      </div>
+      <div class="empty-state">
+        <div class="es-ic">${ICON.grid}</div>
+        <div class="es-t">管理員儀表板</div>
+        <div class="es-d">此頁為示意佔位 · 將顯示系統統計、使用者活躍度、API 用量等資訊</div>
+      </div>
+    </div>`;
+}
+
+/* =========================================================
+   Shared: progress
+   ========================================================= */
+function runProgress(label, ms, done){
+  const host = document.getElementById('progressHost');
+  if(!host){ done(); return; }
+  host.innerHTML = `
+    <div class="progress-card">
+      <div class="pc-ic">${ICON.spinner}</div>
+      <div class="pc-body">
+        <div class="pc-top"><span>${label}</span><span id="pgTxt">0%</span></div>
+        <div class="progress-bar"><div id="pgBar" style="width:0%"></div></div>
+      </div>
+    </div>`;
+  let p=0;
+  const step = Math.max(3, 100/(ms/100));
+  const iv = setInterval(()=>{
+    p = Math.min(100, p+step+Math.random()*3);
+    document.getElementById('pgBar').style.width = p+'%';
+    document.getElementById('pgTxt').textContent = Math.floor(p)+'%';
+    if(p>=100){ clearInterval(iv); setTimeout(()=>{host.innerHTML=''; done();}, 260); }
+  }, 100);
+}
+
+/* =========================================================
+   Modal / Toast / Utils
+   ========================================================= */
+function openModal(title, html){
+  document.getElementById('modalTitle').innerHTML = title;
+  document.getElementById('modalBody').innerHTML = html;
+  document.getElementById('modalBack').classList.add('show');
+}
+function closeModal(){ document.getElementById('modalBack').classList.remove('show'); }
+document.getElementById('modalBack').addEventListener('click', e=>{ if(e.target.id==='modalBack') closeModal(); });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeModal(); });
+
+function toast(msg, type='info'){
+  const wrap = document.getElementById('toastWrap');
+  const el = document.createElement('div');
+  const ic = type==='success'?ICON.check:(type==='error'?ICON.close:ICON.info);
+  el.className = 'toast '+type;
+  el.innerHTML = `<span style="color:var(--${type==='success'?'success':(type==='error'?'danger':'brand-500')})">${ic}</span><span>${msg}</span>`;
+  wrap.appendChild(el);
+  setTimeout(()=>{ el.style.opacity=0; el.style.transform='translateX(20px)'; setTimeout(()=>el.remove(),300); }, 2400);
+}
+
+function escapeHtml(s){ return (s==null?'':String(s)).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function formatNow(){ const d=new Date(), p=n=>String(n).padStart(2,'0'); return `${d.getFullYear()}/${p(d.getMonth()+1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; }
+function currentTime(){ const d=new Date(), p=n=>String(n).padStart(2,'0'); return `${p(d.getHours())}:${p(d.getMinutes())}`; }
+function fmtBytes(b){ if(!b) return '0 B'; const u=['B','KB','MB','GB']; let i=0; while(b>=1024&&i<u.length-1){b/=1024;i++} return b.toFixed(i?1:0)+' '+u[i]; }
+
+/* =========================================================
+   Keyboard
+   ========================================================= */
+document.addEventListener('keydown', e=>{
+  if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='k'){
+    e.preventDefault();
+    document.getElementById('globalSearch')?.focus();
+  }
+});
+
+/* =========================================================
+   Boot
+   ========================================================= */
+renderSidebar();
+renderCrumbs();
+render();
+</script>
+</body>
+</html>
